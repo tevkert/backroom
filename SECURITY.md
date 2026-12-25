@@ -2,9 +2,7 @@
 
 ## Reporting a vulnerability
 
-Vulnerabilities are reported privately, through GitHub's private vulnerability reporting: this repository's **Security** tab, **Report a vulnerability** (<https://github.com/tevkert/backroom/security/advisories/new>).
-
-**That route isn't open yet.** Private reporting hasn't been turned on for this repository, so the button isn't there and the link doesn't accept a report, and there is no other private route. If you find a vulnerability before it opens, hold the report until it does. Never put it in a public issue, pull request or discussion.
+Vulnerabilities are reported privately, through GitHub's private vulnerability reporting: this repository's **Security** tab, **Report a vulnerability** (<https://github.com/tevkert/backroom/security/advisories/new>). Never put a vulnerability in a public issue, pull request or discussion.
 
 Say which version you used, how to reproduce the problem, and what an attacker gains. The report stays private between you and the maintainer while a fix is prepared, and the conversation about it happens in the draft advisory.
 

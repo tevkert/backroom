@@ -5,7 +5,7 @@
       "kind": "field element (raw)",
       "abi": 1,
       "source": "fixtures/downstream-app/extensions/note-field/note-field.js",
-      "ref": "cdbbe958708d309d59d40d5ab087ceb29384af77",
+      "ref": "43fab152f0a791c24a3d41f2184aaa572b23404e",
       "file": "legacy/note/note-field.js",
       "sha256": "5d2190c21a8d8d5a281c46897d13392de88b0e1b0e23881f6668a5b63611727b",
       "label": "previous consumer"
@@ -15,7 +15,7 @@
       "kind": "field element (kit)",
       "abi": 1,
       "source": "ui/test/kit-consumer/field.js",
-      "ref": "cdbbe958708d309d59d40d5ab087ceb29384af77",
+      "ref": "43fab152f0a791c24a3d41f2184aaa572b23404e",
       "file": "legacy/consumer/consumer-field.js",
       "sha256": "c0161d5ee3426094a7f05d3dbbd31467edbef9988cbdcab967103058de516fb3",
       "label": "previous consumer"
@@ -25,7 +25,7 @@
       "kind": "form element (group)",
       "abi": 1,
       "source": "examples/order-ops/extensions/ops/pricing.js",
-      "ref": "0ab0626c86e92a9902537219c79a6bfabe9b33e0",
+      "ref": "43fab152f0a791c24a3d41f2184aaa572b23404e",
       "file": "ops/pricing.js",
       "sha256": "560c807429f18bceeae6a9a563ee889806589cb19af606dec01ca0f05170884a",
       "label": "compatibility fixture (release candidate)"
@@ -35,7 +35,7 @@
       "kind": "screen (index)",
       "abi": 1,
       "source": "examples/order-ops/extensions/ops/board.js",
-      "ref": "872428f9d3ad451a621c3b6603788d8f18d91666",
+      "ref": "43fab152f0a791c24a3d41f2184aaa572b23404e",
       "file": "ops/board.js",
       "sha256": "31d8a13de087c1be98806be113831783cbc4718a44e91065e4bd1cc0c01345f8",
       "label": "compatibility fixture (release candidate)"
@@ -45,7 +45,7 @@
       "kind": "screen (detail)",
       "abi": 1,
       "source": "examples/order-ops/extensions/ops/review.js",
-      "ref": "0ab0626c86e92a9902537219c79a6bfabe9b33e0",
+      "ref": "43fab152f0a791c24a3d41f2184aaa572b23404e",
       "file": "ops/review.js",
       "sha256": "64ad84714c22988878beb29fe9e6f03f663efc101b55357cd3493eccfa9b9595",
       "label": "compatibility fixture (release candidate)"
@@ -55,7 +55,7 @@
       "kind": "screen (create and edit, React bundle)",
       "abi": 1,
       "source": "examples/order-ops/extensions/ops/composer.js",
-      "ref": "0ab0626c86e92a9902537219c79a6bfabe9b33e0",
+      "ref": "43fab152f0a791c24a3d41f2184aaa572b23404e",
       "file": "ops/composer.js",
       "sha256": "04dc9d1b08b3de435f17f29edd5739d7a0c3c39a54e338f2e32c6a17cdc762de",
       "label": "compatibility fixture (release candidate)"
@@ -65,7 +65,7 @@
       "kind": "stylesheet",
       "abi": 1,
       "source": "examples/order-ops/extensions/ops/ops.css",
-      "ref": "0ab0626c86e92a9902537219c79a6bfabe9b33e0",
+      "ref": "43fab152f0a791c24a3d41f2184aaa572b23404e",
       "file": "ops/ops.css",
       "sha256": "f2adeaf638eedeb0072d6586de381880aff2f0707cc2a69b57946205c2516c2d",
       "label": "compatibility fixture (release candidate)"

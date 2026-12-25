@@ -1,0 +1,25 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "data": [
+      {
+        "id": 5,
+        "resource": "articles",
+        "subtitle": "draft",
+        "title": "Notes on owner scopes"
+      },
+      {
+        "id": 3,
+        "resource": "articles",
+        "subtitle": "published",
+        "title": "Release notes 0.1"
+      }
+    ]
+  }
+}

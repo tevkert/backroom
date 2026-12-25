@@ -1,0 +1,15 @@
+error: an action takes the records it runs on (`targets: Targets<YourModel>` or `target: One<YourModel>`), or is `standalone(YourModel)` (or bare `standalone`, for a page's own action)
+ --> tests/ui/action_without_targets.rs:4:1
+  |
+4 | #[backroom::action(read_only, roles("admin"))]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the attribute macro `backroom::action` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused import: `backroom::prelude::Value`
+ --> tests/ui/action_without_targets.rs:1:5
+  |
+1 | use backroom::prelude::Value;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

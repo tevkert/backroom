@@ -1,0 +1,49 @@
+[package]
+name = "backroom-demo"
+description = "A runnable Laravel for Rust app that mounts a backroom panel."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "backroom-demo"
+path = "src/main.rs"
+
+[features]
+# `demo:agent`: an AI agent on the panel's tools, with a scripted model (no API key).
+ai = ["backroom/ai", "laravel-rust/ai"]
+
+[dependencies]
+backroom = { path = "../../crates/backroom", features = ["database-sqlite", "database-postgres", "database-mysql", "testing", "wire-contract"] }
+tracing.workspace = true
+tokio.workspace = true
+laravel-rust = { workspace = true, features = ["database-sqlite", "database-postgres", "database-mysql", "sqs"] }
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+# The demo reads and writes ZIPs by hand (price lists, the spreadsheet export).
+crc32fast = "1.5"
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+
+[dev-dependencies]
+# The tests cover the `ai` feature too.
+backroom-demo = { path = ".", features = ["ai"] }
+# The wire contract check on every admin API reply (`tests/it/common.rs`).
+backroom-test-support = { path = "../../crates/backroom-test-support" }
+futures.workspace = true
+regex = "1"
+# A copy of the demo's `lang` directory for Laravel's command to write to.
+tempfile = "3"
+# PKCE in the OAuth round trip.
+base64 = "0.22"
+sha2.workspace = true
+url = "2"
+
+[lints]
+workspace = true

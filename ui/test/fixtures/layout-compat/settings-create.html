@@ -1,0 +1,61 @@
+<main id="main" tabindex="-1" class="mx-auto w-full flex-1 px-4 py-6 outline-none sm:px-6 max-w-7xl" data-backroom-scope="main">
+<div class="max-w-6xl">
+<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+<div class="min-w-0">
+<div class="flex flex-wrap items-center gap-2.5">
+<h1 class="text-xl/7 font-semibold tracking-tight">New article</h1>
+</div>
+<p class="mt-1 text-sm text-muted-foreground">Fields marked * are required.</p>
+</div>
+</div>
+<form novalidate="" class="space-y-4 [&amp;_input:not([type=checkbox])]:h-8 [&amp;_select]:h-8">
+<div class="rounded-lg border bg-surface p-5">
+<h2 class="mb-4 text-sm font-semibold">Wide</h2>
+<p class="-mt-2 mb-4 text-xs text-muted-foreground">Three columns.</p>
+<div class="grid gap-x-5 gap-y-5 sm:grid-cols-3">
+<label data-field="name" data-backroom-target="field:name" class="block min-w-0 space-y-1.5 sm:col-span-2">
+<span id="IDfield-name" class="text-sm font-medium">name</span>
+<input class="w-full rounded-md border border-input bg-surface text-sm shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-critical aria-invalid:ring-critical/20 h-8 px-3" aria-labelledby="IDfield-name" value="" name="name">
+</label>
+<label data-field="code" data-backroom-target="field:code" class="block min-w-0 space-y-1.5">
+<span id="IDfield-code" class="text-sm font-medium">code</span>
+<input class="w-full rounded-md border border-input bg-surface text-sm shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-critical aria-invalid:ring-critical/20 h-8 px-3" aria-labelledby="IDfield-code" value="" name="code">
+</label>
+<label data-field="summary" data-backroom-target="field:summary" class="block min-w-0 space-y-1.5 sm:col-span-full">
+<span id="IDfield-summary" class="text-sm font-medium">summary</span>
+<input class="w-full rounded-md border border-input bg-surface text-sm shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-critical aria-invalid:ring-critical/20 h-8 px-3" aria-labelledby="IDfield-summary" value="" name="summary">
+</label>
+</div>
+</div>
+<div class="rounded-lg border bg-surface p-5">
+<h2 class="mb-4 text-sm font-semibold">Four</h2>
+<div class="grid gap-x-5 gap-y-5 sm:grid-cols-4">
+<label data-field="a" data-backroom-target="field:a" class="block min-w-0 space-y-1.5 sm:col-span-3">
+<span id="IDfield-a" class="text-sm font-medium">a</span>
+<input class="w-full rounded-md border border-input bg-surface text-sm shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-critical aria-invalid:ring-critical/20 h-8 px-3" aria-labelledby="IDfield-a" value="" name="a">
+</label>
+<label data-field="b" data-backroom-target="field:b" class="block min-w-0 space-y-1.5">
+<span id="IDfield-b" class="text-sm font-medium">b</span>
+<input class="w-full rounded-md border border-input bg-surface text-sm shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-critical aria-invalid:ring-critical/20 h-8 px-3" aria-labelledby="IDfield-b" value="" name="b">
+</label>
+</div>
+</div>
+<div class="rounded-lg border bg-surface p-5">
+<details data-collapsible="true" open="">
+<summary class="mb-4 cursor-pointer text-sm font-semibold">Later</summary>
+<div class="grid gap-x-5 gap-y-5 sm:grid-cols-1">
+<label data-field="notes" data-backroom-target="field:notes" class="block min-w-0 space-y-1.5">
+<span id="IDfield-notes" class="text-sm font-medium">notes</span>
+<input class="w-full rounded-md border border-input bg-surface text-sm shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-critical aria-invalid:ring-critical/20 h-8 px-3" aria-labelledby="IDfield-notes" value="" name="notes">
+</label>
+</div>
+</details>
+</div>
+<div role="region" aria-label="Save" class="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-2 rounded-lg border bg-surface px-4 py-2.5 shadow-sm">
+<button type="button" class="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-surface shadow-xs hover:bg-muted h-7 px-2.5 text-[13px]">Cancel</button>
+<button type="submit" class="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-surface shadow-xs hover:bg-muted h-7 px-2.5 text-[13px]" data-submit="preview">Preview changes</button>
+<button type="submit" class="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 bg-brand text-brand-foreground shadow-xs hover:bg-brand/90 h-7 px-2.5 text-[13px]">Create article</button>
+</div>
+</form>
+</div>
+</main>

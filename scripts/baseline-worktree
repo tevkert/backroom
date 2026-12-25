@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Makes <dir> a checkout of <sha> for scripts/upgrade-test and scripts/compat, which call it under
+# their baseline lock:
+#   scripts/baseline-worktree <root> <dir> <sha>
+#
+# A worktree whose directory was deleted is still registered, and `git worktree add` refuses its
+# path until it is pruned. A directory that holds another commit, or isn't a worktree, is an error
+# rather than reused.
+#
+# The SPA bundle is git-ignored; the generator never serves it, but the crate embeds the directory
+# and the generator copies the kit by the distribution manifest, so the baseline gets a copy of
+# <root>'s bundle directories and manifest when it has none. A copy, not a link: the checkout it
+# came from may be deleted while the baseline stays. A link an earlier version of this script left
+# is replaced.
+set -euo pipefail
+(( $# == 3 )) || { echo "usage: scripts/baseline-worktree <root> <dir> <sha>" >&2; exit 2; }
+root=$1 dir=$2 sha=$3
+
+if [[ ! -d $dir ]]; then
+  git -C "$root" worktree prune
+  git -C "$root" worktree add --quiet --detach "$dir" "$sha"
+fi
+at=$(git -C "$dir" rev-parse --verify --quiet HEAD 2>/dev/null || true)
+top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || true)
+if [[ $at != "$sha" || $top != "$(cd "$dir" && pwd -P)" ]]; then
+  echo "baseline-worktree: $dir isn't a checkout of $sha; remove it and run again" >&2
+  exit 1
+fi
+# Refresh all siblings together when any file changed or went missing. Keep the
+# checked-in .gitkeep files in place. The caller holds the shared baseline lock.
+from=$root/crates/backroom
+to=$dir/crates/backroom
+parts=(dist/app dist/kit dist/distribution.json dist-compressed/app)
+for sub in "${parts[@]}"; do
+  [[ -e $from/$sub ]] || continue
+  if [[ -L $to/$sub ]] || ! diff -qr "$from/$sub" "$to/$sub" >/dev/null 2>&1; then
+    stage=$(mktemp -d "$to/.bundle.XXXXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    for part in "${parts[@]}"; do
+      [[ -e $from/$part ]] || continue
+      mkdir -p "$stage/${part%/*}"
+      cp -R "$from/$part" "$stage/$part"
+    done
+    for part in "${parts[@]}"; do
+      mkdir -p "$to/${part%/*}"
+      rm -rf -- "$to/$part"
+      if [[ -e $stage/$part ]]; then mv "$stage/$part" "$to/$part"; fi
+    done
+    break
+  fi
+done

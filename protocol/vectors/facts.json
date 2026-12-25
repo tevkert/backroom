@@ -1,0 +1,1423 @@
+{
+  "about": "The fact checker's shared cases. Each `checks` case is a fact, a reply (`json`, `headers` by any case, `text`) and the captured values (`known`); `holds` says whether the fact holds. Each `lint` case is a fact and the request's path; `refused` names the rule that refuses it, by its number and name, or is absent when the fact is accepted. A checker for another implementation passes every case.",
+  "checks": [
+    {
+      "name": "is a string",
+      "fact": {
+        "at": "/data/status",
+        "is": "delivered"
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "status": "delivered"
+        }
+      }
+    },
+    {
+      "name": "is another string",
+      "fact": {
+        "at": "/data/status",
+        "is": "pending"
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "status": "delivered"
+        }
+      }
+    },
+    {
+      "name": "is a missing value",
+      "fact": {
+        "at": "/data/status",
+        "is": "pending"
+      },
+      "holds": false,
+      "json": {
+        "data": {}
+      }
+    },
+    {
+      "name": "is an exact large integer",
+      "fact": {
+        "at": "/data/barcode",
+        "is": 9007199254740993
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "barcode": 9007199254740993
+        }
+      }
+    },
+    {
+      "name": "is: 2^53 + 1 is not 2^53",
+      "fact": {
+        "at": "/data/barcode",
+        "is": 9007199254740993
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "barcode": 9007199254740992
+        }
+      }
+    },
+    {
+      "name": "is: an integer is not a float",
+      "fact": {
+        "at": "/data/barcode",
+        "is": 9007199254740993
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "barcode": 9007199254740992.0
+        }
+      }
+    },
+    {
+      "name": "is: a number is not its text",
+      "fact": {
+        "at": "/data/count",
+        "is": 1
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "count": "1"
+        }
+      }
+    },
+    {
+      "name": "is a captured integer, by type",
+      "fact": {
+        "at": "/data/tag",
+        "is": "{tag}"
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "tag": 7
+        }
+      },
+      "known": {
+        "tag": 7
+      }
+    },
+    {
+      "name": "is a captured integer: its text is not it",
+      "fact": {
+        "at": "/data/tag",
+        "is": "{tag}"
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "tag": "7"
+        }
+      },
+      "known": {
+        "tag": 7
+      }
+    },
+    {
+      "name": "an identity compares as text",
+      "fact": {
+        "at": "/data/id",
+        "is": "{s1}"
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "id": "7"
+        }
+      },
+      "known": {
+        "s1": 7
+      }
+    },
+    {
+      "name": "a template inside a string is text",
+      "fact": {
+        "header": "etag",
+        "is": "\"{v1}\""
+      },
+      "holds": true,
+      "headers": {
+        "ETag": "\"abc\""
+      },
+      "known": {
+        "v1": "abc"
+      }
+    },
+    {
+      "name": "a template nothing captured fails",
+      "fact": {
+        "at": "/data/id",
+        "is": "{nothing}"
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "id": "1"
+        }
+      }
+    },
+    {
+      "name": "not",
+      "fact": {
+        "at": "/version",
+        "not": "{v1}"
+      },
+      "holds": true,
+      "json": {
+        "version": "b"
+      },
+      "known": {
+        "v1": "a"
+      }
+    },
+    {
+      "name": "not, the same",
+      "fact": {
+        "at": "/version",
+        "not": "{v1}"
+      },
+      "holds": false,
+      "json": {
+        "version": "a"
+      },
+      "known": {
+        "v1": "a"
+      }
+    },
+    {
+      "name": "present",
+      "fact": {
+        "at": "/data/run_id",
+        "present": true
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "run_id": "x"
+        }
+      }
+    },
+    {
+      "name": "present, a header by any case",
+      "fact": {
+        "header": "Location",
+        "present": true
+      },
+      "holds": true,
+      "headers": {
+        "location": "/runs/1"
+      }
+    },
+    {
+      "name": "present, a missing header",
+      "fact": {
+        "header": "location",
+        "present": true
+      },
+      "holds": false,
+      "headers": {}
+    },
+    {
+      "name": "absent",
+      "fact": {
+        "at": "/data/cost_note",
+        "absent": true
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "code": "P-1"
+        }
+      }
+    },
+    {
+      "name": "absent, but there",
+      "fact": {
+        "at": "/data/cost_note",
+        "absent": true
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "cost_note": "Glass"
+        }
+      }
+    },
+    {
+      "name": "type string",
+      "fact": {
+        "at": "/data/id",
+        "type": "string"
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "id": "01J"
+        }
+      }
+    },
+    {
+      "name": "type integer",
+      "fact": {
+        "at": "/data/id",
+        "type": "string"
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "id": 1
+        }
+      }
+    },
+    {
+      "name": "contains, a text body",
+      "fact": {
+        "text": true,
+        "contains": "too large"
+      },
+      "holds": true,
+      "text": "Payload too large: 100000 values"
+    },
+    {
+      "name": "ids, any order",
+      "fact": {
+        "at": "/data",
+        "ids": [
+          "{p1}",
+          "{p2}"
+        ]
+      },
+      "holds": true,
+      "json": {
+        "data": [
+          {
+            "id": 2
+          },
+          {
+            "id": 1
+          }
+        ]
+      },
+      "known": {
+        "p1": 1,
+        "p2": 2
+      }
+    },
+    {
+      "name": "ids, one too many",
+      "fact": {
+        "at": "/data",
+        "ids": [
+          "{p1}"
+        ]
+      },
+      "holds": false,
+      "json": {
+        "data": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          }
+        ]
+      },
+      "known": {
+        "p1": 1
+      }
+    },
+    {
+      "name": "ids, strings and numbers alike",
+      "fact": {
+        "at": "/data",
+        "ids": [
+          "{p1}"
+        ]
+      },
+      "holds": true,
+      "json": {
+        "data": [
+          {
+            "id": "1"
+          }
+        ]
+      },
+      "known": {
+        "p1": 1
+      }
+    },
+    {
+      "name": "ordered_ids, in order",
+      "fact": {
+        "at": "/data",
+        "ordered_ids": [
+          "{a}",
+          "{b}"
+        ]
+      },
+      "holds": true,
+      "json": {
+        "data": [
+          {
+            "id": 2
+          },
+          {
+            "id": 1
+          }
+        ]
+      },
+      "known": {
+        "a": 2,
+        "b": 1
+      }
+    },
+    {
+      "name": "ordered_ids, out of order",
+      "fact": {
+        "at": "/data",
+        "ordered_ids": [
+          "{a}",
+          "{b}"
+        ]
+      },
+      "holds": false,
+      "json": {
+        "data": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          }
+        ]
+      },
+      "known": {
+        "a": 2,
+        "b": 1
+      }
+    },
+    {
+      "name": "len",
+      "fact": {
+        "at": "/data",
+        "len": 2
+      },
+      "holds": true,
+      "json": {
+        "data": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "len, wrong",
+      "fact": {
+        "at": "/data",
+        "len": 0
+      },
+      "holds": false,
+      "json": {
+        "data": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "every_lacks",
+      "fact": {
+        "at": "/data",
+        "every_lacks": "cost_note"
+      },
+      "holds": true,
+      "json": {
+        "data": [
+          {
+            "id": 1,
+            "code": "P-1"
+          },
+          {
+            "id": 2,
+            "code": "P-2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "every_lacks, one has it",
+      "fact": {
+        "at": "/data",
+        "every_lacks": "cost_note"
+      },
+      "holds": false,
+      "json": {
+        "data": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2,
+            "cost_note": "Paper"
+          }
+        ]
+      }
+    },
+    {
+      "name": "has a scalar",
+      "fact": {
+        "at": "/approver_roles",
+        "has": [
+          "admin"
+        ]
+      },
+      "holds": true,
+      "json": {
+        "approver_roles": [
+          "admin",
+          "ops"
+        ]
+      }
+    },
+    {
+      "name": "has, missing",
+      "fact": {
+        "at": "/approver_roles",
+        "has": [
+          "admin"
+        ]
+      },
+      "holds": false,
+      "json": {
+        "approver_roles": [
+          "ops"
+        ]
+      }
+    },
+    {
+      "name": "has by key",
+      "fact": {
+        "at": "/result/tools",
+        "has": [
+          "parcels_get"
+        ],
+        "by": "name"
+      },
+      "holds": true,
+      "json": {
+        "result": {
+          "tools": [
+            {
+              "name": "parcels_get"
+            },
+            {
+              "name": "whoami"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "has by key, missing",
+      "fact": {
+        "at": "/result/tools",
+        "has": [
+          "parcels_get"
+        ],
+        "by": "name"
+      },
+      "holds": false,
+      "json": {
+        "result": {
+          "tools": [
+            {
+              "name": "whoami"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "has by an identity, as text",
+      "fact": {
+        "at": "/data",
+        "has": [
+          "{tag}"
+        ],
+        "by": "id"
+      },
+      "holds": true,
+      "json": {
+        "data": [
+          {
+            "id": "3"
+          }
+        ]
+      },
+      "known": {
+        "tag": 3
+      }
+    },
+    {
+      "name": "has a captured integer",
+      "fact": {
+        "at": "/data/tags",
+        "has": [
+          "{tag}"
+        ]
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "tags": [
+            3
+          ]
+        }
+      },
+      "known": {
+        "tag": 3
+      }
+    },
+    {
+      "name": "lacks by key",
+      "fact": {
+        "at": "/result/tools",
+        "lacks": [
+          "tags_create"
+        ],
+        "by": "name"
+      },
+      "holds": true,
+      "json": {
+        "result": {
+          "tools": [
+            {
+              "name": "tags_list"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "lacks by key, there",
+      "fact": {
+        "at": "/result/tools",
+        "lacks": [
+          "tags_create"
+        ],
+        "by": "name"
+      },
+      "holds": false,
+      "json": {
+        "result": {
+          "tools": [
+            {
+              "name": "tags_create"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "count where",
+      "fact": {
+        "at": "/data",
+        "count": {
+          "where": {
+            "reference": "M-01"
+          },
+          "is": 1
+        }
+      },
+      "holds": true,
+      "json": {
+        "data": [
+          {
+            "reference": "M-01"
+          },
+          {
+            "reference": "M-02"
+          }
+        ]
+      }
+    },
+    {
+      "name": "count where, twice",
+      "fact": {
+        "at": "/data",
+        "count": {
+          "where": {
+            "reference": "M-01"
+          },
+          "is": 1
+        }
+      },
+      "holds": false,
+      "json": {
+        "data": [
+          {
+            "reference": "M-01"
+          },
+          {
+            "reference": "M-01"
+          }
+        ]
+      }
+    },
+    {
+      "name": "count where an identity, as text",
+      "fact": {
+        "at": "/data",
+        "count": {
+          "where": {
+            "subject_id": "{s2}",
+            "action_name": "mark_delivered"
+          },
+          "is": 1
+        }
+      },
+      "holds": true,
+      "json": {
+        "data": [
+          {
+            "subject_id": "2",
+            "action_name": "mark_delivered"
+          },
+          {
+            "subject_id": "1",
+            "action_name": "mark_delivered"
+          }
+        ]
+      },
+      "known": {
+        "s2": 2
+      }
+    },
+    {
+      "name": "count where, none",
+      "fact": {
+        "at": "/data",
+        "count": {
+          "where": {
+            "action_name": "mark_delivered"
+          },
+          "is": 0
+        }
+      },
+      "holds": true,
+      "json": {
+        "data": []
+      }
+    },
+    {
+      "name": "a pointer that names a filled field",
+      "fact": {
+        "at": "/data/{field}",
+        "is": "Renamed"
+      },
+      "holds": true,
+      "known": {
+        "field": "title"
+      },
+      "json": {
+        "data": {
+          "title": "Renamed",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "name": "a pointer that names a filled field, another value",
+      "fact": {
+        "at": "/data/{field}",
+        "is": "Renamed"
+      },
+      "holds": false,
+      "known": {
+        "field": "status"
+      },
+      "json": {
+        "data": {
+          "title": "Renamed",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "name": "len given as text isn't a count",
+      "fact": {
+        "at": "/data",
+        "len": "1"
+      },
+      "holds": false,
+      "json": {
+        "data": [
+          {
+            "id": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "type given as a number",
+      "fact": {
+        "at": "/data/status",
+        "type": 5
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "status": "x"
+        }
+      }
+    },
+    {
+      "name": "present given as text",
+      "fact": {
+        "at": "/data/status",
+        "present": "yes"
+      },
+      "holds": false,
+      "json": {
+        "data": {}
+      }
+    },
+    {
+      "name": "every_lacks given an array",
+      "fact": {
+        "at": "/data",
+        "every_lacks": [
+          "cost_note"
+        ]
+      },
+      "holds": false,
+      "json": {
+        "data": [
+          {
+            "id": 1,
+            "cost_note": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "by without has or lacks",
+      "fact": {
+        "at": "/data",
+        "by": "id",
+        "len": 1
+      },
+      "holds": false,
+      "json": {
+        "data": [
+          {
+            "id": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "an identity null isn't the text null",
+      "fact": {
+        "at": "/data/related_id",
+        "is": "null"
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "related_id": null
+        }
+      }
+    },
+    {
+      "name": "an identity null is null",
+      "fact": {
+        "at": "/data/related_id",
+        "is": null
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "related_id": null
+        }
+      }
+    },
+    {
+      "name": "an identity true isn't the text true",
+      "fact": {
+        "at": "/data/flag_id",
+        "is": "true"
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "flag_id": true
+        }
+      }
+    },
+    {
+      "name": "ids with a row without an id",
+      "fact": {
+        "at": "/data",
+        "ids": [
+          "{a}",
+          "{b}"
+        ]
+      },
+      "holds": false,
+      "known": {
+        "a": "1",
+        "b": "null"
+      },
+      "json": {
+        "data": [
+          {
+            "id": 1
+          },
+          {
+            "name": "no key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "has by id with a row without an id",
+      "fact": {
+        "at": "/data",
+        "has": [
+          "{a}"
+        ],
+        "by": "id"
+      },
+      "holds": false,
+      "known": {
+        "a": "null"
+      },
+      "json": {
+        "data": [
+          {
+            "name": "no key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "type integer on a large integer",
+      "fact": {
+        "at": "/data/n",
+        "type": "integer"
+      },
+      "holds": true,
+      "json": {
+        "data": {
+          "n": 9007199254740993
+        }
+      }
+    },
+    {
+      "name": "type integer on a large integer sent as text",
+      "fact": {
+        "at": "/data/n",
+        "type": "integer"
+      },
+      "holds": false,
+      "json": {
+        "data": {
+          "n": "9007199254740993"
+        }
+      }
+    }
+  ],
+  "lint": [
+    {
+      "name": "an object to equal",
+      "fact": {
+        "at": "/data",
+        "is": {
+          "id": 1
+        }
+      },
+      "path": "/resources/parcels",
+      "refused": "1 snapshot"
+    },
+    {
+      "name": "an array to equal",
+      "fact": {
+        "at": "/data/tags",
+        "is": [
+          1
+        ]
+      },
+      "path": "/resources/parcels",
+      "refused": "1 snapshot"
+    },
+    {
+      "name": "a time",
+      "fact": {
+        "at": "/data/created_at",
+        "is": "2030-01-15T09:00:00Z"
+      },
+      "path": "/resources/parcels",
+      "refused": "2 opaque"
+    },
+    {
+      "name": "a trace id",
+      "fact": {
+        "at": "/error/trace_id",
+        "is": "abc"
+      },
+      "path": "/resources/parcels",
+      "refused": "2 opaque"
+    },
+    {
+      "name": "a version",
+      "fact": {
+        "at": "/version",
+        "is": "abc"
+      },
+      "path": "/resources/parcels",
+      "refused": "2 opaque"
+    },
+    {
+      "name": "an ETag",
+      "fact": {
+        "header": "ETag",
+        "is": "\"abc\""
+      },
+      "path": "/resources/parcels",
+      "refused": "2 opaque"
+    },
+    {
+      "name": "an ETag through a capture",
+      "fact": {
+        "header": "ETag",
+        "is": "\"{v1}\""
+      },
+      "path": "/resources/parcels"
+    },
+    {
+      "name": "an ETag's presence",
+      "fact": {
+        "header": "etag",
+        "present": true
+      },
+      "path": "/resources/parcels"
+    },
+    {
+      "name": "a current version through a capture",
+      "fact": {
+        "at": "/error/current_version",
+        "is": "{v2}"
+      },
+      "path": "/resources/parcels"
+    },
+    {
+      "name": "a UUID",
+      "fact": {
+        "at": "/data/note",
+        "is": "0190b1a0-0000-7000-8000-000000000000"
+      },
+      "path": "/resources/parcels",
+      "refused": "3 generated"
+    },
+    {
+      "name": "a ULID",
+      "fact": {
+        "at": "/data/note",
+        "is": "01J0B1A0000000000000000000"
+      },
+      "path": "/resources/parcels",
+      "refused": "3 generated"
+    },
+    {
+      "name": "an upload id",
+      "fact": {
+        "at": "/upload",
+        "is": "upl_xxxxxxxxxx"
+      },
+      "path": "/resources/parcels",
+      "refused": "3 generated"
+    },
+    {
+      "name": "a token",
+      "fact": {
+        "at": "/token",
+        "is": "bkrm_xxxxxxxxxx"
+      },
+      "path": "/resources/parcels",
+      "refused": "3 generated"
+    },
+    {
+      "name": "a session token",
+      "fact": {
+        "at": "/token",
+        "is": "brs_xxxxxxxxxx"
+      },
+      "path": "/resources/parcels",
+      "refused": "3 generated"
+    },
+    {
+      "name": "an order nothing asked for",
+      "fact": {
+        "at": "/data",
+        "ordered_ids": [
+          "{a}",
+          "{b}"
+        ]
+      },
+      "path": "/resources/parcels",
+      "refused": "4 order"
+    },
+    {
+      "name": "an order the request asked for",
+      "fact": {
+        "at": "/data",
+        "ordered_ids": [
+          "{a}",
+          "{b}"
+        ]
+      },
+      "path": "/resources/shipments?sort=-id"
+    },
+    {
+      "name": "a literal id",
+      "fact": {
+        "at": "/data/id",
+        "is": 1
+      },
+      "path": "/resources/parcels",
+      "refused": "5 identity"
+    },
+    {
+      "name": "a literal foreign key",
+      "fact": {
+        "at": "/data/carrier_id",
+        "is": "3"
+      },
+      "path": "/resources/parcels",
+      "refused": "5 identity"
+    },
+    {
+      "name": "a captured id",
+      "fact": {
+        "at": "/data/id",
+        "is": "{note}"
+      },
+      "path": "/resources/parcels"
+    },
+    {
+      "name": "literal ids",
+      "fact": {
+        "at": "/data",
+        "ids": [
+          1,
+          2
+        ]
+      },
+      "path": "/resources/parcels",
+      "refused": "5 identity"
+    },
+    {
+      "name": "a literal identity in count",
+      "fact": {
+        "at": "/data",
+        "count": {
+          "where": {
+            "record_id": "7"
+          },
+          "is": 1
+        }
+      },
+      "path": "/resources/parcels",
+      "refused": "5 identity"
+    },
+    {
+      "name": "a captured identity in count",
+      "fact": {
+        "at": "/data",
+        "count": {
+          "where": {
+            "record_id": "{approval}"
+          },
+          "is": 1
+        }
+      },
+      "path": "/resources/parcels"
+    },
+    {
+      "name": "a message",
+      "fact": {
+        "at": "/error/message",
+        "is": "The given data was invalid."
+      },
+      "path": "/resources/parcels",
+      "refused": "6 prose"
+    },
+    {
+      "name": "a message through a capture",
+      "fact": {
+        "at": "/error/message",
+        "is": "{text}"
+      },
+      "path": "/resources/parcels",
+      "refused": "6 prose"
+    },
+    {
+      "name": "a field error",
+      "fact": {
+        "at": "/error/fields/name/0",
+        "is": "Required."
+      },
+      "path": "/resources/parcels",
+      "refused": "6 prose"
+    },
+    {
+      "name": "an MCP field error",
+      "fact": {
+        "at": "/result/structuredContent/error/fields/filter/0",
+        "is": "Unknown argument."
+      },
+      "path": "/resources/parcels",
+      "refused": "6 prose"
+    },
+    {
+      "name": "a message's type",
+      "fact": {
+        "at": "/error/message",
+        "type": "string"
+      },
+      "path": "/resources/parcels"
+    },
+    {
+      "name": "a field error's presence",
+      "fact": {
+        "at": "/result/structuredContent/error/fields/filter",
+        "present": true
+      },
+      "path": "/resources/parcels"
+    },
+    {
+      "name": "an object in has",
+      "fact": {
+        "at": "/data",
+        "has": [
+          {
+            "id": 1
+          }
+        ]
+      },
+      "path": "/resources/parcels",
+      "refused": "7 operand"
+    },
+    {
+      "name": "an array in count",
+      "fact": {
+        "at": "/data",
+        "count": {
+          "where": {
+            "tags": [
+              1
+            ]
+          },
+          "is": 1
+        }
+      },
+      "path": "/resources/parcels",
+      "refused": "7 operand"
+    },
+    {
+      "name": "a code",
+      "fact": {
+        "at": "/error/code",
+        "is": "record_changed"
+      },
+      "path": "/resources/parcels"
+    },
+    {
+      "name": "a key",
+      "fact": {
+        "at": "/error/key",
+        "is": "error.approval_decided"
+      },
+      "path": "/resources/parcels"
+    },
+    {
+      "name": "contains on JSON",
+      "fact": {
+        "at": "/error/code",
+        "contains": "record"
+      },
+      "path": "/resources/parcels",
+      "refused": "shape"
+    },
+    {
+      "name": "two places",
+      "fact": {
+        "at": "/a",
+        "header": "b",
+        "present": true
+      },
+      "path": "/resources/parcels",
+      "refused": "shape"
+    },
+    {
+      "name": "no check",
+      "fact": {
+        "at": "/a"
+      },
+      "path": "/resources/parcels",
+      "refused": "shape"
+    },
+    {
+      "name": "an unknown check",
+      "fact": {
+        "at": "/a",
+        "equals": 1
+      },
+      "path": "/resources/parcels",
+      "refused": "shape"
+    },
+    {
+      "name": "a row by its place, unsorted",
+      "fact": {
+        "at": "/data/0/name",
+        "is": "fragile"
+      },
+      "path": "/resources/tags",
+      "refused": "4 order"
+    },
+    {
+      "name": "a row by its place, sorted",
+      "fact": {
+        "at": "/data/0/name",
+        "is": "fragile"
+      },
+      "path": "/resources/tags?sort=name"
+    },
+    {
+      "name": "an MCP content part by its place",
+      "fact": {
+        "at": "/result/content/0/type",
+        "is": "text"
+      },
+      "path": "/api/admin/mcp"
+    },
+    {
+      "name": "has by id with a literal",
+      "fact": {
+        "at": "/data",
+        "has": [
+          7
+        ],
+        "by": "id"
+      },
+      "path": "/resources/tags",
+      "refused": "5 identity"
+    },
+    {
+      "name": "lacks by a key with a literal",
+      "fact": {
+        "at": "/data",
+        "lacks": [
+          "7"
+        ],
+        "by": "tag_id"
+      },
+      "path": "/resources/tags",
+      "refused": "5 identity"
+    },
+    {
+      "name": "has by id with a capture",
+      "fact": {
+        "at": "/data",
+        "has": [
+          "{tag}"
+        ],
+        "by": "id"
+      },
+      "path": "/resources/tags"
+    },
+    {
+      "name": "a run id inside a path",
+      "fact": {
+        "header": "location",
+        "is": "/api/admin/v2/runs/0190b1a0-0000-7000-8000-000000000000"
+      },
+      "path": "/resources/routes/actions/rebuild",
+      "refused": "3 generated"
+    },
+    {
+      "name": "a capture inside a path",
+      "fact": {
+        "header": "location",
+        "is": "/api/admin/v2/runs/{run}"
+      },
+      "path": "/resources/routes/actions/rebuild"
+    },
+    {
+      "name": "len given as text",
+      "fact": {
+        "at": "/data",
+        "len": "3"
+      },
+      "path": "/resources/tags",
+      "refused": "shape"
+    },
+    {
+      "name": "type given as a number",
+      "fact": {
+        "at": "/data/name",
+        "type": 5
+      },
+      "path": "/resources/tags",
+      "refused": "shape"
+    },
+    {
+      "name": "present given as text",
+      "fact": {
+        "at": "/data/name",
+        "present": "yes"
+      },
+      "path": "/resources/tags",
+      "refused": "shape"
+    },
+    {
+      "name": "contains given a number",
+      "fact": {
+        "text": true,
+        "contains": 5
+      },
+      "path": "/resources/tags",
+      "refused": "shape"
+    },
+    {
+      "name": "every_lacks given an array",
+      "fact": {
+        "at": "/data",
+        "every_lacks": [
+          "cost_note"
+        ]
+      },
+      "path": "/resources/tags",
+      "refused": "shape"
+    },
+    {
+      "name": "by without has or lacks",
+      "fact": {
+        "at": "/data",
+        "by": "name",
+        "len": 1
+      },
+      "path": "/resources/tags",
+      "refused": "shape"
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+# The types `crates/backroom/docs/reference.md` covers, by owner, and the builder types it leaves
+# to rustdoc. `scripts/docs-check reference` compares each family's public inherent methods with
+# the calls its section writes, in both directions:
+#
+#   [family.Name]                 a type a public path reaches (a qualified path where the short
+#   section = "Name"              name is ambiguous); `section` is its heading's first code span
+#   exclude = { method = "why" }  methods the section leaves out, each with its reason
+#
+#   [excluded]                    builder types the reference doesn't cover, each with its reason
+#
+# A public type with a builder method (one taking `self` or `&mut self` and returning `Self`,
+# `&mut Self` or the type itself) must be a family or an exclusion.
+
+# --- The panel and what it configures ---------------------------------------------------------
+
+[family.BackroomPanel]
+section = "BackroomPanel"
+
+[family.OAuth]
+section = "OAuth"
+
+[family.PersonalTokens]
+section = "PersonalTokens"
+
+[family.Impersonation]
+section = "Impersonation"
+
+[family.AgentNotifications]
+section = "AgentNotifications"
+exclude = { hourly = "read by backroom", recipients = "read by backroom", senders = "read by backroom" }
+
+[family.Tenancy]
+section = "Tenancy"
+exclude = { claim_name = "read by backroom", exempt_roles = "read by backroom", is_exempt = "read by backroom" }
+
+[family.Explore]
+section = "Explore"
+
+[family.Guardrails]
+section = "Guardrails"
+
+[family.Assistant]
+section = "Assistant"
+
+[family.ActionBudget]
+section = "ActionBudget"
+exclude = { limit = "read by backroom", window_seconds = "read by backroom", is_tripping = "read by backroom", parse = "the macro's `budget = \"..\"`, at compile time" }
+
+[family.Banner]
+section = "Banner"
+
+[family.Extension]
+section = "Extension"
+exclude = { id = "read by backroom" }
+
+[family.Uploads]
+section = "Uploads"
+
+[family.Notice]
+section = "Notice"
+
+# --- Who may do what --------------------------------------------------------------------------
+
+[family.Policy]
+section = "Policy"
+exclude = { decide = "evaluation, not configuration: the kernel asks it", error = "read by boot" }
+
+[family.Clause]
+section = "Clause"
+exclude = { into_expr = "a conversion for custom stores" }
+
+[family.FieldFilter]
+section = "FieldFilter"
+
+# --- A resource's options ---------------------------------------------------------------------
+
+[family.Options]
+section = "Options<M>"
+
+[family.Transitions]
+section = "Transitions"
+
+[family.TransitionPatch]
+section = "TransitionPatch"
+
+[family.RelatedPatch]
+section = "RelatedPatch"
+
+[family.RecordLinkPatch]
+section = "RecordLinkPatch"
+
+[family.RowButtonsPatch]
+section = "RowButtonsPatch"
+exclude = { into_options = "a conversion for helpers that return the options" }
+
+[family.ReorderPatch]
+section = "ReorderPatch"
+
+[family.Duplicate]
+section = "Duplicate"
+
+[family.ListPlacement]
+section = "ListPlacement"
+
+[family.ImportConfig]
+section = "ImportConfig"
+
+[family.Screens]
+section = "Screens"
+
+[family.IndexScreenPatch]
+section = "IndexScreenPatch"
+
+[family.DetailScreenPatch]
+section = "DetailScreenPatch"
+
+[family.FormScreenPatch]
+section = "FormScreenPatch"
+
+[family.QueueSpec]
+section = "QueueSpec"
+
+[family."backroom::explore::Aggregates"]
+section = "Aggregates"
+
+# --- Fields -----------------------------------------------------------------------------------
+
+[family.Fields]
+section = "Fields<M>"
+
+[family.PanelPatch]
+section = "PanelPatch"
+
+[family.GroupPatch]
+section = "GroupPatch"
+
+[family.FormRow]
+section = "FormRow"
+
+[family.RelatedTabPatch]
+section = "RelatedTabPatch"
+
+[family.DerivedPatch]
+section = "DerivedPatch"
+
+[family.DraftValues]
+section = "DraftValues"
+
+[family.FieldPatch]
+section = "FieldPatch"
+
+[family.ComputedPatch]
+section = "ComputedPatch"
+
+[family.ViaPatch]
+section = "ViaPatch"
+
+[family.AggregatePatch]
+section = "AggregatePatch"
+
+[family.InlinePatch]
+section = "InlinePatch"
+
+[family.ManyPatch]
+section = "ManyPatch"
+
+[family.Rule]
+section = "Rule"
+exclude = { is_record_rule = "read by the write path", name = "read by the schema" }
+
+[family.DisplayElement]
+section = "DisplayElement"
+
+# --- Filters, views and metrics ---------------------------------------------------------------
+
+[family.Filter]
+section = "Filter"
+exclude = { into_def = "a conversion for hand-written resources" }
+
+[family.View]
+section = "View"
+exclude = { into_def = "a conversion for hand-written resources" }
+
+[family.Metric]
+section = "Metric"
+exclude = { into_def = "a conversion for hand-written resources" }
+
+[family.Format]
+section = "Format"
+
+# --- Actions ----------------------------------------------------------------------------------
+
+[family.ActionResponse]
+section = "ActionResponse"
+exclude = { stored = "the form the kernel keeps and replays" }
+
+[family.Targets]
+section = "Targets<M>"
+exclude = { parse = "used by the action macro" }
+
+[family.One]
+section = "One<M>"
+exclude = { parse = "used by the action macro" }
+
+[family.Secret]
+section = "Secret"
+exclude = { expose = "read by backroom", label = "read by backroom", note_text = "read by backroom", withheld = "the stored, value-free form" }
+
+[family.ActionUpload]
+section = "ActionUpload"
+
+[family.When]
+section = "When"
+
+[family.WhenInput]
+section = "WhenInput"
+
+# --- Widgets and widget data ------------------------------------------------------------------
+
+[family.WidgetQuery]
+section = "WidgetQuery"
+
+[family.Scoped]
+section = "Scoped"
+
+[family.ValueCard]
+section = "ValueCard"
+
+[family.ProgressCard]
+section = "ProgressCard"
+
+[family.ChartData]
+section = "ChartData"
+
+[family.Series]
+section = "Series"
+
+[family.ScatterPoint]
+section = "ScatterPoint"
+
+[family.ChartStat]
+section = "ChartStat"
+
+[family.ChartSummary]
+section = "ChartSummary"
+
+[family.TableData]
+section = "TableData"
+
+[family.TablePlot]
+section = "TablePlot"
+
+[family.KeyValueData]
+section = "KeyValueData"
+
+[family.StatsData]
+section = "StatsData"
+
+# --- The dashboard, pages and navigation ------------------------------------------------------
+
+[family.DashboardBuilder]
+section = "DashboardBuilder"
+
+[family.ResourceList]
+section = "ResourceList"
+
+[family.BoardFilter]
+section = "BoardFilter"
+exclude = { name = "read by backroom" }
+
+[family.Page]
+section = "Page"
+
+[family.PageTab]
+section = "PageTab"
+
+[family.NavLink]
+section = "NavLink"
+
+# Not a builder (no method takes `self`), but its constructors are documented calls, like `Link`'s.
+[family.RelativeDate]
+section = "RelativeDate"
+exclude = { offset_days = "read by backroom when it resolves the day" }
+
+[family.Link]
+section = "Link"
+
+# --- Builder types the reference leaves to rustdoc --------------------------------------------
+
+[excluded]
+"backroom::ai::AiBridge" = "the guide `ai.md` covers it: an application's own agent, not a panel's configuration"
+# Not listed because the extraction leaves the `testing` feature off: `ImportCaps` (a test
+# helper's builder, documented in rustdoc and api-and-testing.md).
+# The in-process kernel: the kernel guide and rustdoc document them; they
+# aren't configuration calls.
+Acting = "the in-process kernel"
+ActingTools = "the in-process kernel"
+ActionRequest = "the in-process kernel"
+Actor = "the in-process kernel"
+ResolvedHuman = "the in-process kernel"
+Token = "the in-process kernel"
+Toolset = "the in-process kernel"
+ReorderBuilder = "the in-process kernel"
+AuditBuilder = "the in-process kernel"
+DeleteBuilder = "the in-process kernel"
+WriteBuilder = "the in-process kernel"
+AuditQuery = "the in-process kernel"
+MintRequest = "the in-process kernel"
+ActorSpec = "the in-process kernel (`backroom:inspect`)"
+ExplainRequest = "the in-process kernel (`backroom:inspect`)"
+ModeledActor = "the in-process kernel (`backroom:inspect`)"
+# Custom stores and hand-written resources: rustdoc and the kernel guide's "Full control".
+StoreCapabilities = "custom stores"
+ModelStore = "custom stores"
+FilterExpr = "custom stores"
+"backroom::ListPage" = "custom stores"
+FieldDef = "hand-written resources"
+FormPanel = "hand-written resources (`f.panel(..)` returns `PanelPatch`)"
+AggregatesDef = "hand-written resources (`o.aggregates(..)` takes `Aggregates`)"
+RelatedList = "hand-written resources"
+# Built by macros and attributes, never by hand.
+Actions = "built by `actions![..]`"
+Filters = "built by `filters![..]`"
+Metrics = "built by `metrics![..]`"
+Views = "built by `views![..]`"
+Placement = "built by `#[backroom::action(show(..))]`"
+# Values read and set inside hooks: resources-and-fields.md and actions.md.
+"backroom::Invalid" = "a hook value (`validate`)"
+Prefill = "a hook value (an action's `prefill`)"
+AuditEntry = "a hook value (`audit`)"
+# laravel's `#[model]` API over backroom's own tables, documented by laravel.
+ApprovalCreate = "a generated model builder"
+ApprovalUpdate = "a generated model builder"
+ApprovalMassUpdate = "a generated model builder"
+AuditLogCreate = "a generated model builder"
+AuditLogUpdate = "a generated model builder"
+AuditLogMassUpdate = "a generated model builder"
+ImpersonationRecordCreate = "a generated model builder"
+ImpersonationRecordUpdate = "a generated model builder"
+ImpersonationRecordMassUpdate = "a generated model builder"
+RunCreate = "a generated model builder"
+RunUpdate = "a generated model builder"
+RunMassUpdate = "a generated model builder"

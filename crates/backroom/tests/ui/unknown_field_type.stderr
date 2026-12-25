@@ -1,0 +1,38 @@
+error[E0599]: the method `__admin_kind` exists for reference `&&&&backroom::__private::Probe<Mood>`, but its trait bounds were not satisfied
+  --> tests/ui/unknown_field_type.rs:13:15
+   |
+ 5 | pub enum Mood {
+   | ------------- doesn't satisfy `Mood: AdminType`, `Mood: backroom::__private::schemars::JsonSchema` or `Mood: laravel::model::__Json`
+...
+13 |     pub mood: Mood,
+   |               ^^^^ method cannot be called on `&&&&backroom::__private::Probe<Mood>` due to unsatisfied trait bounds
+   |
+  ::: src/lib.rs
+   |
+   |     pub struct Probe<T: ?Sized>(core::marker::PhantomData<fn() -> *const T>);
+   |     --------------------------- doesn't satisfy `_: KindViaSchema`
+   |
+   = note: the following trait bounds were not satisfied:
+           `Mood: AdminType`
+           which is required by `&&backroom::__private::Probe<Mood>: backroom::__private::KindViaAdminType`
+           `Mood: backroom::__private::schemars::JsonSchema`
+           which is required by `&backroom::__private::Probe<Mood>: backroom::__private::KindViaJsonColumn`
+           `Mood: laravel::model::__Json`
+           which is required by `&backroom::__private::Probe<Mood>: backroom::__private::KindViaJsonColumn`
+           `Mood: backroom::__private::schemars::JsonSchema`
+           which is required by `backroom::__private::Probe<Mood>: backroom::__private::KindViaSchema`
+note: the traits `AdminType`, `backroom::__private::schemars::JsonSchema`,  and `laravel::model::__Json` must be implemented
+  --> $CARGO/laravel-rust-database-$VERSION/src/model/column.rs
+   |
+   | pub trait __Json {}
+   | ^^^^^^^^^^^^^^^^
+   |
+  ::: src/model_resource/kind.rs
+   |
+   | pub trait AdminType {
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+  ::: $CARGO/schemars-$VERSION/src/lib.rs
+   |
+   | pub trait JsonSchema {
+   | ^^^^^^^^^^^^^^^^^^^^

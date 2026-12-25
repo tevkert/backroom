@@ -1,0 +1,338 @@
+backroom_action_keys
+  action_name character varying(128) not null
+  actor_id character varying(128) not null
+  actor_kind character varying(16) not null
+  claim_id character varying(64) null
+  created_at timestamp(6) without time zone not null
+  created_record_id text null
+  finished_at timestamp(6) without time zone null
+  idempotency_key character varying(128) not null
+  on_behalf_of character varying(128) null
+  panel character varying(128) not null default 'main'::character varying
+  receipt character varying(80) not null
+  request_hash character varying(64) not null
+  resource_slug character varying(128) not null
+  reveal_label character varying(80) null
+  state character varying(16) null
+  tenant character varying(64) null
+  primary (panel, actor_kind, actor_id, resource_slug, action_name, idempotency_key)
+backroom_actor_tenants
+  actor_id character varying(128) not null
+  actor_kind character varying(16) not null
+  created_at timestamp(6) without time zone not null
+  panel character varying(128) not null default 'main'::character varying
+  tenant character varying(64) null
+  primary (panel, actor_kind, actor_id)
+backroom_approvals
+  action_name character varying(128) not null
+  approved_by_id character varying(128) null
+  approver_roles json not null
+  confirm_by_id character varying(128) null
+  contract_json text null
+  created_at timestamp(6) without time zone not null
+  decided_at timestamp(6) without time zone null
+  decision_reason text null
+  diff_preview json null
+  expires_at timestamp(6) without time zone not null
+  id character varying(64) not null
+  idempotency_key character varying(128) not null
+  input json not null
+  locale text null
+  on_behalf_of character varying(128) null
+  panel character varying(128) not null default 'main'::character varying
+  request_hash character varying(64) not null
+  request_reason text null
+  requested_by_id character varying(128) not null
+  requested_by_kind character varying(16) not null
+  requested_roles json not null
+  requested_token_id character varying(64) null
+  resource_slug character varying(128) not null
+  result json null
+  run_id character varying(64) null
+  side_effect character varying(16) not null
+  status character varying(16) not null
+  surface character varying(16) null
+  target_etag character varying(64) not null
+  target_hashes_json text null
+  target_ids json not null
+  target_query text null
+  tenant character varying(64) null
+  trace_id character varying(64) null
+  index idx_backroom_approvals_confirm_by_status (confirm_by_id, status)
+  index idx_backroom_approvals_newest (created_at, id)
+  index idx_backroom_approvals_on_behalf_of_status (on_behalf_of, status)
+  index idx_backroom_approvals_status_exp (status, expires_at)
+  index idx_backroom_approvals_tenant_status (tenant, status)
+  primary (id)
+  unique uq_backroom_approvals_panel_resource_key (panel, requested_by_kind, requested_by_id, resource_slug, action_name, idempotency_key)
+backroom_artifacts
+  action_name character varying(128) not null
+  created_at timestamp(6) without time zone not null
+  expires_at timestamp(6) without time zone not null
+  id character varying(64) not null
+  impersonation_id character varying(64) null
+  panel character varying(128) not null
+  requested_by_id character varying(128) not null
+  requested_by_kind character varying(16) not null
+  resource_slug character varying(128) not null
+  side_effect character varying(16) not null
+  target_ids_json text not null
+  tenant character varying(64) null
+  index idx_backroom_artifacts_expires (expires_at)
+  primary (id)
+backroom_audit_logs
+  access_mode character varying(16) null
+  action_name character varying(128) null
+  actor_id character varying(128) not null
+  actor_kind character varying(16) not null
+  after json null
+  approved_by_id character varying(128) null
+  before json null
+  created_at timestamp(6) without time zone not null
+  event character varying(64) not null
+  id character varying(64) not null
+  impersonator_id character varying(128) null
+  on_behalf_of character varying(128) null
+  outcome character varying(24) not null
+  panel character varying(128) not null default 'main'::character varying
+  record_id character varying(128) null
+  requested_by_id character varying(128) null
+  requested_by_kind character varying(16) null
+  resource_slug character varying(128) null
+  subject_id character varying(128) null
+  subject_title character varying(255) null
+  surface character varying(16) not null
+  token_id character varying(64) null
+  trace_id character varying(64) not null
+  index idx_backroom_audit_logs_actor_newest (actor_id, created_at, id)
+  index idx_backroom_audit_logs_impersonator (impersonator_id)
+  index idx_backroom_audit_logs_newest (created_at, id)
+  index idx_backroom_audit_logs_on_behalf_of (on_behalf_of)
+  index idx_backroom_audit_logs_resource_newest (resource_slug, created_at, id)
+  index idx_backroom_audit_resource (resource_slug, record_id)
+  index idx_backroom_audit_subject (resource_slug, subject_id)
+  primary (id)
+backroom_impersonations
+  end_reason character varying(32) null
+  ended_at timestamp(6) without time zone null
+  expires_at timestamp(6) without time zone not null
+  id character varying(64) not null
+  impersonator_id character varying(128) not null
+  live_key character varying(200) null
+  login_id character varying(128) not null
+  panel character varying(128) not null
+  session_hash character varying(64) not null
+  source_panel character varying(128) null
+  started_at timestamp(6) without time zone not null
+  target_id character varying(128) not null
+  target_key character varying(128) not null
+  target_tenant character varying(64) null
+  tenant character varying(64) null
+  writes boolean not null default false
+  index idx_backroom_impersonations_expiry (expires_at)
+  index idx_backroom_impersonations_session (session_hash)
+  primary (id)
+  unique uq_backroom_impersonations_live (live_key)
+backroom_notification_reads
+  actor_id character varying(128) not null
+  actor_kind character varying(16) not null
+  batch character varying(64) null
+  notification_id character varying(64) not null
+  read_at timestamp(6) without time zone not null
+  primary (actor_kind, actor_id, notification_id)
+backroom_notification_recipients
+  created_at timestamp(6) without time zone not null
+  kind character varying(8) not null
+  notification_id character varying(64) not null
+  value character varying(128) not null
+  primary (kind, value, created_at, notification_id)
+backroom_notifications
+  approval_id character varying(64) null
+  body text null
+  body_i18n text null
+  created_at timestamp(6) without time zone not null
+  dedupe_key character varying(64) null
+  id character varying(64) not null
+  link_json text null
+  panel character varying(128) not null default 'main'::character varying
+  run_id character varying(64) null
+  sender_id character varying(128) null
+  sender_kind character varying(16) null
+  tenant character varying(64) null
+  title character varying(200) not null
+  title_i18n text null
+  tone character varying(16) not null
+  trace_id character varying(64) not null
+  index idx_backroom_notifications_approval (approval_id)
+  index idx_backroom_notifications_run (run_id)
+  primary (id)
+  unique uq_backroom_notifications_dedupe (dedupe_key)
+backroom_oauth_clients
+  auth_method character varying(32) not null
+  created_at timestamp(6) without time zone not null
+  id character varying(64) not null
+  last_used_at timestamp(6) without time zone null
+  name character varying(128) not null
+  panel character varying(128) not null default 'main'::character varying
+  redirect_uris_json text not null
+  secret_hash character varying(64) null
+  source character varying(64) null
+  index idx_backroom_oauth_clients_used (last_used_at)
+  primary (id)
+backroom_oauth_flows
+  access_mode character varying(16) null
+  client_id character varying(64) null
+  code_challenge character varying(64) null
+  consumed_at timestamp(6) without time zone null
+  created_at timestamp(6) without time zone not null
+  expires_at timestamp(6) without time zone not null
+  id character varying(64) not null
+  kind character varying(16) not null
+  label character varying(100) null
+  owner_id character varying(128) null
+  panel character varying(128) not null default 'main'::character varying
+  redirect_uri text null
+  resource character varying(16) null
+  secret_hash character varying(64) not null
+  target_json text null
+  token_id character varying(64) null
+  ttl_seconds bigint null
+  index idx_backroom_oauth_flows_client (client_id)
+  index idx_backroom_oauth_flows_expiry (expires_at)
+  primary (id)
+  unique uq_backroom_oauth_flows_secret (secret_hash)
+backroom_quotas
+  actor_id character varying(128) not null
+  actor_kind character varying(16) not null
+  count bigint not null
+  name character varying(32) not null
+  panel character varying(128) not null default 'main'::character varying
+  window_start bigint not null
+  primary (panel, actor_kind, actor_id, name, window_start)
+backroom_runs
+  action_name character varying(128) not null
+  approval_id character varying(64) null
+  approved_at timestamp(6) without time zone null
+  approved_by_id character varying(128) null
+  approved_by_kind character varying(16) null
+  approved_target_etag character varying(64) null
+  approver_roles_json text null
+  attempt integer not null default 0
+  cancel_requested_at timestamp(6) without time zone null
+  cancel_requested_by_id character varying(128) null
+  cancel_requested_by_kind character varying(16) null
+  contract_json text null
+  dispatch_seq integer not null default 1
+  dispatched_at timestamp(6) without time zone not null
+  error_json text null
+  finished_at timestamp(6) without time zone null
+  grant_kind character varying(16) not null default 'none'::character varying
+  heartbeat_at timestamp(6) without time zone null
+  id character varying(64) not null
+  idempotency_key character varying(128) not null
+  input_json text not null
+  locale text null
+  matched_count integer null
+  note character varying(200) null
+  on_behalf_of character varying(128) null
+  outcomes_json text null
+  panel character varying(128) not null default 'main'::character varying
+  progress_done integer not null default 0
+  progress_failed integer not null default 0
+  progress_skipped integer not null default 0
+  progress_total integer null
+  queue_connection character varying(64) null
+  queue_name character varying(64) null
+  queued_at timestamp(6) without time zone not null
+  request_hash character varying(64) not null
+  requested_by_id character varying(128) not null
+  requested_by_kind character varying(16) not null
+  requested_roles_json text not null
+  requested_token_id character varying(64) null
+  resource_slug character varying(128) not null
+  result_json text null
+  side_effect character varying(16) not null
+  start_by timestamp(6) without time zone not null
+  started_at timestamp(6) without time zone null
+  status character varying(16) not null
+  surface character varying(16) not null
+  target_hashes_json text null
+  target_ids_json text not null
+  target_query_json text null
+  tenant character varying(64) null
+  timeout_seconds integer not null
+  trace_id character varying(64) not null
+  index idx_backroom_runs_approval (approval_id)
+  index idx_backroom_runs_newest (queued_at, id)
+  index idx_backroom_runs_on_behalf_of (on_behalf_of)
+  index idx_backroom_runs_requester (requested_by_kind, requested_by_id, status)
+  index idx_backroom_runs_status (status, dispatched_at)
+  index idx_backroom_runs_tenant_status (tenant, status)
+  primary (id)
+  unique uq_backroom_runs_panel_request (panel, requested_by_kind, requested_by_id, resource_slug, action_name, idempotency_key)
+backroom_tokens
+  access_mode character varying(16) not null default 'full'::character varying
+  actor_id character varying(128) not null
+  actor_kind character varying(16) not null
+  claims_json text null
+  created_at timestamp(6) without time zone not null
+  created_by_id character varying(128) not null
+  expires_at timestamp(6) without time zone null
+  id character varying(64) not null
+  last_used_at timestamp(6) without time zone null
+  name character varying(128) not null
+  oauth_client_id character varying(64) null
+  oauth_resource character varying(16) null
+  on_behalf_of character varying(128) null
+  panel character varying(128) not null default 'main'::character varying
+  read_only boolean not null default false
+  revoked_at timestamp(6) without time zone null
+  roles json not null
+  token_hash character varying(64) not null
+  token_prefix character varying(16) not null
+  tripped_at timestamp(6) without time zone null
+  tripped_mode character varying(16) null
+  tripped_reason character varying(128) null
+  tripped_trace character varying(64) null
+  index idx_backroom_tokens_oauth_client (oauth_client_id)
+  index idx_backroom_tokens_on_behalf_of (on_behalf_of)
+  primary (id)
+  unique backroom_tokens_token_hash_unique (token_hash)
+backroom_uploads
+  actor_id character varying(128) not null
+  actor_kind character varying(16) not null
+  attached_at timestamp(6) without time zone null
+  claim integer not null default 0
+  claimed_at timestamp(6) without time zone null
+  client_name character varying(255) not null
+  content_type character varying(127) not null
+  created_at timestamp(6) without time zone not null
+  deadline timestamp(6) without time zone not null
+  destination character varying(32) not null
+  disk character varying(64) not null
+  id character varying(64) not null
+  impersonation_id character varying(64) null
+  object_hash character varying(64) not null
+  object_key character varying(1024) not null
+  panel character varying(128) not null default 'main'::character varying
+  parent character varying(255) not null
+  purge_after timestamp(6) without time zone null
+  purpose character varying(16) not null default 'field'::character varying
+  record_key character varying(128) null
+  resource character varying(128) not null
+  size bigint not null
+  status character varying(16) not null
+  target character varying(128) not null
+  tenant character varying(64) null
+  token_hash character varying(64) not null
+  tombstone boolean not null default false
+  index idx_backroom_uploads_artifacts_due (purpose, status, deadline)
+  index idx_backroom_uploads_due (disk, destination, status, deadline)
+  index idx_backroom_uploads_inputs_due (purpose, status, purge_after)
+  index idx_backroom_uploads_prefix (status, resource, target, parent)
+  index idx_backroom_uploads_purpose (record_key, purpose, status)
+  index idx_backroom_uploads_record (resource, target, record_key)
+  index idx_backroom_uploads_tombstones (tombstone, claimed_at)
+  primary (id)
+  unique uq_backroom_uploads_object (object_hash)
+  unique uq_backroom_uploads_token (token_hash)

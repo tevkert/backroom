@@ -1,0 +1,14 @@
+{
+  "content": [
+    {
+      "text": "Queued as run <run_id-0>. Runs in the background; poll runs_get.",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "queued_at": "<time>",
+    "run_id": "<run_id-0>",
+    "status": "queued"
+  }
+}

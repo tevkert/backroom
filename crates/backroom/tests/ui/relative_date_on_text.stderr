@@ -1,0 +1,40 @@
+error[E0277]: the trait bound `std::string::String: DateColumn` is not satisfied
+  --> tests/ui/relative_date_on_text.rs:13:22
+   |
+13 |     Clause::lt_today(Article::title)
+   |     ---------------- ^^^^^^^^^^^^^^ the trait `DateColumn` is not implemented for `std::string::String`
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the following other types implement trait `DateColumn`
+  --> src/policy.rs
+   |
+   | impl DateColumn for jiff::civil::Date {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `laravel::time::civil::Date`
+   | impl DateColumn for jiff::civil::DateTime {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `laravel::time::civil::DateTime`
+   | impl DateColumn for jiff::Timestamp {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `laravel::time::Timestamp`
+   | impl<T: DateColumn> DateColumn for Option<T> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `std::option::Option<T>`
+note: required by a bound in `backroom::Clause::<M>::lt_today`
+  --> src/policy.rs
+   |
+   | impl<M> Clause<M> {
+...
+   |     pub fn lt_today<T: DateColumn>(column: Column<M, T>) -> Self {
+   |                        ^^^^^^^^^^ required by this bound in `Clause::<M>::lt_today`
+
+error[E0599]: the method `before` exists for struct `FieldFilter<Article, std::string::String>`, but its trait bounds were not satisfied
+  --> tests/ui/relative_date_on_text.rs:17:27
+   |
+17 |     field(Article::title).before(RelativeDate::days_ago(7))
+   |                           ^^^^^^ method cannot be called on `FieldFilter<Article, std::string::String>` due to unsatisfied trait bounds
+   |
+  ::: $RUST/alloc/src/string.rs
+   |
+   | pub struct String {
+   | ----------------- doesn't satisfy `std::string::String: DateColumn`
+   |
+   = note: the following trait bounds were not satisfied:
+           `std::string::String: DateColumn`

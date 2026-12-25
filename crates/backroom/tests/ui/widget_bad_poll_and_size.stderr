@@ -1,0 +1,49 @@
+error: a poll is like "30s" or "2m", at least 5 seconds
+ --> tests/ui/widget_bad_poll_and_size.rs:4:43
+  |
+4 | #[backroom::widget(roles("admin"), poll = "2s")]
+  |                                           ^^^^
+
+error: a poll is like "30s" or "2m", at least 5 seconds
+  --> tests/ui/widget_bad_poll_and_size.rs:10:43
+   |
+10 | #[backroom::widget(roles("admin"), poll = "often")]
+   |                                           ^^^^^^^
+
+error: the span is at least 1 column, or `full`
+  --> tests/ui/widget_bad_poll_and_size.rs:16:41
+   |
+16 | #[backroom::widget(roles("admin"), size(0, 2))]
+   |                                         ^
+
+error: `size` is `size(cols, rows)` or `size(full, rows)`, with rows 1 to 12
+  --> tests/ui/widget_bad_poll_and_size.rs:22:36
+   |
+22 | #[backroom::widget(roles("admin"), size(full, 13))]
+   |                                    ^^^^^^^^^^^^^^
+
+error: expected `roles(..)`, `human_only`, `unscoped`, `reads(..)`, `ranges(..)`, `default_range(..)`, `poll = "30s"`, `size(cols, rows)`, `title = ".."`, `id = ".."`, `record(..)`, `filters(..)`, `cache_for = "5m"`, `stats = n`, `max_rows = n`, `can_view = path`, `element = "tag"` or `localized`
+  --> tests/ui/widget_bad_poll_and_size.rs:28:36
+   |
+28 | #[backroom::widget(roles("admin"), unscoped(everyone))]
+   |                                    ^^^^^^^^^^^^^^^^^^
+
+error: `max_rows` is a table's row cap, 1 to 500: `max_rows = 250`
+  --> tests/ui/widget_bad_poll_and_size.rs:34:36
+   |
+34 | #[backroom::widget(roles("admin"), max_rows = 501)]
+   |                                    ^^^^^^^^^^^^^^
+
+error: `max_rows` is a table's row cap, 1 to 500: `max_rows = 250`
+  --> tests/ui/widget_bad_poll_and_size.rs:40:36
+   |
+40 | #[backroom::widget(roles("admin"), max_rows = 0)]
+   |                                    ^^^^^^^^^^^^
+
+warning: unused import: `backroom::prelude::*`
+ --> tests/ui/widget_bad_poll_and_size.rs:1:5
+  |
+1 | use backroom::prelude::*;
+  |     ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

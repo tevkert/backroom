@@ -1,0 +1,2 @@
+# The frozen modules are compared byte for byte with their recorded hashes: no line-ending rewrites.
+* -text

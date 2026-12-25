@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Runs a single backroom integration test module (or test filter) in its owning split binary,
+# without compiling the other integration test binaries.
+#   scripts/t m15_runs::
+#   scripts/t m27a_presentation::the_slot -- --nocapture
+#   BACKROOM_TEST_DATABASE_URL=<url> scripts/t m15_runs::
+# Uses `cargo nextest` on SQLite when installed (override with `BACKROOM_USE_CARGO_TEST=1`), and
+# `cargo test` when `BACKROOM_TEST_DATABASE_URL` is set (to keep shared `refresh_database` threads
+# and single-process scratch bookkeeping).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+filter=${1:?usage: scripts/t <module_or_filter> [extra args...]}
+shift || true
+
+mod=${filter%%::*}
+matches=()
+for entry in crates/backroom/tests/it_*.rs crates/backroom/tests/isolated/main.rs; do
+  if grep -Eq "^(pub )?mod ${mod};" "$entry"; then
+    if [[ $entry == */isolated/main.rs ]]; then
+      matches+=(isolated)
+    else
+      base=$(basename "$entry" .rs)
+      matches+=("$base")
+    fi
+  fi
+done
+
+if [[ ${#matches[@]} -eq 0 ]]; then
+  echo "scripts/t: no integration test binary owns module '$mod'" >&2
+  echo "  available binaries: $(ls crates/backroom/tests/it_*.rs | xargs -n1 basename -s .rs | tr '\n' ' ')isolated" >&2
+  exit 2
+fi
+
+bin=${matches[0]}
+if [[ ${#matches[@]} -gt 1 ]]; then
+  echo "scripts/t: module '$mod' appears in multiple binaries (${matches[*]}), running '$bin'" >&2
+fi
+
+if [[ -z "${BACKROOM_TEST_DATABASE_URL:-}" && "${BACKROOM_USE_CARGO_TEST:-0}" != "1" ]] \
+   && command -v cargo-nextest >/dev/null 2>&1; then
+  exec cargo nextest run -p backroom --test "$bin" "$filter" "$@"
+else
+  exec cargo test -p backroom --test "$bin" "$filter" "$@"
+fi

@@ -1,0 +1,25 @@
+{
+  "name": "backroom-react-extension",
+  "private": true,
+  "type": "module",
+  "description": "A backroom resource screen written in React and TypeScript, built into one lazy extension module.",
+  "backroom": {
+    "out": "../demo-app/extensions/catalog"
+  },
+  "scripts": {
+    "kit": "node scripts/kit.mjs",
+    "typecheck": "tsc -p .",
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "jsdom": "26.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2"
+  }
+}

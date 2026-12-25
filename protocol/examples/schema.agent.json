@@ -1,0 +1,1830 @@
+{
+  "panel": {
+    "id": "main",
+    "name": "fixture",
+    "brand": "Downstream fixture",
+    "allow_self_approval": false,
+    "limits": {
+      "max_targets": 100,
+      "max_per_page": 100,
+      "search_max_limit": 10,
+      "per_resource": [
+        "totals.cap",
+        "export_limit"
+      ]
+    },
+    "timezone": "UTC",
+    "menu_order": [],
+    "has_approvals": true,
+    "has_banner": false,
+    "group_keys": {}
+  },
+  "actor": {
+    "id": "agent:dispatcher",
+    "display_name": "dispatcher",
+    "kind": "agent",
+    "roles": [
+      "ops"
+    ],
+    "read_only": false,
+    "access_mode": "full",
+    "on_behalf_of": null,
+    "is_admin": false,
+    "can_read_audit": false,
+    "can_manage_tokens": false,
+    "bot_roles": [],
+    "personal_tokens": null,
+    "oauth": false,
+    "has_oauth_tokens": false,
+    "token": {
+      "id": "<opaque>",
+      "name": "agent:dispatcher",
+      "expires_at": null
+    },
+    "can_impersonate": false,
+    "impersonated_by": null,
+    "impersonation": null
+  },
+  "identity": "<opaque>",
+  "tenancy": null,
+  "resources": [
+    {
+      "default_sort": null,
+      "per_page_options": [
+        25,
+        50,
+        100
+      ],
+      "group": null,
+      "in_navigation": true,
+      "global_search": true,
+      "preview_changes": true,
+      "subtitle_field": null,
+      "abilities": {
+        "get": true,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "soft_delete": false,
+        "duplicate": false
+      },
+      "related": [],
+      "depends_on": [],
+      "metrics": [],
+      "slug": "notes",
+      "label": "Note",
+      "plural_label": "Notes",
+      "id_field": "id",
+      "icon": null,
+      "title_field": "body",
+      "capabilities": {
+        "read_only": false,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "sortable": false,
+        "filterable": false,
+        "searchable": false,
+        "paginate": true,
+        "count": false,
+        "aggregate": false,
+        "list_keys": false
+      },
+      "fields": [
+        {
+          "type": "string",
+          "title": "Id",
+          "x-admin": {
+            "kind": "string",
+            "read_only": true,
+            "show_in_list": true,
+            "name": "id",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "string",
+          "title": "Body",
+          "x-admin": {
+            "kind": "string",
+            "show_in_list": true,
+            "element": "note-field",
+            "name": "body",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Body"
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Body"
+            }
+          }
+        }
+      ],
+      "actions": [],
+      "layout": {
+        "tabs": [],
+        "panels": [],
+        "wide": false
+      },
+      "record_widgets": [],
+      "record_links": [],
+      "list_widgets": [],
+      "list_query": null,
+      "list_columns": null,
+      "row_buttons": [],
+      "row_button_look": "text",
+      "totals": {
+        "mode": "up_to",
+        "cap": 100000
+      },
+      "export_limit": 10000,
+      "scope_dynamic": true,
+      "filters": [],
+      "quick_filters": [],
+      "views": [],
+      "badge": null,
+      "home": ""
+    },
+    {
+      "default_sort": "id",
+      "per_page_options": [
+        25,
+        50,
+        100
+      ],
+      "group": null,
+      "in_navigation": true,
+      "global_search": true,
+      "preview_changes": true,
+      "subtitle_field": null,
+      "abilities": {
+        "get": true,
+        "create": false,
+        "update": true,
+        "delete": true,
+        "soft_delete": false,
+        "duplicate": false,
+        "explore": {
+          "measures": [
+            "count",
+            "count_distinct:id",
+            "count_distinct:code",
+            "count_distinct:status",
+            "count_distinct:depot",
+            "sum:barcode",
+            "avg:barcode",
+            "min:barcode",
+            "max:barcode",
+            "count_distinct:barcode",
+            "count_distinct:created_at",
+            "count_distinct:updated_at"
+          ],
+          "dimensions": [
+            {
+              "field": "code",
+              "kind": "text",
+              "split": true
+            },
+            {
+              "field": "status",
+              "kind": "text",
+              "split": true
+            },
+            {
+              "field": "created_at",
+              "kind": "date",
+              "hourly": true
+            },
+            {
+              "field": "updated_at",
+              "kind": "date",
+              "hourly": true
+            }
+          ],
+          "units": [
+            "hour",
+            "day",
+            "week",
+            "month"
+          ],
+          "ranges": [
+            "today",
+            "7d",
+            "30d",
+            "90d",
+            "180d",
+            "365d",
+            "mtd",
+            "qtd",
+            "ytd",
+            "all"
+          ]
+        }
+      },
+      "related": [],
+      "depends_on": [],
+      "metrics": [],
+      "slug": "parcels",
+      "label": "Parcel",
+      "plural_label": "Parcels",
+      "id_field": "id",
+      "icon": null,
+      "title_field": "code",
+      "capabilities": {
+        "read_only": false,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "sortable": true,
+        "filterable": true,
+        "searchable": true,
+        "paginate": true,
+        "count": true,
+        "aggregate": true,
+        "list_keys": true
+      },
+      "create_idempotency": true,
+      "fields": [
+        {
+          "type": "integer",
+          "title": "Id",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "searchable": true,
+            "show_in_list": true,
+            "search_mode": "auto",
+            "name": "id",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "string",
+          "title": "Code",
+          "description": "Unique. Must be unique.",
+          "x-admin": {
+            "kind": "string",
+            "filterable": true,
+            "searchable": true,
+            "search_mode": "auto",
+            "help": "Unique.",
+            "rules": [
+              {
+                "rule": "unique"
+              }
+            ],
+            "name": "code",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Code",
+              "description": "Unique. Must be unique."
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Code",
+              "description": "Unique. Must be unique."
+            },
+            "filter_operators": [
+              "eq",
+              "ne",
+              "contains",
+              "in",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "enum": [
+            "pending",
+            "delivered"
+          ],
+          "title": "Status",
+          "description": "`pending` or `delivered`.",
+          "x-admin": {
+            "kind": "string",
+            "filterable": true,
+            "searchable": true,
+            "search_mode": "auto",
+            "help": "`pending` or `delivered`.",
+            "name": "status",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "pending",
+                "delivered"
+              ],
+              "title": "Status",
+              "description": "`pending` or `delivered`."
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "pending",
+                "delivered"
+              ],
+              "title": "Status",
+              "description": "`pending` or `delivered`."
+            },
+            "filter_operators": [
+              "eq",
+              "ne",
+              "contains",
+              "in",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "enum": [
+            "north",
+            "south"
+          ],
+          "title": "Depot",
+          "description": "`north` or `south`.",
+          "x-admin": {
+            "kind": "string",
+            "searchable": true,
+            "search_mode": "auto",
+            "help": "`north` or `south`.",
+            "name": "depot",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "north",
+                "south"
+              ],
+              "title": "Depot",
+              "description": "`north` or `south`."
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "north",
+                "south"
+              ],
+              "title": "Depot",
+              "description": "`north` or `south`."
+            }
+          }
+        },
+        {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Barcode",
+          "description": "A carrier's barcode: integers above 2^53, which a client must keep exact.",
+          "x-admin": {
+            "kind": "integer",
+            "sortable": true,
+            "help": "A carrier's barcode: integers above 2^53, which a client must keep exact.",
+            "name": "barcode",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "created_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Updated at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "updated_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        }
+      ],
+      "actions": [],
+      "layout": {
+        "tabs": [],
+        "panels": [],
+        "wide": false
+      },
+      "record_widgets": [],
+      "record_links": [],
+      "list_widgets": [],
+      "list_query": null,
+      "list_columns": null,
+      "row_buttons": [],
+      "row_button_look": "text",
+      "totals": {
+        "mode": "up_to",
+        "cap": 100000
+      },
+      "export_limit": 10000,
+      "scope_dynamic": false,
+      "filters": [],
+      "quick_filters": [
+        "created_at"
+      ],
+      "views": [],
+      "badge": null,
+      "home": ""
+    },
+    {
+      "default_sort": "id",
+      "per_page_options": [
+        25,
+        50,
+        100
+      ],
+      "group": null,
+      "in_navigation": true,
+      "global_search": true,
+      "preview_changes": true,
+      "subtitle_field": null,
+      "abilities": {
+        "get": true,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "soft_delete": true,
+        "duplicate": false,
+        "explore": {
+          "measures": [
+            "count",
+            "count_distinct:id",
+            "count_distinct:reference",
+            "count_distinct:status",
+            "count_distinct:carrier_id",
+            "sum:deliveries",
+            "avg:deliveries",
+            "min:deliveries",
+            "max:deliveries",
+            "count_distinct:deliveries",
+            "sum:route_version",
+            "avg:route_version",
+            "min:route_version",
+            "max:route_version",
+            "count_distinct:route_version",
+            "sum:recalculations",
+            "avg:recalculations",
+            "min:recalculations",
+            "max:recalculations",
+            "count_distinct:recalculations",
+            "count_distinct:created_at",
+            "count_distinct:updated_at",
+            "count_distinct:deleted_at"
+          ],
+          "dimensions": [
+            {
+              "field": "reference",
+              "kind": "text",
+              "split": true
+            },
+            {
+              "field": "status",
+              "kind": "text",
+              "split": true
+            },
+            {
+              "field": "created_at",
+              "kind": "date",
+              "hourly": true
+            },
+            {
+              "field": "updated_at",
+              "kind": "date",
+              "hourly": true
+            }
+          ],
+          "units": [
+            "hour",
+            "day",
+            "week",
+            "month"
+          ],
+          "ranges": [
+            "today",
+            "7d",
+            "30d",
+            "90d",
+            "180d",
+            "365d",
+            "mtd",
+            "qtd",
+            "ytd",
+            "all"
+          ]
+        }
+      },
+      "related": [],
+      "depends_on": [
+        "carriers",
+        "tags"
+      ],
+      "metrics": [],
+      "slug": "shipments",
+      "label": "Shipment",
+      "plural_label": "Shipments",
+      "id_field": "id",
+      "icon": null,
+      "title_field": "reference",
+      "capabilities": {
+        "read_only": false,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "sortable": true,
+        "filterable": true,
+        "searchable": true,
+        "paginate": true,
+        "count": true,
+        "aggregate": true,
+        "list_keys": true
+      },
+      "create_idempotency": true,
+      "fields": [
+        {
+          "type": "integer",
+          "title": "Id",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "show_in_list": true,
+            "name": "id",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "string",
+          "title": "Reference",
+          "description": "The sender's own reference, unique. Must be unique.",
+          "x-admin": {
+            "kind": "string",
+            "filterable": true,
+            "searchable": true,
+            "search_mode": "auto",
+            "help": "The sender's own reference, unique.",
+            "rules": [
+              {
+                "rule": "unique"
+              }
+            ],
+            "name": "reference",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Reference",
+              "description": "The sender's own reference, unique. Must be unique."
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Reference",
+              "description": "The sender's own reference, unique. Must be unique."
+            },
+            "filter_operators": [
+              "eq",
+              "ne",
+              "contains",
+              "in",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "enum": [
+            "pending",
+            "delivered"
+          ],
+          "title": "Status",
+          "description": "`pending` or `delivered`.",
+          "x-admin": {
+            "kind": "string",
+            "filterable": true,
+            "help": "`pending` or `delivered`.",
+            "name": "status",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "pending",
+                "delivered"
+              ],
+              "title": "Status",
+              "description": "`pending` or `delivered`."
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "pending",
+                "delivered"
+              ],
+              "title": "Status",
+              "description": "`pending` or `delivered`."
+            },
+            "filter_operators": [
+              "eq",
+              "ne",
+              "contains",
+              "in",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "title": "Carrier",
+          "x-admin": {
+            "kind": "relation",
+            "filterable": true,
+            "show_in_list": true,
+            "relation": {
+              "target_resource": "carriers",
+              "display_field": "name"
+            },
+            "name": "carrier_id",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true,
+            "relation_kind": "belongs_to",
+            "filter_operators": [
+              "eq",
+              "in",
+              "null"
+            ],
+            "option_purposes": [
+              "display"
+            ]
+          }
+        },
+        {
+          "type": "integer",
+          "title": "Deliveries",
+          "description": "How many times it was marked delivered.",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "help": "How many times it was marked delivered.",
+            "name": "deliveries",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "integer",
+          "title": "Route version",
+          "description": "Bumped once each time its routes are rebuilt.",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "help": "Bumped once each time its routes are rebuilt.",
+            "name": "route_version",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "integer",
+          "title": "Recalculations",
+          "description": "How many times its costs were recalculated.",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "help": "How many times its costs were recalculated.",
+            "name": "recalculations",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "size": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "version": "<opaque>",
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "type",
+            "version"
+          ],
+          "title": "Label",
+          "description": "The shipping label, a stored file.",
+          "x-admin": {
+            "kind": "file",
+            "show_in_list": true,
+            "help": "The shipping label, a stored file.",
+            "file": {
+              "image": false,
+              "accept": [
+                "text/plain"
+              ],
+              "extensions": [
+                "txt"
+              ],
+              "max_size": 10485760,
+              "public": false
+            },
+            "name": "label",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "upload": {
+                  "type": "string",
+                  "pattern": "^upl_[A-Za-z0-9_-]{43}$"
+                }
+              },
+              "required": [
+                "upload"
+              ],
+              "additionalProperties": false,
+              "title": "Label",
+              "description": "The shipping label, a stored file."
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "upload": {
+                  "type": "string",
+                  "pattern": "^upl_[A-Za-z0-9_-]{43}$"
+                }
+              },
+              "required": [
+                "upload"
+              ],
+              "additionalProperties": false,
+              "title": "Label",
+              "description": "The shipping label, a stored file."
+            }
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "created_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Updated at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "updated_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "title": "Deleted at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "show_in_list": true,
+            "hide_on_create": true,
+            "hide_on_update": true,
+            "name": "deleted_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "title": "Tags",
+          "x-admin": {
+            "kind": "many",
+            "many": {
+              "mode": "field",
+              "max_items": 50,
+              "target": "tags",
+              "pivot": [],
+              "detach_needs_approval_for_bots": true
+            },
+            "relation_kind": "many",
+            "create_schema": {
+              "type": "object",
+              "title": "Tags",
+              "description": "Changes to the links wait for a person: request them with `@attach.tags` and `@detach.tags` (the `shipments_attach` and `shipments_detach` tools).",
+              "properties": {},
+              "additionalProperties": false
+            },
+            "name": "tags",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "object",
+              "title": "Tags",
+              "description": "Changes to the links wait for a person: request them with `@attach.tags` and `@detach.tags` (the `shipments_attach` and `shipments_detach` tools).",
+              "properties": {},
+              "additionalProperties": false
+            },
+            "option_purposes": [
+              "display",
+              "create",
+              "set",
+              "attach"
+            ]
+          }
+        }
+      ],
+      "actions": [
+        {
+          "name": "mark_delivered",
+          "label": "Mark delivered",
+          "description": "Marks shipments delivered, once an admin approves.",
+          "side_effect": "mutating",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoInput",
+            "description": "The input of an action that takes no parameters.",
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "target": "records",
+          "placement": [
+            "bulk",
+            "row"
+          ],
+          "confirm_text": null,
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": false,
+          "approval": {
+            "by": [
+              "admin"
+            ],
+            "ttl_seconds": 14400
+          },
+          "confirmation": false,
+          "queued": null,
+          "preview": false,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "name": "export_manifest",
+          "label": "Export manifest",
+          "description": "The shipments as a CSV file.",
+          "side_effect": "read_only",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoInput",
+            "description": "The input of an action that takes no parameters.",
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "target": "standalone",
+          "placement": [
+            "index"
+          ],
+          "confirm_text": null,
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": false,
+          "approval": null,
+          "confirmation": false,
+          "queued": null,
+          "preview": false,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "name": "recalculate",
+          "label": "Recalculate",
+          "description": "Recalculates costs in the background. It's destructive, so a `standard` agent's owner confirms first.",
+          "side_effect": "destructive",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoInput",
+            "description": "The input of an action that takes no parameters.",
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "target": "records",
+          "placement": [
+            "bulk"
+          ],
+          "confirm_text": null,
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": false,
+          "approval": null,
+          "confirmation": false,
+          "queued": {
+            "timeout_seconds": 600
+          },
+          "preview": false,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "skip_and_report"
+        },
+        {
+          "name": "rebuild_routes",
+          "label": "Rebuild routes",
+          "description": "Rebuilds every matching shipment's routes, two at a time.",
+          "side_effect": "mutating",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoInput",
+            "description": "The input of an action that takes no parameters.",
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "target": "records",
+          "placement": [
+            "bulk"
+          ],
+          "confirm_text": null,
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": false,
+          "approval": null,
+          "confirmation": false,
+          "queued": {
+            "timeout_seconds": 600
+          },
+          "preview": false,
+          "max_targets": 500,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "name": "@restore",
+          "label": "Restore",
+          "description": "Restores deleted records from trash.",
+          "side_effect": "mutating",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoInput",
+            "description": "The input of an action that takes no parameters.",
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "target": "records",
+          "placement": [
+            "bulk",
+            "row",
+            "detail"
+          ],
+          "confirm_text": null,
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": true,
+          "approval": null,
+          "confirmation": false,
+          "queued": null,
+          "preview": false,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "name": "@force_delete",
+          "label": "Delete permanently",
+          "description": "Deletes records in trash permanently. This can't be undone.",
+          "side_effect": "destructive",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoInput",
+            "description": "The input of an action that takes no parameters.",
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "target": "records",
+          "placement": [
+            "bulk",
+            "row",
+            "detail"
+          ],
+          "confirm_text": "Delete these records permanently? This can't be undone.",
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": true,
+          "approval": null,
+          "confirmation": false,
+          "queued": null,
+          "preview": false,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "name": "@attach.tags",
+          "label": "Attach tags",
+          "description": "Links Tags to one record.",
+          "side_effect": "mutating",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Keys of Tags to attach."
+              }
+            },
+            "required": [
+              "ids"
+            ],
+            "additionalProperties": false
+          },
+          "target": "single",
+          "placement": [],
+          "confirm_text": null,
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": true,
+          "approval": {
+            "by": [
+              "admin"
+            ],
+            "ttl_seconds": 14400
+          },
+          "confirmation": false,
+          "queued": null,
+          "preview": false,
+          "max_targets": 1,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "name": "@detach.tags",
+          "label": "Detach tags",
+          "description": "Unlinks Tags from one record.",
+          "side_effect": "mutating",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Keys of Tags to detach."
+              }
+            },
+            "required": [
+              "ids"
+            ],
+            "additionalProperties": false
+          },
+          "target": "single",
+          "placement": [],
+          "confirm_text": null,
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": true,
+          "approval": {
+            "by": [
+              "admin"
+            ],
+            "ttl_seconds": 14400
+          },
+          "confirmation": false,
+          "queued": null,
+          "preview": false,
+          "max_targets": 1,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "import_options": {
+            "modes": [
+              "create",
+              "upsert"
+            ],
+            "csv_template_modes": [
+              "create",
+              "upsert"
+            ]
+          },
+          "name": "@import_check",
+          "label": "Import…",
+          "description": "Checks a CSV or JSONL file for import without writing anything. Two steps: check, read the report (`result.data` of the run), then commit with the check's run id. Modes: create, upsert. At most 10000 rows (1000 for agents). Updates match rows on `reference`.",
+          "side_effect": "read_only",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "CheckInput",
+            "description": "The check's input as declared (the mode and format lists are narrowed to the declaration).",
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "object",
+                "properties": {
+                  "upload": {
+                    "type": "string",
+                    "pattern": "^upl_[A-Za-z0-9_-]{43}$"
+                  }
+                },
+                "required": [
+                  "upload"
+                ],
+                "additionalProperties": false,
+                "description": "The file to import. A token from POST /uploads (MCP: uploads_create) with field \"@import_check.file\": a UTF-8 text file (.csv, .jsonl).",
+                "x-admin": {
+                  "kind": "file",
+                  "target": "@import_check.file",
+                  "file": {
+                    "image": false,
+                    "accept": [
+                      "text/plain"
+                    ],
+                    "extensions": [
+                      "csv",
+                      "jsonl"
+                    ],
+                    "max_size": 20971520,
+                    "public": false
+                  },
+                  "help": "The file to import."
+                }
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "upsert"
+                ],
+                "description": "How rows become records."
+              },
+              "format": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "csv",
+                  "jsonl",
+                  null
+                ],
+                "description": "The file's format (by default from its name's extension)."
+              },
+              "delimiter": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  ",",
+                  ";",
+                  "\t",
+                  null
+                ],
+                "description": "The CSV delimiter (default `,`)."
+              },
+              "columns": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "x-admin": {
+                  "raw_json": true
+                },
+                "description": "Header → field name, for headers that aren't field names."
+              }
+            },
+            "required": [
+              "file",
+              "mode"
+            ],
+            "additionalProperties": false
+          },
+          "target": "standalone",
+          "placement": [
+            "index"
+          ],
+          "confirm_text": null,
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": false,
+          "approval": null,
+          "confirmation": false,
+          "queued": {
+            "timeout_seconds": 3600
+          },
+          "preview": false,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "name": "@import",
+          "label": "Commit import",
+          "description": "Commits a succeeded import check: writes its file's rows through the same rules as single writes, in chunks. Takes the check's run id. A commit may wait for approval. Commit only what the check's report says.",
+          "side_effect": "mutating",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "CommitInput",
+            "description": "The commit's input: the check run.",
+            "type": "object",
+            "properties": {
+              "check": {
+                "type": "string",
+                "description": "The id of the succeeded `@import_check` run to commit."
+              }
+            },
+            "required": [
+              "check"
+            ],
+            "additionalProperties": false
+          },
+          "target": "standalone",
+          "placement": [],
+          "confirm_text": null,
+          "confirm_button": null,
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": false,
+          "approval": null,
+          "confirmation": false,
+          "queued": {
+            "timeout_seconds": 3600
+          },
+          "preview": false,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        }
+      ],
+      "layout": {
+        "tabs": [],
+        "panels": [],
+        "wide": false
+      },
+      "record_widgets": [],
+      "record_links": [],
+      "list_widgets": [],
+      "list_query": {
+        "trashed": {
+          "enum": [
+            "with",
+            "only"
+          ]
+        }
+      },
+      "list_columns": null,
+      "row_buttons": [],
+      "row_button_look": "text",
+      "totals": {
+        "mode": "up_to",
+        "cap": 100000
+      },
+      "export_limit": 10000,
+      "scope_dynamic": false,
+      "filters": [],
+      "quick_filters": [
+        "status"
+      ],
+      "group_by": [
+        {
+          "field": "carrier_id",
+          "units": []
+        }
+      ],
+      "views": [],
+      "badge": null,
+      "home": "",
+      "soft_delete_field": "deleted_at"
+    },
+    {
+      "default_sort": "-created_at",
+      "per_page_options": [
+        25,
+        50,
+        100
+      ],
+      "group": null,
+      "in_navigation": true,
+      "global_search": true,
+      "preview_changes": true,
+      "subtitle_field": null,
+      "abilities": {
+        "get": true,
+        "create": false,
+        "update": false,
+        "delete": false,
+        "soft_delete": false,
+        "duplicate": false,
+        "explore": {
+          "measures": [
+            "count",
+            "count_distinct:id",
+            "count_distinct:name",
+            "count_distinct:created_at",
+            "count_distinct:updated_at"
+          ],
+          "dimensions": [
+            {
+              "field": "created_at",
+              "kind": "date",
+              "hourly": true
+            },
+            {
+              "field": "updated_at",
+              "kind": "date",
+              "hourly": true
+            }
+          ],
+          "units": [
+            "hour",
+            "day",
+            "week",
+            "month"
+          ],
+          "ranges": [
+            "today",
+            "7d",
+            "30d",
+            "90d",
+            "180d",
+            "365d",
+            "mtd",
+            "qtd",
+            "ytd",
+            "all"
+          ]
+        }
+      },
+      "related": [],
+      "depends_on": [],
+      "metrics": [],
+      "slug": "tags",
+      "label": "Tag",
+      "plural_label": "Tags",
+      "id_field": "id",
+      "icon": null,
+      "title_field": "name",
+      "capabilities": {
+        "read_only": false,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "sortable": true,
+        "filterable": true,
+        "searchable": true,
+        "paginate": true,
+        "count": true,
+        "aggregate": true,
+        "list_keys": true
+      },
+      "create_idempotency": true,
+      "fields": [
+        {
+          "type": "integer",
+          "title": "Id",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "searchable": true,
+            "show_in_list": true,
+            "search_mode": "auto",
+            "name": "id",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "string",
+          "title": "Name",
+          "x-admin": {
+            "kind": "string",
+            "sortable": true,
+            "searchable": true,
+            "show_in_list": true,
+            "search_mode": "auto",
+            "name": "name",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Name"
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Name"
+            }
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "created_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Updated at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "updated_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        }
+      ],
+      "actions": [],
+      "layout": {
+        "tabs": [],
+        "panels": [],
+        "wide": false
+      },
+      "record_widgets": [],
+      "record_links": [],
+      "list_widgets": [],
+      "list_query": null,
+      "list_columns": null,
+      "row_buttons": [],
+      "row_button_look": "text",
+      "totals": {
+        "mode": "up_to",
+        "cap": 100000
+      },
+      "export_limit": 10000,
+      "scope_dynamic": false,
+      "filters": [],
+      "quick_filters": [
+        "created_at"
+      ],
+      "views": [],
+      "badge": null,
+      "home": ""
+    }
+  ],
+  "widgets": [],
+  "dashboard": {
+    "columns": 4,
+    "flow": "dense",
+    "poll": null,
+    "filters": [],
+    "items": []
+  },
+  "nav": [],
+  "pages": [
+    {
+      "id": "dispatch",
+      "title": "Dispatch",
+      "group": null,
+      "icon": null,
+      "nav": true,
+      "columns": 4,
+      "filters": [],
+      "actions": [
+        {
+          "resource": "page.dispatch",
+          "action": "count_carriers",
+          "schema": {
+            "name": "count_carriers",
+            "label": "Count carriers",
+            "description": "Counts the carriers (the dispatch page's own action).",
+            "side_effect": "read_only",
+            "input_schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "title": "NoInput",
+              "description": "The input of an action that takes no parameters.",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            },
+            "target": "standalone",
+            "placement": [
+              "index"
+            ],
+            "confirm_text": null,
+            "confirm_button": null,
+            "primary": false,
+            "instant": false,
+            "sheet": false,
+            "icon": null,
+            "hide_when_refused": false,
+            "builtin": false,
+            "approval": null,
+            "confirmation": false,
+            "queued": null,
+            "preview": false,
+            "max_targets": 100,
+            "reveals": false,
+            "prefill": false,
+            "freshness": "optional",
+            "on_refusal": "fail_all"
+          },
+          "resource_label": "Dispatch",
+          "resource_plural_label": "Dispatch"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "board",
+          "columns": 4,
+          "flow": "dense",
+          "poll": null,
+          "items": [
+            {
+              "id": "open-shipments",
+              "kind": "widget",
+              "title": "Open shipments",
+              "shape": "value",
+              "span": 1,
+              "rows": 1,
+              "poll": null,
+              "ranges": [],
+              "range": null,
+              "filters": [],
+              "cache_secs": null,
+              "stats": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

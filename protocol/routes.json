@@ -1,0 +1,2194 @@
+{
+  "about": "Every route of the admin API, relative to its mount. `mount` is `both` (the session mount and the bearer mount) or `session`. `replies` maps a status or status class to its reply types (as `contract.schema.json`'s `x-routes`), and `session` holds what the session mount answers besides. `visibility` says whether `/schema` advertises the route to API clients. `clients` are the supported clients the route is promised to.",
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/locale",
+      "mount": "session",
+      "replies": {
+        "204": null,
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "session only: the SPA's language choice"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/impersonation",
+      "mount": "session",
+      "replies": {
+        "200": [
+          "IdentityReply",
+          "ImpersonationCrossPanel"
+        ],
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "session only: a person acting as another"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/impersonation",
+      "mount": "session",
+      "replies": {
+        "200": [
+          "IdentityReply",
+          "IdentityReturn"
+        ],
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "session only: a person acting as another"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/oauth/authorize",
+      "mount": "session",
+      "replies": {
+        "200": [
+          "OAuthConsent",
+          "OAuthRedirect"
+        ],
+        "400": "OAuthBadRequest",
+        "403": [
+          "OAuthRefusal",
+          "ErrorEnvelope",
+          "LaravelError"
+        ],
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "session only: the OAuth consent page"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/oauth/authorize",
+      "mount": "session",
+      "replies": {
+        "200": "OAuthRedirect",
+        "400": "OAuthBadRequest",
+        "403": [
+          "OAuthRefusal",
+          "ErrorEnvelope",
+          "LaravelError"
+        ],
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "session only: the OAuth consent page"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/banner",
+      "mount": "session",
+      "replies": {
+        "200": "BannerReply",
+        "304": null,
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "session only: the SPA's own"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/assistant/messages",
+      "mount": "session",
+      "replies": {
+        "200": "*",
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "session only: the SPA's own"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/schema",
+      "mount": "both",
+      "replies": {
+        "200": "Manifest",
+        "304": null
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "This document, for the caller.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/schema/index",
+      "mount": "both",
+      "replies": {
+        "200": "SchemaIndex",
+        "304": null
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The names of the resources, pages, actions, views and metrics the caller may use: start here.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/schema/resources/{slug}",
+      "mount": "both",
+      "replies": {
+        "200": "ResourceSchema",
+        "304": null
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One entry of this document's `resources`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/schema/pages/{page}",
+      "mount": "both",
+      "replies": {
+        "200": "PageManifest",
+        "304": null
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One entry of this document's `pages`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/search",
+      "mount": "both",
+      "replies": {
+        "200": "SearchReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Global search across the resources the caller may list.",
+          "query": "q={query}"
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}",
+      "mount": "both",
+      "replies": {
+        "200": "ListReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One page of records (query: filter, sort, q, view, fields, page or cursor (a reply's `next_cursor`), per_page, count, and `trashed` where the resource's `list_query` offers it).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/resources/{slug}",
+      "mount": "both",
+      "replies": {
+        "201": [
+          "WrittenRecord",
+          "SavedWithoutData"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Create a record (201); the body is the field values. An `Idempotency-Key` header makes a retry answer the record its first request created (`Backroom-Replayed: true`).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/resources/{slug}/evaluate",
+      "mount": "both",
+      "replies": {
+        "200": "EvaluationReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Evaluate a partial create draft without writing.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/resources/{slug}/records/{id}/evaluate",
+      "mount": "both",
+      "replies": {
+        "200": "EvaluationReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Evaluate a partial edit draft without writing.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/resources/{slug}/dry-run",
+      "mount": "both",
+      "replies": {
+        "200": "ResourceDryRun"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A create's checks; nothing is written.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/records/{id}",
+      "mount": "both",
+      "replies": {
+        "200": "RecordReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One record, with `version` (also its `ETag`). A record in trash is `404` here: list it with `trashed=only`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/records/{id}/duplicate",
+      "mount": "both",
+      "replies": {
+        "200": "Draft"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A copy's proposed values (`data`); create it with `POST /resources/{slug}`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/records/{id}/relations/{relation}",
+      "mount": "both",
+      "replies": {
+        "200": "RelatedPage"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One page of a record's many relation (query: page, per_page, q, sort, fields).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/records/{id}/tabs/{tab}",
+      "mount": "both",
+      "replies": {
+        "200": "ListReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A record's related tab (the resource's `related[].tab`).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/records/{id}/widgets",
+      "mount": "both",
+      "replies": {
+        "200": "ItemsReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A record's widgets (query: names, range); `/widgets/{widget}` reads one.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/records/{id}/widgets/{widget}",
+      "mount": "both",
+      "replies": {
+        "200": "ItemReply",
+        "304": null,
+        "4xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ],
+        "5xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One record widget; `format=csv` downloads a table that has `export_csv`.",
+          "query": "format={json|csv}"
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/records/{id}/files/{field}",
+      "mount": "both",
+      "replies": {
+        "200": "*",
+        "304": null
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A file field's content.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/resources/{slug}/records/{id}",
+      "mount": "both",
+      "replies": {
+        "200": [
+          "WrittenRecord",
+          "SavedWithoutData"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Change the fields sent (optional `If-Match: \"<version>\"`).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/resources/{slug}/reorder",
+      "mount": "both",
+      "replies": {
+        "200": "ReorderReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Move one record of a hand-ordered list: `{\"id\", \"after\"}` or `{\"id\", \"before\"}`, with the moved record's `If-Match: \"<version>\"`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/resources/{slug}/records/{id}",
+      "mount": "both",
+      "replies": {
+        "202": "ApprovalReceipt",
+        "204": null
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Delete a record (body: optional `reason`, for a delete its owner confirms).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/resources/{slug}/records/{id}/dry-run",
+      "mount": "both",
+      "replies": {
+        "200": "ResourceDryRun"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "An update's or a delete's checks (see `conventions.dry_runs`).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/resources/{slug}/records/{id}/dry-run",
+      "mount": "both",
+      "replies": {
+        "200": "ResourceDryRun"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "An update's or a delete's checks (see `conventions.dry_runs`).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/options",
+      "mount": "both",
+      "replies": {
+        "200": "RelationOptions"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A relation field's options. A field's `x-admin.option_purposes` lists the `purpose` values it takes; `write` (a picker's purpose) is `set` with `id`, else `create`; `with` gives a scoped picker's parent values.",
+          "query": "field={field}&purpose={display|create|set|attach|write}&id={id}&with[{parent}]={value}&q={query}"
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/filters/{name}/options",
+      "mount": "both",
+      "replies": {
+        "200": "FilterOptions"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A named filter's options.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/count",
+      "mount": "both",
+      "replies": {
+        "200": "CountReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The count of a list query.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/aggregate",
+      "mount": "both",
+      "replies": {
+        "200": "ItemReply",
+        "304": null
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One aggregate over the list's records (query: measure, by, over, range, top, and the list's filter, q, view and trashed; `format=csv` downloads a chart's table). `abilities.explore` lists what the actor may ask; `429` carries `Retry-After`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/views",
+      "mount": "both",
+      "replies": {
+        "200": "ViewCounts"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The count of each view (query: the list's filter, q and trashed).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/badges",
+      "mount": "both",
+      "replies": {
+        "200": "Badges"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "the SPA navigation's counts"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/import-template",
+      "mount": "both",
+      "replies": {
+        "200": "*"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "CSV import header for an allowed mode.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/export",
+      "mount": "both",
+      "replies": {
+        "200": "*"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The list as a file (query as the list's).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/resources/{slug}/actions/{action}",
+      "mount": "both",
+      "replies": {
+        "200": [
+          "Completed",
+          "ApprovalReceipt"
+        ],
+        "202": [
+          "ApprovalReceipt",
+          "RunReceipt"
+        ],
+        "409": [
+          "AlreadyRanEnvelope",
+          "ErrorEnvelope"
+        ]
+      },
+      "session": {
+        "409": [
+          "AlreadyRanEnvelope",
+          "ErrorEnvelope",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Run an action: `{\"target_ids\": [..], \"input\": {..}}`; a page's actions use the slug `page.{page}`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/resources/{slug}/actions/{action}/dry-run",
+      "mount": "both",
+      "replies": {
+        "200": "ActionDryRun"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "What an action would do now; nothing runs.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/actions/{action}/options/{input}",
+      "mount": "both",
+      "replies": {
+        "200": "ChoiceOptions"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "An action input's options.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/actions/{action}/prefill/{id}",
+      "mount": "both",
+      "replies": {
+        "200": "ActionPrefill"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The input values an action suggests for one record.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/widgets",
+      "mount": "both",
+      "replies": {
+        "200": "ItemsReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The dashboard's items (query: filter[{name}] for its board filters).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/widgets/{id}",
+      "mount": "both",
+      "replies": {
+        "200": "ItemReply",
+        "304": null,
+        "4xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ],
+        "5xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One dashboard item; `format=csv` downloads a table item that has `export_csv` (`text/csv`).",
+          "query": "format={json|csv}"
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/list-widgets",
+      "mount": "both",
+      "replies": {
+        "200": "ItemsReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The widgets above a resource's list (query: ids, range, and the list's own); `/list-widgets/{id}` reads one.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resources/{slug}/list-widgets/{id}",
+      "mount": "both",
+      "replies": {
+        "200": "ItemReply",
+        "304": null,
+        "4xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ],
+        "5xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A widget above a resource's list.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/pages/{page}/items",
+      "mount": "both",
+      "replies": {
+        "200": "ItemsReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A page's board items (query: filter[{name}] for its board filters); an item in one of the page's tabs carries that `tab`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/pages/{page}/filters/{name}/options",
+      "mount": "both",
+      "replies": {
+        "200": "FilterOptions"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A page board filter's options.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/filters/{name}/options",
+      "mount": "both",
+      "replies": {
+        "200": "FilterOptions"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A dashboard board filter's options (query: q, limit).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/pages/{page}/items/{item}",
+      "mount": "both",
+      "replies": {
+        "200": "ItemReply",
+        "304": null,
+        "4xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ],
+        "5xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One page item; `format=csv` downloads a table item that has `export_csv` (`text/csv`).",
+          "query": "format={json|csv}"
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/pages/{page}/sections/{section}",
+      "mount": "both",
+      "replies": {
+        "200": "SectionReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A page's record section; `PATCH` needs `If-Match: \"<version>\"`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/pages/{page}/sections/{section}",
+      "mount": "both",
+      "replies": {
+        "200": [
+          "SectionWritten",
+          "SavedWithoutData"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A page's record section; `PATCH` needs `If-Match: \"<version>\"`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/pages/{page}/sections/{section}/files/{field}",
+      "mount": "both",
+      "replies": {
+        "200": "*",
+        "304": null
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A page section's file field content.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/metrics/{slug}",
+      "mount": "both",
+      "replies": {
+        "200": "ItemsReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A resource's metrics.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/metrics/{slug}/{metric}",
+      "mount": "both",
+      "replies": {
+        "200": "ItemReply",
+        "304": null,
+        "4xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ],
+        "5xx": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "ItemErrorReply",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One metric (board filters apply only through `/widgets` and `/pages/{page}/items`).",
+          "query": "range={range}"
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/governance",
+      "mount": "both",
+      "replies": {
+        "200": "GovernanceReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "the SPA dashboard's governance row; an agent reads `/approvals` and `/runs`"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/approvals",
+      "mount": "both",
+      "replies": {
+        "200": [
+          "ApprovalList",
+          "ApprovalInboxPage"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Approval requests the caller may see.",
+          "query": "status={status}"
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/approvals/waiting",
+      "mount": "both",
+      "replies": {
+        "200": "WaitingCount"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The requests waiting for the caller's decision.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/approvals/{id}",
+      "mount": "both",
+      "replies": {
+        "200": "ApprovalOne"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One approval request.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/approvals/{id}/approve",
+      "mount": "both",
+      "replies": {
+        "200": "ApprovalOne"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Approve (body: optional `reason`).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/approvals/{id}/reject",
+      "mount": "both",
+      "replies": {
+        "200": "ApprovalOne"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Reject (body: optional `reason`).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/approvals/{id}/withdraw",
+      "mount": "both",
+      "replies": {
+        "200": "ApprovalOne"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Take back your own pending request, or one an agent made for you.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/approvals/{id}/inputs/{file_id}",
+      "mount": "both",
+      "replies": {
+        "200": "*"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A pending request's input file (its `download_url`).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/approvals/{id}/artifact",
+      "mount": "both",
+      "replies": {
+        "200": "*"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "An approved run's file.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/runs/{id}/artifact",
+      "mount": "both",
+      "replies": {
+        "200": "*"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A finished run's file.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/artifacts/{id}",
+      "mount": "both",
+      "replies": {
+        "200": "*"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "A file an action returned at once.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/runs",
+      "mount": "both",
+      "replies": {
+        "200": "RunsPage"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Background runs, newest first.",
+          "query": "scope={mine|visible}&status={status}"
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/runs/{id}",
+      "mount": "both",
+      "replies": {
+        "200": "RunOne"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "One run (`Retry-After` while it is queued or running).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/runs/{id}/cancel",
+      "mount": "both",
+      "replies": {
+        "202": "RunCancelled"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Cancel a queued or running run.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/inbox",
+      "mount": "both",
+      "replies": {
+        "200": "Inbox"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Counts of waiting approvals, unread notifications and active runs.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/notifications",
+      "mount": "both",
+      "replies": {
+        "200": "NoticePage"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "people only: a token's actor has no notices"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/notifications",
+      "mount": "both",
+      "replies": {
+        "201": "NoticeCreated"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Send a notice as an agent or service, where the panel allows it: `{\"to_roles\": [..], \"title\", \"body\", \"tone\", \"link\"}`.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/notifications/read-all",
+      "mount": "both",
+      "replies": {
+        "200": "ReadAllReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "people only: a token's actor has no notices"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/notifications/{id}/read",
+      "mount": "both",
+      "replies": {
+        "200": "MarkedReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "people only: a token's actor has no notices"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/audit",
+      "mount": "both",
+      "replies": {
+        "200": "AuditPage"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The audit log (for callers who may read it).",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tokens",
+      "mount": "both",
+      "replies": {
+        "200": "TokenList"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "human administrators only"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/tokens",
+      "mount": "both",
+      "replies": {
+        "201": "TokenMinted",
+        "409": [
+          "AlreadyRanEnvelope",
+          "ErrorEnvelope"
+        ]
+      },
+      "session": {
+        "409": [
+          "AlreadyRanEnvelope",
+          "ErrorEnvelope",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "human administrators only"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/tokens/{id}",
+      "mount": "both",
+      "replies": {
+        "200": "TokenRevoked"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "human administrators only"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/tokens/{id}/clear-trip",
+      "mount": "both",
+      "replies": {
+        "200": "TokenTripCleared"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Clears a tripped token's circuit breaker and its spent budgets. Only a person may: an administrator, or the person the token acts for.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/tokens/{id}/restore",
+      "mount": "both",
+      "replies": {
+        "200": "TokenRestored"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "human administrators only"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/guardrails",
+      "mount": "both",
+      "replies": {
+        "200": "GuardrailsReply"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "The caller's guardrails: whether its token is tripped, and its budgets as used now.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    },
+    {
+      "method": "ANY",
+      "path": "/{*rest}",
+      "mount": "both",
+      "replies": {
+        "404": "ErrorEnvelope"
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "internal": {
+          "why": "the API's `404` for a path no route matches"
+        }
+      },
+      "clients": [
+        "spa"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/uploads",
+      "mount": "both",
+      "replies": {
+        "201": "UploadReceipt",
+        "413": [
+          "UploadTooLarge",
+          "ErrorEnvelope",
+          "LaravelError"
+        ]
+      },
+      "session": {
+        "409": [
+          "ErrorEnvelope",
+          "LaravelError",
+          "IdentityChangedEnvelope"
+        ]
+      },
+      "visibility": {
+        "advertised": {
+          "does": "Upload a file (multipart, in order: `resource`, `field`, `file`) for an action input or a file field.",
+          "query": null
+        }
+      },
+      "clients": [
+        "spa",
+        "cli",
+        "agents"
+      ]
+    }
+  ]
+}

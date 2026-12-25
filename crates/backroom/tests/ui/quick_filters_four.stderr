@@ -1,0 +1,30 @@
+error[E0277]: `quick_filters` takes `()` or one to three columns or filter names, not `(laravel::model::Column<Ticket, std::string::String>, laravel::model::Column<Ticket, bool>, laravel::model::Column<Ticket, i64>, &str)`
+  --> tests/ui/quick_filters_four.rs:16:25
+   |
+16 |         o.quick_filters((Ticket::status, Ticket::urgent, Ticket::points, "hot"));
+   |           ------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a list shows at most three quick filters
+   |           |
+   |           required by a bound introduced by this call
+   |
+   = help: the trait `IntoQuickFilters<Ticket>` is not implemented for `(laravel::model::Column<Ticket, std::string::String>, laravel::model::Column<Ticket, bool>, laravel::model::Column<Ticket, i64>, &str)`
+help: the following other types implement trait `IntoQuickFilters<M>`
+  --> src/model_resource/config.rs
+   |
+   | impl<M> IntoQuickFilters<M> for () {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `()`
+...
+   | impl<M, A: ListColumn<M>> IntoQuickFilters<M> for (A,) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(A,)`
+...
+   | impl<M, A: ListColumn<M>, B: ListColumn<M>> IntoQuickFilters<M> for (A, B) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(A, B)`
+...
+   | impl<M, A: ListColumn<M>, B: ListColumn<M>, C: ListColumn<M>> IntoQuickFilters<M> for (A, B, C) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(A, B, C)`
+note: required by a bound in `backroom::Options::<M>::quick_filters`
+  --> src/model_resource/config.rs
+   |
+   | impl<M> Options<M> {
+...
+   |     pub fn quick_filters(&mut self, filters: impl IntoQuickFilters<M>) -> &mut Self {
+   |                                                   ^^^^^^^^^^^^^^^^^^^ required by this bound in `Options::<M>::quick_filters`

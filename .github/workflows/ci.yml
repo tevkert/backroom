@@ -1,0 +1,135 @@
+name: CI
+
+# `scripts/ci` decides what a change needs and runs it, here and on a developer's machine; this
+# file only prepares the runners. While the repository is private nothing starts by itself (private
+# minutes are billed): run `scripts/ci` locally, or start this by hand. Once it is public, every
+# push to main and every pull request runs the lanes its changes reach.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      lanes:
+        description: The lanes to run (scripts/ci --list), or all
+        default: all
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run of the previous one. Every commit on main keeps its
+# run: the next one only checks what changed after it.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Choose the checks
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    outputs:
+      lanes: ${{ steps.plan.outputs.lanes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        shell: bash
+        env:
+          ASKED: ${{ inputs.lanes }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$ASKED" ]; then
+            read -ra lanes <<<"$ASKED"
+            scripts/ci --github "${lanes[@]}"
+          else
+            scripts/ci --github --base "$BASE"
+          fi
+      - run: scripts/ci hygiene
+
+  # One build of the UI, which the crates embed: every lane below downloads it.
+  ui:
+    name: UI build
+    needs: plan
+    if: ${{ needs.plan.outputs.lanes != '[]' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      # Their common root is the repository, so a download with `path: .` puts each where it belongs.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spa-bundle
+          path: |
+            ui/dist/
+            crates/backroom/dist/
+            crates/backroom/dist-compressed/
+          if-no-files-found: error
+
+  lane:
+    name: ${{ matrix.lane }}
+    needs: [plan, ui]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: ${{ fromJSON(needs.plan.outputs.lanes) }}
+    steps:
+      # The test binaries fill the runner's free disk (about 14 GB); the SDKs that come with it and
+      # nothing here uses go first.
+      - name: Free the runner's disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@v4
+        with:
+          # The upgrade, compatibility and showcase checks read earlier commits.
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: spa-bundle
+          path: .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - name: The repository's toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ${{ matrix.lane }}
+          workspaces: . -> target/ci/${{ matrix.lane }}
+      - uses: actions/cache@v4
+        if: ${{ contains(fromJSON('["browser", "docs", "docs-tooling"]'), matrix.lane) }}
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('examples/order-ops/browser/package-lock.json', 'scripts/starter-journey/package-lock.json') }}
+      - run: scripts/ci --no-build ${{ matrix.lane }}
+      # The browser checks' report and the walkthrough videos.
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && matrix.lane == 'browser' }}
+        with:
+          name: order-ops-browser-report
+          path: examples/order-ops/browser/report/
+          if-no-files-found: ignore
+
+  # One name for a branch rule to require: which lanes run differs from change to change.
+  passed:
+    name: CI passed
+    needs: [plan, ui, lane]
+    if: ${{ always() && needs.plan.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}

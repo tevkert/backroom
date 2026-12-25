@@ -1,0 +1,162 @@
+{
+  "name": "mcp-errors",
+  "about": "MCP answers as the server does today. A tool error is a JSON-RPC result with `isError: true` and the backroom envelope in `structuredContent.error`, on a transport `200`: a tool that doesn't exist is `not_found`, and so is a call of a tool that exists but isn't listed for the caller, exactly as one that doesn't exist, whether something refused it or it had nothing to show (only a tool that nothing but the caller's tripped guardrail rules out keeps `forbidden` and says why); an argument the tool never takes (no `tools/list` schema for it names one, whoever calls) is `validation_failed` naming it, while one it takes but the caller may not use is refused as over HTTP. A `tools/call` without a tool name is a JSON-RPC error with code `-32602` (invalid params); an unknown method is one with `-32601`.",
+  "mounts": [
+    "mcp"
+  ],
+  "setup": [
+    "an agent, and a tool it isn't listed"
+  ],
+  "steps": [
+    {
+      "label": "nonexistent",
+      "request": {
+        "method": "POST",
+        "path": "{mcp}",
+        "json": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "{missing_tool}",
+            "arguments": {}
+          }
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/result/isError",
+          "is": true
+        },
+        {
+          "at": "/result/structuredContent/error/code",
+          "is": "not_found"
+        }
+      ]
+    },
+    {
+      "label": "unlisted",
+      "request": {
+        "method": "POST",
+        "path": "{mcp}",
+        "json": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "{unlisted_tool}",
+            "arguments": {}
+          }
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/result/isError",
+          "is": true
+        },
+        {
+          "at": "/result/structuredContent/error/code",
+          "is": "not_found"
+        }
+      ]
+    },
+    {
+      "label": "unknown-argument",
+      "request": {
+        "method": "POST",
+        "path": "{mcp}",
+        "json": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "{list_tool}",
+            "arguments": {
+              "{unknown_argument}": 1
+            }
+          }
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/result/isError",
+          "is": true
+        },
+        {
+          "at": "/result/structuredContent/error/code",
+          "is": "validation_failed"
+        },
+        {
+          "at": "/result/structuredContent/error/fields/{unknown_argument}",
+          "present": true
+        }
+      ]
+    },
+    {
+      "label": "malformed",
+      "request": {
+        "method": "POST",
+        "path": "{mcp}",
+        "json": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "arguments": {}
+          }
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": -32602
+        },
+        {
+          "at": "/result",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "label": "unknown-method",
+      "request": {
+        "method": "POST",
+        "path": "{mcp}",
+        "json": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/unknown",
+          "params": {}
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": -32601
+        },
+        {
+          "at": "/result",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "agents": "Read `isError` and `structuredContent.error.code` for a tool error, and the JSON-RPC `error` for a malformed call; call only the tools `tools/list` names."
+  }
+}

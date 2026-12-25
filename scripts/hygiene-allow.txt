@@ -1,0 +1,4 @@
+# crate<TAB>crate-relative path<TAB>regex<TAB>reason. Only the matched span is exempt.
+backroom	src/relations/sql.rs	const R[12]\b	the SQL alias constants for the two relation joins
+backroom	src/relations/sql.rs	alloc\(R[12]\)	the SQL alias constants for the two relation joins
+backroom	src/relations/sql.rs	\{ R1 \} else \{ R2 \}	the SQL alias constants for the two relation joins

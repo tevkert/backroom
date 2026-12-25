@@ -1,0 +1,23 @@
+error[E0271]: type mismatch resolving `<String as OptionColumn>::Value == i64`
+  --> tests/ui/scoped_by_key_types.rs:35:68
+   |
+35 |         f.field(Delivery::city_id).scoped_by(Delivery::country_id, City::country_code);
+   |                                    ---------                       ^^^^^^^^^^^^^^^^^^ expected `i64`, found `String`
+   |                                    |
+   |                                    required by a bound introduced by this call
+   |
+note: required by a bound in `model_resource::forms::<impl FieldPatch<'_, M, T>>::scoped_by`
+  --> src/model_resource/forms.rs
+   |
+   | impl<M, T> FieldPatch<'_, M, T> {
+...
+   |     pub fn scoped_by<P, N, C>(self, parent: laravel::model::Column<M, P>, child: laravel::model::Column<N, C>) -> Self
+...
+   |         C: OptionColumn<Value = P::Value>,
+   |                         ^^^^^^^^^^^^^^^^ required by this bound in `model_resource::forms::<impl FieldPatch<'_, M, T>>::scoped_by`
+
+error[E0599]: no method named `scoped_by` found for struct `ManyPatch<'a, M, N, J>` in the current scope
+  --> tests/ui/scoped_by_key_types.rs:37:32
+   |
+37 |         f.many(Delivery::tags).scoped_by(Delivery::country_id, Tag::id);
+   |                                ^^^^^^^^^ method not found in `ManyPatch<'_, Delivery, Tag, ()>`

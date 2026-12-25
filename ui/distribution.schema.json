@@ -1,0 +1,502 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BackroomDistribution",
+  "description": "`distribution.json`.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "The manifest's own format.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 1,
+      "maximum": 1
+    },
+    "name": {
+      "description": "Always `backroom-ui`.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The backroom crate version the build belongs to.",
+      "type": "string"
+    },
+    "digest": {
+      "description": "`sha256:` over the canonical manifest without this key (sorted keys, no whitespace).",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "assetPrefix": {
+      "description": "Where `public/` is served (`/vendor/backroom`). Fixed: the built files name it.",
+      "type": "string"
+    },
+    "protocol": {
+      "description": "What the files expect of the server and of extensions.",
+      "$ref": "#/$defs/Protocol"
+    },
+    "entries": {
+      "description": "The files with a purpose, by manifest path.",
+      "$ref": "#/$defs/Entries"
+    },
+    "files": {
+      "description": "Every file under `public/`, `authoring/` and `embed/`, sorted by path.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileEntry"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "name",
+    "version",
+    "digest",
+    "assetPrefix",
+    "protocol",
+    "entries",
+    "files"
+  ],
+  "$defs": {
+    "Protocol": {
+      "description": "What the files expect of the server and of extensions.",
+      "type": "object",
+      "properties": {
+        "contract": {
+          "description": "`sha256:` over the wire contract bundle the SPA was built against.",
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "bootstrapElement": {
+          "description": "The id of the `<script type=\"application/json\">` the SPA reads its bootstrap from.",
+          "type": "string"
+        },
+        "kitAbi": {
+          "description": "The extension ABI the kit speaks.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "modules": {
+          "description": "Each kit module's value exports, by manifest path.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "bootstrapElement",
+        "kitAbi",
+        "modules"
+      ]
+    },
+    "Entries": {
+      "description": "The files with a purpose, by manifest path.",
+      "type": "object",
+      "properties": {
+        "script": {
+          "description": "The SPA's module.",
+          "type": "string"
+        },
+        "preload": {
+          "description": "The chunks `script` loads up front (its static imports, and theirs), by manifest path: a\nshell may `modulepreload` them so they download beside it rather than after it.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stylesheet": {
+          "description": "The SPA's stylesheet.",
+          "type": "string"
+        },
+        "fonts": {
+          "description": "The webfonts the shell preloads.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Font"
+          }
+        },
+        "kit": {
+          "description": "The extension kit extensions import.",
+          "type": "string"
+        },
+        "harness": {
+          "description": "The kit's jsdom harness for extension tests.",
+          "type": "string"
+        },
+        "declarations": {
+          "description": "The kit's TypeScript declarations.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "snippets": {
+          "description": "The shell's inline scripts and the example shell.",
+          "$ref": "#/$defs/Snippets"
+        },
+        "catalog": {
+          "description": "The English catalog, the key set a translation covers.",
+          "type": "string"
+        },
+        "checker": {
+          "description": "The distribution checker.",
+          "type": "string"
+        },
+        "notices": {
+          "description": "The licenses of the third-party code, styles and fonts the files carry.",
+          "$ref": "#/$defs/Notices"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "script",
+        "preload",
+        "stylesheet",
+        "fonts",
+        "kit",
+        "harness",
+        "declarations",
+        "snippets",
+        "catalog",
+        "checker",
+        "notices"
+      ]
+    },
+    "Font": {
+      "description": "A webfont the shell preloads.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Its manifest path.",
+          "type": "string"
+        },
+        "script": {
+          "description": "The script it covers.",
+          "$ref": "#/$defs/FontScript"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "script"
+      ]
+    },
+    "FontScript": {
+      "description": "The script a webfont covers.",
+      "oneOf": [
+        {
+          "description": "Preloaded on every page.",
+          "type": "string",
+          "const": "latin"
+        },
+        {
+          "description": "Preloaded on pages in a Cyrillic language.",
+          "type": "string",
+          "const": "cyrillic"
+        }
+      ]
+    },
+    "Snippets": {
+      "description": "The shell's inline scripts and the example shell.",
+      "type": "object",
+      "properties": {
+        "theme": {
+          "description": "Applies the saved theme before the first paint.",
+          "type": "string"
+        },
+        "schemaPrefetch": {
+          "description": "Starts the first schema request while `app.js` loads.",
+          "type": "string"
+        },
+        "shellExample": {
+          "description": "A complete shell with placeholders for the ids and the nonce.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "theme",
+        "schemaPrefetch",
+        "shellExample"
+      ]
+    },
+    "Notices": {
+      "description": "The third-party notices: one public text file with a section per component.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The file's manifest path.",
+          "type": "string"
+        },
+        "components": {
+          "description": "The components it covers, in its order: each has a section headed\n`<name> <version> (<license>)`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NoticeComponent"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "components"
+      ]
+    },
+    "NoticeComponent": {
+      "description": "A third-party component of the distribution.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Its package name (`react`, `@tanstack/react-table`) or, for a font, its family (`Inter`).",
+          "type": "string"
+        },
+        "version": {
+          "description": "Its version.",
+          "type": "string"
+        },
+        "license": {
+          "description": "Its license, as an SPDX expression.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The SHA-256, in hex, of its license text as its section holds it.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "license",
+        "sha256"
+      ]
+    },
+    "FileEntry": {
+      "description": "One file of the distribution, by what it is for.",
+      "oneOf": [
+        {
+          "description": "Served under the asset prefix.",
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "const": "public"
+            },
+            "path": {
+              "description": "Its manifest path, under `public/`.",
+              "type": "string"
+            },
+            "url": {
+              "description": "Where it is served: the prefix and its path below `public/`.",
+              "type": "string"
+            },
+            "contentType": {
+              "description": "The `Content-Type` it is served with.",
+              "type": "string"
+            },
+            "cache": {
+              "description": "How it is cached.",
+              "$ref": "#/$defs/CacheRule"
+            },
+            "size": {
+              "description": "Its size in bytes.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "sha256": {
+              "description": "Its SHA-256, in hex.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "id": {
+              "description": "`?id=` and its identity ETag: the first 16 hex digits of `sha256`.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            },
+            "encodings": {
+              "description": "Its precompressed representations.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EncodingEntry"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "path",
+            "url",
+            "contentType",
+            "cache",
+            "size",
+            "sha256",
+            "id",
+            "encodings"
+          ]
+        },
+        {
+          "description": "For extension authors' tooling; never served.",
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "const": "authoring"
+            },
+            "path": {
+              "description": "Its manifest path, under `authoring/`.",
+              "type": "string"
+            },
+            "size": {
+              "description": "Its size in bytes.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "sha256": {
+              "description": "Its SHA-256, in hex.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "id": {
+              "description": "The first 16 hex digits of `sha256`.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "path",
+            "size",
+            "sha256",
+            "id"
+          ]
+        },
+        {
+          "description": "For a server that renders the shell itself; never served as a file.",
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "const": "embedding"
+            },
+            "path": {
+              "description": "Its manifest path, under `embed/`.",
+              "type": "string"
+            },
+            "size": {
+              "description": "Its size in bytes.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "sha256": {
+              "description": "Its SHA-256, in hex.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "id": {
+              "description": "The first 16 hex digits of `sha256`.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            },
+            "cspHash": {
+              "description": "For an inline script: the CSP source that allows exactly its bytes.",
+              "type": "string",
+              "pattern": "^sha256-[A-Za-z0-9+/]{43}=$"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "path",
+            "size",
+            "sha256",
+            "id"
+          ]
+        }
+      ]
+    },
+    "CacheRule": {
+      "description": "How a public file is cached.",
+      "oneOf": [
+        {
+          "description": "`immutable` for a year when `?id=` is the file's, revalidated otherwise.",
+          "type": "string",
+          "const": "versioned"
+        },
+        {
+          "description": "Always revalidated (`public, no-cache`); never versioned.",
+          "type": "string",
+          "const": "revalidate"
+        },
+        {
+          "description": "`immutable` for a year whatever the query: a chunk the SPA imports by a name that holds a\nhash of its content, so a changed file always has another name.",
+          "type": "string",
+          "const": "immutable"
+        }
+      ]
+    },
+    "EncodingEntry": {
+      "description": "A precompressed representation of a public file, its sibling on disk.",
+      "type": "object",
+      "properties": {
+        "coding": {
+          "description": "The `Content-Encoding` it is served with.",
+          "$ref": "#/$defs/Coding"
+        },
+        "path": {
+          "description": "Its manifest path: the file's path and `.br` or `.gz`.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Its size in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "sha256": {
+          "description": "Its SHA-256, in hex.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "id": {
+          "description": "Its ETag: the first 16 hex digits of `sha256`.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "coding",
+        "path",
+        "size",
+        "sha256",
+        "id"
+      ]
+    },
+    "Coding": {
+      "description": "A `Content-Encoding`.",
+      "oneOf": [
+        {
+          "description": "Brotli.",
+          "type": "string",
+          "const": "br"
+        },
+        {
+          "description": "Gzip.",
+          "type": "string",
+          "const": "gzip"
+        }
+      ]
+    }
+  },
+  "$id": "https://backroom.invalid/distribution.schema.json"
+}

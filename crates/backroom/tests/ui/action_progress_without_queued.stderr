@@ -1,0 +1,5 @@
+error: `Progress` reports a queued run's progress: add `queued` to `#[backroom::action(..)]`
+  --> tests/ui/action_progress_without_queued.rs:13:56
+   |
+13 | async fn archive(articles: Targets<Article>, progress: Progress) -> backroom::Result<ActionResponse> {
+   |                                                        ^^^^^^^^

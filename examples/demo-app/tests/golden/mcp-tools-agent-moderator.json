@@ -1,0 +1,3543 @@
+{
+  "tools": [
+    {
+      "name": "articles_list",
+      "title": "List articles",
+      "description": "List Articles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "filters": {
+            "type": "object",
+            "description": "All must hold, such as {\"status\": {\"in\": [\"draft\"]}}. `{\"null\": true}` is an empty value, `false` a filled one.",
+            "properties": {
+              "id": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "integer"
+                  },
+                  "ne": {
+                    "type": "integer"
+                  },
+                  "gt": {
+                    "type": "integer"
+                  },
+                  "gte": {
+                    "type": "integer"
+                  },
+                  "lt": {
+                    "type": "integer"
+                  },
+                  "lte": {
+                    "type": "integer"
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "slug": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "string",
+                    "pattern": "^[\\p{Alphabetic}\\p{N}]+(?:-[\\p{Alphabetic}\\p{N}]+)*$"
+                  },
+                  "ne": {
+                    "type": "string",
+                    "pattern": "^[\\p{Alphabetic}\\p{N}]+(?:-[\\p{Alphabetic}\\p{N}]+)*$"
+                  },
+                  "contains": {
+                    "type": "string"
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[\\p{Alphabetic}\\p{N}]+(?:-[\\p{Alphabetic}\\p{N}]+)*$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "in_review",
+                      "published"
+                    ]
+                  },
+                  "ne": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "in_review",
+                      "published"
+                    ]
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "in_review",
+                        "published"
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "author_id": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ]
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "published_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "created_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "updated_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "featured_since": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "tags": {
+                "type": "object",
+                "properties": {
+                  "has": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "has_none": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "additionalProperties": false
+              },
+              "related_articles": {
+                "type": "object",
+                "properties": {
+                  "has": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "has_none": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "additionalProperties": false
+              },
+              "unassigned": {
+                "type": "boolean",
+                "const": true,
+                "title": "Unassigned",
+                "description": "Articles nobody has picked up."
+              },
+              "featured_tag": {
+                "type": "boolean",
+                "const": true,
+                "title": "Has a featured tag"
+              },
+              "tagged": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 10,
+                "title": "Tagged with any of"
+              }
+            },
+            "additionalProperties": false
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "id",
+              "-id",
+              "title",
+              "-title",
+              "status",
+              "-status",
+              "published_at",
+              "-published_at",
+              "created_at",
+              "-created_at",
+              "updated_at",
+              "-updated_at",
+              "featured_since",
+              "-featured_since"
+            ],
+            "description": "A field, or `-field` for descending."
+          },
+          "q": {
+            "type": "string",
+            "description": "Searches id (exact), title (contains), slug (exact)."
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include total (default true). Capped at 100,000; above it total_exact is false."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "title",
+                "slug",
+                "body",
+                "seo",
+                "status",
+                "author_id",
+                "last_edited_by",
+                "published_at",
+                "created_at",
+                "updated_at",
+                "featured_since",
+                "review_note",
+                "tags",
+                "related_articles"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "in_review"
+            ],
+            "oneOf": [
+              {
+                "const": "in_review",
+                "title": "In review",
+                "description": "Waiting for an editor."
+              }
+            ],
+            "description": "A preset view: its rows (and its sort, when you give none)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The previous page's `next_cursor`, instead of `page`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "articles_get",
+      "title": "Get article",
+      "description": "Get one record of Articles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The record's key (`id`), not a title, SKU or number; find it with the `_list` tool."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "title",
+                "slug",
+                "body",
+                "seo",
+                "status",
+                "author_id",
+                "last_edited_by",
+                "published_at",
+                "created_at",
+                "updated_at",
+                "featured_since",
+                "review_note",
+                "tags",
+                "related_articles"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "slug": {
+                "type": "string",
+                "title": "Slug",
+                "description": "Must be unique. Letters, digits and single dashes."
+              },
+              "body": {
+                "type": "string",
+                "title": "Body",
+                "description": "Markdown."
+              },
+              "seo": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "title": "SEO",
+                "description": "How search engines show the article."
+              },
+              "status": {
+                "type": "string",
+                "title": "Status"
+              },
+              "author_id": {
+                "type": [
+                  "integer",
+                  "string",
+                  "null"
+                ],
+                "title": "Author",
+                "description": "Set automatically."
+              },
+              "last_edited_by": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "Last edited by",
+                "description": "Set automatically."
+              },
+              "published_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "title": "Published at"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created at"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated at"
+              },
+              "featured_since": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "title": "Featured",
+                "description": "Since when the shop page features the article."
+              },
+              "review_note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "Review note",
+                "description": "What the reviewer should check. Only used when Status is Awaiting review. Required then."
+              },
+              "tags": {
+                "type": "array",
+                "title": "Tags",
+                "items": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "readOnly": true
+              },
+              "related_articles": {
+                "type": "array",
+                "title": "See also",
+                "items": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "readOnly": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "labels": {
+            "type": "object"
+          },
+          "version": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "object"
+          },
+          "links": {
+            "type": "object"
+          },
+          "trashed": {
+            "type": "boolean"
+          },
+          "relations": {
+            "type": "object"
+          },
+          "truncated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "labels",
+          "version",
+          "actions"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "articles_options",
+      "title": "Article options",
+      "description": "The records a relation field of Articles can point at: values and labels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "tags",
+              "related_articles"
+            ],
+            "description": "The relation field to pick a value for."
+          },
+          "purpose": {
+            "enum": [
+              "display",
+              "create",
+              "set",
+              "attach",
+              "write"
+            ],
+            "description": "With `field`, what the options are for: `display` (the default) lists the records you can see; `create`, `set` and `attach` list what that write accepts; `write` is `set` with `id`, else `create`. By field: `tags`: display, create, set, attach; `related_articles`: display, create, set, attach."
+          },
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "With `purpose: set` on a belongs-to field, the record being edited."
+          },
+          "with": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A scoped field's parent column values, for a write purpose (none of these fields is scoped)."
+          },
+          "key": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "With a write purpose, one exact key to check instead of `q`."
+          },
+          "q": {
+            "type": "string",
+            "description": "Text the option's label contains."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "label": {}
+              },
+              "required": [
+                "value",
+                "label"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "articles_related",
+      "title": "Article relations",
+      "description": "Page the records related to one of Articles through a many relation (past a field's `max_items`), with the link's pivot columns and what you may change on it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "tags",
+              "related_articles"
+            ],
+            "description": "The many relation to page."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "q": {
+            "type": "string",
+            "description": "Free-text search over the related records."
+          },
+          "sort": {
+            "type": "string",
+            "description": "A sortable field of the related records, or `-field`; pivot columns don't sort."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Only these fields of the related records."
+          },
+          "filters": {
+            "type": "object",
+            "description": "Field conditions or named filters of the selected relation’s target."
+          }
+        },
+        "required": [
+          "id",
+          "relation"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "articles_aggregate",
+      "title": "Aggregate articles",
+      "description": "Counts, sums, averages, minimums, maximums or distinct counts of Articles, over the records `articles_list` returns for the same `filters`, `q`, `view` and `trashed`. If a metric the `metrics` tool lists for articles answers the question, use it instead. Big numbers are strings. 60 calls an hour.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "in_review"
+            ],
+            "oneOf": [
+              {
+                "const": "in_review",
+                "title": "In review",
+                "description": "Waiting for an editor."
+              }
+            ],
+            "description": "A preset view: its rows (and its sort, when you give none)."
+          },
+          "q": {
+            "type": "string",
+            "description": "Searches id (exact), title (contains), slug (exact)."
+          },
+          "filters": {
+            "type": "object",
+            "description": "The conditions `articles_list` takes in its `filters` (same fields, operators and values)."
+          },
+          "measure": {
+            "enum": [
+              "count",
+              "count_distinct:id",
+              "count_distinct:title",
+              "count_distinct:slug",
+              "count_distinct:body",
+              "count_distinct:status",
+              "count_distinct:author_id",
+              "count_distinct:last_edited_by",
+              "count_distinct:published_at",
+              "count_distinct:created_at",
+              "count_distinct:updated_at",
+              "count_distinct:featured_since",
+              "count_distinct:review_note"
+            ]
+          },
+          "by": {
+            "type": "array",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "slug",
+                "status",
+                "published_at:hour",
+                "published_at:day",
+                "published_at:week",
+                "published_at:month",
+                "created_at:hour",
+                "created_at:day",
+                "created_at:week",
+                "created_at:month",
+                "updated_at:hour",
+                "updated_at:day",
+                "updated_at:week",
+                "updated_at:month",
+                "featured_since:hour",
+                "featured_since:day",
+                "featured_since:week",
+                "featured_since:month"
+              ]
+            },
+            "description": "At most one date (`field:unit`) and one other field."
+          },
+          "over": {
+            "enum": [
+              "published_at",
+              "created_at",
+              "updated_at",
+              "featured_since"
+            ],
+            "description": "Date field `range` applies to. Required when `range` is set and `by` has no date field; omit when `by` already has a date field."
+          },
+          "range": {
+            "type": "string",
+            "pattern": "^(today|mtd|qtd|ytd|all|[0-9]{1,3}d)$",
+            "description": "`Nd` (1 to 730), `today`, `mtd`, `qtd`, `ytd` or `all` (default `30d` with a date, else `all`)."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Groups of a text field to show."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "measure"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "widget",
+                    "metric"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "resource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "metric": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "range": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "period": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "computed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cached": {
+                  "type": "boolean"
+                },
+                "records": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "localized": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "resource",
+                "metric",
+                "range",
+                "ranges",
+                "computed_at",
+                "cached"
+              ],
+              "oneOf": [
+                {
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "value",
+                            "chart",
+                            "progress",
+                            "table",
+                            "key_value",
+                            "stats"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                {
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "articles_update",
+      "title": "Update article",
+      "description": "Update a record of Articles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "Title"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[\\p{Alphabetic}\\p{N}]+(?:-[\\p{Alphabetic}\\p{N}]+)*$",
+            "title": "Slug",
+            "description": "Must be unique. Letters, digits and single dashes."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Body",
+            "description": "Markdown."
+          },
+          "seo": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 70,
+                "description": "The title search results show (the article's own title when empty)."
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 160,
+                "description": "The snippet under it."
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "uniqueItems": true,
+                "maxItems": 10,
+                "description": "Search terms the article answers.",
+                "default": []
+              },
+              "noindex": {
+                "type": "boolean",
+                "description": "Keeps the article out of search engines.",
+                "default": false
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "title": "SEO",
+            "description": "How search engines show the article."
+          },
+          "featured_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "title": "Featured",
+            "description": "Since when the shop page features the article. Set it to a date to switch it on, and null to switch it off."
+          },
+          "review_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "Review note",
+            "description": "What the reviewer should check. Only used when Status is Awaiting review. Required then."
+          },
+          "tags": {
+            "type": "object",
+            "title": "Tags",
+            "description": "Changes to the links, not the whole set: keys to add and keys to remove.",
+            "properties": {
+              "add": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "maxItems": 100,
+                "description": "Keys of Tags to link."
+              },
+              "remove": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "maxItems": 100,
+                "description": "Keys of Tags to unlink."
+              }
+            },
+            "additionalProperties": false
+          },
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "expected_version": {
+            "type": "string",
+            "description": "`version` from `articles_get`; a record changed since refuses (`record_changed`)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "description": "The record, shaped as `articles_get` returns its `data`."
+              },
+              "version": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "object"
+              },
+              "relations": {
+                "type": "object"
+              },
+              "truncated": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "links": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "saved": {
+                "const": true
+              },
+              "id": {
+                "type": "null"
+              },
+              "data": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "saved",
+              "id",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "status",
+              "op",
+              "changes",
+              "changes_hidden",
+              "confirmation"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "articles_action_publish",
+      "title": "Publish",
+      "description": "Publishes the selected articles. Publish these articles?",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "minItems": 1
+          },
+          "input": {
+            "title": "NoInput",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          },
+          "expected_versions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "description": "Targets' `version`s by key, from `articles_get` or `_list`; one changed since refuses (`stale_context`)."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "description": "Why you ask, for whoever approves."
+          }
+        },
+        "required": [
+          "target_ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "articles_attach",
+      "title": "Attach related records of article",
+      "description": "Links records to a many field of one record of Articles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "tags"
+            ],
+            "description": "The many field to attach to."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Keys of the related records to attach (`articles_options` lists them with `field` and `purpose: attach`)."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "id",
+          "relation",
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "articles_detach",
+      "title": "Detach related records of article",
+      "description": "Unlinks records from a many field of one record of Articles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "tags"
+            ],
+            "description": "The many field to detach from."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Keys of the related records to detach (`articles_options` lists them with `field` and `purpose: attach`)."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "id",
+          "relation",
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "page-views_list",
+      "title": "List page views",
+      "description": "List Page views.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "filters": {
+            "type": "object",
+            "description": "All must hold, such as {\"status\": {\"in\": [\"draft\"]}}. `{\"null\": true}` is an empty value, `false` a filled one.",
+            "properties": {
+              "id": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "integer"
+                  },
+                  "ne": {
+                    "type": "integer"
+                  },
+                  "gt": {
+                    "type": "integer"
+                  },
+                  "gte": {
+                    "type": "integer"
+                  },
+                  "lt": {
+                    "type": "integer"
+                  },
+                  "lte": {
+                    "type": "integer"
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "integer"
+                  },
+                  "ne": {
+                    "type": "integer"
+                  },
+                  "gt": {
+                    "type": "integer"
+                  },
+                  "gte": {
+                    "type": "integer"
+                  },
+                  "lt": {
+                    "type": "integer"
+                  },
+                  "lte": {
+                    "type": "integer"
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "id",
+              "-id"
+            ],
+            "description": "A field, or `-field` for descending."
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include total (default true). Capped at 10,000; above it total_exact is false."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "path",
+                "status",
+                "referrer",
+                "duration_ms",
+                "user_id",
+                "created_at"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The previous page's `next_cursor`, instead of `page`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "page-views_get",
+      "title": "Get page view",
+      "description": "Get one record of Page views.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The record's key (`id`), not a title, SKU or number; find it with the `_list` tool."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "path",
+                "status",
+                "referrer",
+                "duration_ms",
+                "user_id",
+                "created_at"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "path": {
+                "type": "string",
+                "title": "Path"
+              },
+              "status": {
+                "type": "integer",
+                "title": "Status"
+              },
+              "referrer": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "Referrer"
+              },
+              "duration_ms": {
+                "type": "integer",
+                "title": "Duration ms"
+              },
+              "user_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "title": "User id"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created at"
+              }
+            },
+            "additionalProperties": true
+          },
+          "labels": {
+            "type": "object"
+          },
+          "version": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "object"
+          },
+          "links": {
+            "type": "object"
+          },
+          "trashed": {
+            "type": "boolean"
+          },
+          "relations": {
+            "type": "object"
+          },
+          "truncated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "labels",
+          "version",
+          "actions"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "tags_list",
+      "title": "List tags",
+      "description": "List Tags.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "filters": {
+            "type": "object",
+            "description": "All must hold, such as {\"status\": {\"in\": [\"draft\"]}}. `{\"null\": true}` is an empty value, `false` a filled one.",
+            "properties": {
+              "featured": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "boolean"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "created_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "updated_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "id",
+              "-id",
+              "name",
+              "-name",
+              "featured",
+              "-featured",
+              "created_at",
+              "-created_at",
+              "updated_at",
+              "-updated_at"
+            ],
+            "description": "A field, or `-field` for descending."
+          },
+          "q": {
+            "type": "string",
+            "description": "Searches id (exact), name (contains), color (contains)."
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include total (default true). Capped at 100,000; above it total_exact is false."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "name",
+                "featured",
+                "color",
+                "created_at",
+                "updated_at"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The previous page's `next_cursor`, instead of `page`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "tags_get",
+      "title": "Get tag",
+      "description": "Get one record of Tags.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The record's key (`id`), not a title, SKU or number; find it with the `_list` tool."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "name",
+                "featured",
+                "color",
+                "created_at",
+                "updated_at"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "description": "Must be unique."
+              },
+              "featured": {
+                "type": "boolean",
+                "title": "Featured",
+                "description": "Featured tags are the ones the shop page shows."
+              },
+              "color": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "Color",
+                "description": "A `#rrggbb` color, when the tag has one."
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created at"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated at"
+              }
+            },
+            "additionalProperties": true
+          },
+          "labels": {
+            "type": "object"
+          },
+          "version": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "object"
+          },
+          "links": {
+            "type": "object"
+          },
+          "trashed": {
+            "type": "boolean"
+          },
+          "relations": {
+            "type": "object"
+          },
+          "truncated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "labels",
+          "version",
+          "actions"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "tags_aggregate",
+      "title": "Aggregate tags",
+      "description": "Counts, sums, averages, minimums, maximums or distinct counts of Tags, over the records `tags_list` returns for the same `filters`, `q`, `view` and `trashed`. If a metric the `metrics` tool lists for tags answers the question, use it instead. Big numbers are strings. 60 calls an hour.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Searches id (exact), name (contains), color (contains)."
+          },
+          "filters": {
+            "type": "object",
+            "description": "The conditions `tags_list` takes in its `filters` (same fields, operators and values)."
+          },
+          "measure": {
+            "enum": [
+              "count",
+              "count_distinct:id",
+              "count_distinct:name",
+              "count_distinct:featured",
+              "count_distinct:color",
+              "count_distinct:created_at",
+              "count_distinct:updated_at"
+            ]
+          },
+          "by": {
+            "type": "array",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "featured",
+                "created_at:hour",
+                "created_at:day",
+                "created_at:week",
+                "created_at:month",
+                "updated_at:hour",
+                "updated_at:day",
+                "updated_at:week",
+                "updated_at:month"
+              ]
+            },
+            "description": "At most one date (`field:unit`) and one other field."
+          },
+          "over": {
+            "enum": [
+              "created_at",
+              "updated_at"
+            ],
+            "description": "Date field `range` applies to. Required when `range` is set and `by` has no date field; omit when `by` already has a date field."
+          },
+          "range": {
+            "type": "string",
+            "pattern": "^(today|mtd|qtd|ytd|all|[0-9]{1,3}d)$",
+            "description": "`Nd` (1 to 730), `today`, `mtd`, `qtd`, `ytd` or `all` (default `30d` with a date, else `all`)."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Groups of a text field to show."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "measure"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "widget",
+                    "metric"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "resource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "metric": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "range": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "period": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "computed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cached": {
+                  "type": "boolean"
+                },
+                "records": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "localized": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "resource",
+                "metric",
+                "range",
+                "ranges",
+                "computed_at",
+                "cached"
+              ],
+              "oneOf": [
+                {
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "value",
+                            "chart",
+                            "progress",
+                            "table",
+                            "key_value",
+                            "stats"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                {
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "metrics",
+      "title": "Metrics",
+      "description": "Read a resource's metrics: counts, sums, averages, trends, and partitions, inside your list scope. Numbers are exact: big integers and decimals are strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "description": "The resource's slug."
+          },
+          "name": {
+            "type": "string",
+            "description": "One metric's exact name. Omit to read every metric you may see on the resource; don't guess names."
+          },
+          "range": {
+            "type": "string",
+            "description": "`today`, `30d`, `mtd`, `qtd`, `ytd`, or `all`."
+          },
+          "filters": {
+            "type": "object",
+            "description": "The list's filters, as `{resource}_list` takes them; only the resource's list-synced metrics read them."
+          },
+          "q": {
+            "type": "string",
+            "description": "The list's search; only list-synced metrics read it."
+          },
+          "view": {
+            "type": "string",
+            "description": "The list's view; only list-synced metrics read it."
+          },
+          "trashed": {
+            "enum": [
+              "with",
+              "only"
+            ],
+            "description": "The list's trash mode; only list-synced metrics read it."
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "widget",
+                    "metric"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "resource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "metric": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "range": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "period": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "computed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cached": {
+                  "type": "boolean"
+                },
+                "records": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "localized": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "resource",
+                "metric",
+                "range",
+                "ranges",
+                "computed_at",
+                "cached"
+              ],
+              "oneOf": [
+                {
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "value",
+                            "chart",
+                            "progress",
+                            "table",
+                            "key_value",
+                            "stats"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                {
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "widgets",
+      "title": "Dashboard widgets",
+      "description": "Read dashboard widgets and metrics you may see, each as typed, exact data (big integers and exact decimals are strings; computed averages may be numbers); an item's `kind` is `widget` or `metric`. Items:\nmetric:articles:awaiting_review: Awaiting review — a metric of Articles (ranges all; refreshes every 20 s)\nmetric:articles:published: Published — a metric of Articles (ranges 30d, 90d; refreshes every 60 s)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Some items (all you may see when absent)."
+          },
+          "range": {
+            "type": "string",
+            "description": "One of an item's ranges, such as `today`, `7d`, `30d`, `mtd`, `qtd` or `ytd`; items that don't offer it use their default. An item bound to the dates filter reads `filters` instead."
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Board filter values by name, flat (not `{\"status\": {\"in\": ..}}` as list filters take them): a dates filter takes `today`, `7d`, `30d`, `90d`, `mtd`, `qtd`, `ytd`, any `<n>d`, or `YYYY-MM-DD..YYYY-MM-DD`; a select an option value (an array for a multiple select). Absent uses the default; `null`, `\"\"` or `[]` clears it."
+          },
+          "fresh": {
+            "type": "boolean",
+            "description": "Recompute a cached item (only with exactly one item)."
+          },
+          "format": {
+            "enum": [
+              "json",
+              "csv"
+            ],
+            "description": "`csv`: one table item (alone in `ids`) whose data has `export_csv`, also as CSV text in `csv`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "widget",
+                    "metric"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "resource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "metric": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "range": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "period": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "computed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cached": {
+                  "type": "boolean"
+                },
+                "records": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "localized": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "resource",
+                "metric",
+                "range",
+                "ranges",
+                "computed_at",
+                "cached"
+              ],
+              "oneOf": [
+                {
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "value",
+                            "chart",
+                            "progress",
+                            "table",
+                            "key_value",
+                            "stats"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                {
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "array",
+            "description": "`{name, label, kind, multiple, options, default}` per filter."
+          }
+        },
+        "required": [
+          "items",
+          "filters"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "pages_list",
+      "title": "Pages",
+      "description": "List the pages you may see: their items (as the `widgets` tool lists them), board filters, header action tools, and record sections with their update schemas. A page's tabs may hold more actions: `pages_get` lists them all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "pages_get",
+      "title": "Get page",
+      "description": "Read one page: its items (typed, exact data, as `widgets` resolves them; an item in a tab names its `tab`), its board filters, each record section's data, opaque `version` and `editable`, and `actions`: every action of the page, those in its tabs included, with the tool that runs it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The page's id."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Some items (all you may see when absent)."
+          },
+          "range": {
+            "type": "string",
+            "description": "One of an item's ranges, such as `today`, `7d`, `30d`, `mtd`, `qtd` or `ytd`; items that don't offer it use their default. An item bound to the page's dates filter reads `filters` instead."
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Board filter values by name, flat, as the page's `filters` lists them, such as `{\"period\": \"7d\", \"status\": [\"refunded\"]}`: a dates filter takes one of its `presets` (`today`, `7d`, `30d`, `90d`, `mtd`, `qtd`, `ytd`), any `<n>d`, or `YYYY-MM-DD..YYYY-MM-DD`; a select an option value (an array for a multiple select). Absent uses the default; `null`, `\"\"` or `[]` clears it."
+          },
+          "fresh": {
+            "type": "boolean",
+            "description": "Recompute a cached item (only with exactly one item)."
+          },
+          "format": {
+            "enum": [
+              "json",
+              "csv"
+            ],
+            "description": "`csv`: one table item (alone in `items`) whose data has `export_csv`, also as CSV text in `csv`."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "search",
+      "title": "Search",
+      "description": "Search records across every resource you can list, by their searchable fields.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 2
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Hits per resource."
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "approvals_list",
+      "title": "Approvals",
+      "description": "List the approval requests you made yourself, never the whole Approvals inbox: requests of other people and agents may wait there too, and you can't see or count them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "executed",
+              "approved",
+              "rejected",
+              "expired",
+              "stale",
+              "withdrawn",
+              "failed"
+            ]
+          },
+          "resource": {
+            "type": "string",
+            "description": "Only requests on this resource (its slug)."
+          },
+          "record": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Only requests whose targets include this record of `resource`."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "approvals_get",
+      "title": "Approval",
+      "description": "Get one approval request you can see.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "approvals_withdraw",
+      "title": "Withdraw request",
+      "description": "Take back your own pending approval request, so nobody can approve it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The request's ID (`approval_id` of a pending receipt)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "runs_get",
+      "title": "Run",
+      "description": "Get one run you can see: its status, progress, and (for its requester) its result. With `wait_seconds`, waits until its status, progress or note changes, at most that long; a run that ended comes back at once. A run is waiting while `queued` or `running`, and has ended as `succeeded`, `failed`, `cancelled`, `denied` or `stale`. A `succeeded` run can still have failed or skipped targets: check `progress.failed` and `outcomes.failed`. A run's file is at `result.download.url` (an HTTP GET with this token).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The run's ID (`run_id` of a queued receipt)."
+          },
+          "wait_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "action_label": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "cancelled",
+                  "denied",
+                  "stale"
+                ]
+              },
+              "progress": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "done": {
+                    "type": "integer"
+                  },
+                  "failed": {
+                    "type": "integer"
+                  },
+                  "skipped": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "total",
+                  "done",
+                  "failed",
+                  "skipped"
+                ]
+              },
+              "waiting_for_worker": {
+                "type": "boolean"
+              },
+              "requested_by": {
+                "type": "string"
+              },
+              "requested_by_kind": {
+                "enum": [
+                  "human",
+                  "agent",
+                  "service"
+                ]
+              },
+              "approval_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "approved_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "target_count": {
+                "type": "integer"
+              },
+              "matched_count": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "target_ids": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              },
+              "target_ids_truncated": {
+                "type": "boolean"
+              },
+              "target_query": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "target_query_hidden": {
+                "type": "boolean"
+              },
+              "outcomes": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "outcomes_truncated": {
+                "type": "boolean"
+              },
+              "skips": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "reason",
+                    "count"
+                  ]
+                }
+              },
+              "error": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "result": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "result_withheld": {
+                "type": "boolean"
+              },
+              "notification_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "queued_at": {
+                "type": "string"
+              },
+              "started_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "finished_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cancel_requested_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "can_cancel": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "resource",
+              "action",
+              "action_label",
+              "status",
+              "progress",
+              "waiting_for_worker",
+              "requested_by",
+              "requested_by_kind",
+              "target_count",
+              "target_ids_truncated",
+              "target_query_hidden",
+              "outcomes_truncated",
+              "skips",
+              "result_withheld",
+              "queued_at",
+              "can_cancel"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "runs_list",
+      "title": "Runs",
+      "description": "List runs, newest first: yours (`mine`, the default) or every run you can see (`visible`). Lists carry no results; `runs_get` shows one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "mine",
+              "visible"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "`active`, `done`, or one status: `queued`, `running`, `succeeded`, `failed`, `cancelled`, `denied`, `stale`."
+          },
+          "resource": {
+            "type": "string",
+            "description": "Only runs on this resource (its slug)."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A run, shaped as `runs_get` returns its `data` without its result.",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "queued",
+                    "running",
+                    "succeeded",
+                    "failed",
+                    "cancelled",
+                    "denied",
+                    "stale"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "status"
+              ]
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "per_page": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "page",
+          "per_page",
+          "has_more"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "runs_cancel",
+      "title": "Cancel run",
+      "description": "Cancel a run: one that waits ends at once, a running one at its next checkpoint.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The run's ID (`run_id` of a queued receipt)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "The run, shaped as `runs_get` returns its `data`.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "cancelled",
+                  "denied",
+                  "stale"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "notify",
+      "title": "Notify",
+      "description": "Send a saved notice to the people holding some roles. Plain text, shown with your name. At most 20 per hour. A link is a record you can see (`{resource, id}`) or a list you can see, filtered by field comparisons (`{resource, filters: {field: {op: value}}}`).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to_roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "admin"
+              ]
+            },
+            "minItems": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "positive",
+              "info",
+              "warning",
+              "critical"
+            ]
+          },
+          "link": {
+            "type": "object",
+            "description": "`{resource, id}` for a record, or `{resource, filters}` for a filtered list.",
+            "properties": {
+              "resource": {
+                "type": "string"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "filters": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "resource"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "to_roles",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "whoami",
+      "title": "Who am I",
+      "description": "Your actor, roles, token expiry, and request limits. Row caps are per resource: see `totals.cap` and `export_limit` in each `{slug}_list` description. `guardrails`: your trip and budget use.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "object",
+            "properties": {
+              "access_mode": {
+                "enum": [
+                  "read_only",
+                  "standard",
+                  "full"
+                ]
+              },
+              "on_behalf_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "token": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "limits": {
+            "type": "object"
+          },
+          "guardrails": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "actor",
+          "token",
+          "limits"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    }
+  ]
+}

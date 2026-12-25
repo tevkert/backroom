@@ -1,0 +1,28 @@
+error[E0277]: the trait bound `std::string::String: IntoWidgetData` is not satisfied
+ --> tests/ui/widget_wrong_data.rs:5:69
+  |
+5 | async fn text(_: &AdminContext, _: WidgetQuery) -> backroom::Result<String> {
+  |                                                                     ^^^^^^ the trait `IntoWidgetData` is not implemented for `std::string::String`
+  |
+  = help: the following other types implement trait `IntoWidgetData`:
+            ChartData
+            KeyValueData
+            ProgressCard
+            StatsData
+            TableData
+            ValueCard
+
+error[E0277]: the trait bound `std::string::String: IntoWidgetData` is not satisfied
+ --> tests/ui/widget_wrong_data.rs:4:1
+  |
+4 | #[backroom::widget(roles("admin"))]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IntoWidgetData` is not implemented for `std::string::String`
+  |
+  = help: the following other types implement trait `IntoWidgetData`:
+            ChartData
+            KeyValueData
+            ProgressCard
+            StatsData
+            TableData
+            ValueCard
+  = note: this error originates in the attribute macro `backroom::widget` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,141 @@
+{
+  "content": [
+    {
+      "text": "Order revenue (14 days): 14 daily buckets × 1 series, total 0.00 EUR",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "filters": [
+      {
+        "default": "30d",
+        "kind": "dates",
+        "label": "Period",
+        "multiple": false,
+        "name": "period",
+        "options": [],
+        "presets": [
+          "today",
+          "7d",
+          "30d",
+          "90d",
+          "mtd",
+          "qtd",
+          "ytd"
+        ]
+      },
+      {
+        "default": null,
+        "kind": "select",
+        "label": "Status",
+        "multiple": true,
+        "name": "status",
+        "options": [
+          {
+            "label": "Pending",
+            "value": "pending"
+          },
+          {
+            "label": "Paid",
+            "value": "paid"
+          },
+          {
+            "label": "Shipped",
+            "value": "shipped"
+          },
+          {
+            "label": "Refunded",
+            "value": "refunded"
+          }
+        ]
+      },
+      {
+        "default": null,
+        "kind": "select",
+        "label": "Supplier",
+        "multiple": true,
+        "name": "supplier",
+        "options": "dynamic"
+      }
+    ],
+    "items": [
+      {
+        "cached": false,
+        "computed_at": "<time>",
+        "data": {
+          "categories": [
+            "<day-13>",
+            "<day-12>",
+            "<day-11>",
+            "<day-10>",
+            "<day-9>",
+            "<day-8>",
+            "<day-7>",
+            "<day-6>",
+            "<day-5>",
+            "<day-4>",
+            "<day-3>",
+            "<day-2>",
+            "<day-1>",
+            "<day-0>"
+          ],
+          "chart": "area",
+          "compare": null,
+          "format": {
+            "code": "EUR",
+            "minor_units": true,
+            "type": "currency"
+          },
+          "horizontal": false,
+          "kind": "chart",
+          "series": [
+            {
+              "key": "s1",
+              "label": "Revenue",
+              "tone": null,
+              "values": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "stacked": false,
+          "total": 0,
+          "x": {
+            "bucket": "day",
+            "type": "date"
+          }
+        },
+        "id": "order-revenue",
+        "kind": "widget",
+        "metric": null,
+        "period": {
+          "end": "<day-0>",
+          "start": "<day-13>",
+          "timezone": "Europe/Amsterdam"
+        },
+        "range": "14d",
+        "ranges": [
+          "14d",
+          "30d",
+          "mtd"
+        ],
+        "resource": null,
+        "title": "Order revenue"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+error: a widget computes a period, so `All` isn't a range for it
+ --> tests/ui/widget_bad_ranges.rs:4:52
+  |
+4 | #[backroom::widget(roles("admin"), ranges(Days(7), All))]
+  |                                                    ^^^
+
+error: `Days(n)` takes 1 to 730
+  --> tests/ui/widget_bad_ranges.rs:10:43
+   |
+10 | #[backroom::widget(roles("admin"), ranges(Days(0)))]
+   |                                           ^^^^^^^
+
+error: `Days(n)` takes 1 to 730
+  --> tests/ui/widget_bad_ranges.rs:16:43
+   |
+16 | #[backroom::widget(roles("admin"), ranges(Days(731)))]
+   |                                           ^^^^^^^^^
+
+error: the default range must be one of `ranges(..)`
+  --> tests/ui/widget_bad_ranges.rs:22:67
+   |
+22 | #[backroom::widget(roles("admin"), ranges(Days(7)), default_range(Mtd))]
+   |                                                                   ^^^
+
+warning: unused import: `backroom::prelude::*`
+ --> tests/ui/widget_bad_ranges.rs:1:5
+  |
+1 | use backroom::prelude::*;
+  |     ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

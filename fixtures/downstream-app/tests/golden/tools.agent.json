@@ -1,0 +1,4820 @@
+{
+  "tools": [
+    {
+      "name": "notes_list",
+      "title": "List notes",
+      "description": "List Notes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "filters": {
+            "type": "object",
+            "description": "All must hold, such as {\"status\": {\"in\": [\"draft\"]}}. `{\"null\": true}` is an empty value, `false` a filled one.",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include total (default true). Capped at 100,000; above it total_exact is false."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "body"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "notes_get",
+      "title": "Get note",
+      "description": "Get one record of Notes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The record's key (`id`), not a title, SKU or number; find it with the `_list` tool."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "body"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "Id"
+              },
+              "body": {
+                "type": "string",
+                "title": "Body"
+              }
+            },
+            "additionalProperties": true
+          },
+          "labels": {
+            "type": "object"
+          },
+          "version": "<opaque>",
+          "actions": {
+            "type": "object"
+          },
+          "links": {
+            "type": "object"
+          },
+          "trashed": {
+            "type": "boolean"
+          },
+          "relations": {
+            "type": "object"
+          },
+          "truncated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "labels",
+          "version",
+          "actions"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "notes_create",
+      "title": "Create note",
+      "description": "Create a record of Notes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Body"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "description": "The record, shaped as `notes_get` returns its `data`."
+              },
+              "version": "<opaque>",
+              "labels": {
+                "type": "object"
+              },
+              "relations": {
+                "type": "object"
+              },
+              "truncated": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "links": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "status",
+              "op",
+              "changes",
+              "changes_hidden",
+              "confirmation"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "notes_update",
+      "title": "Update note",
+      "description": "Update a record of Notes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Body"
+          },
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "expected_version": {
+            "type": "string",
+            "description": "`version` from `notes_get`; a record changed since refuses (`record_changed`)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "description": "The record, shaped as `notes_get` returns its `data`."
+              },
+              "version": "<opaque>",
+              "labels": {
+                "type": "object"
+              },
+              "relations": {
+                "type": "object"
+              },
+              "truncated": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "links": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "status",
+              "op",
+              "changes",
+              "changes_hidden",
+              "confirmation"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "notes_delete",
+      "title": "Delete note",
+      "description": "Delete a record of Notes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "expected_version": {
+            "type": "string",
+            "description": "`version` from `notes_get`; a record changed since refuses (`record_changed`)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "parcels_list",
+      "title": "List parcels",
+      "description": "List Parcels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "filters": {
+            "type": "object",
+            "description": "All must hold, such as {\"status\": {\"in\": [\"draft\"]}}. `{\"null\": true}` is an empty value, `false` a filled one.",
+            "properties": {
+              "code": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "string"
+                  },
+                  "ne": {
+                    "type": "string"
+                  },
+                  "contains": {
+                    "type": "string"
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "delivered"
+                    ]
+                  },
+                  "ne": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "delivered"
+                    ]
+                  },
+                  "contains": {
+                    "type": "string"
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "delivered"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "created_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "updated_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "id",
+              "-id",
+              "barcode",
+              "-barcode",
+              "created_at",
+              "-created_at",
+              "updated_at",
+              "-updated_at"
+            ],
+            "description": "A field, or `-field` for descending."
+          },
+          "q": {
+            "type": "string",
+            "description": "Searches id (exact), code (contains), status (contains), depot (contains)."
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include total (default true). Capped at 100,000; above it total_exact is false."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "code",
+                "status",
+                "depot",
+                "barcode",
+                "created_at",
+                "updated_at"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The previous page's `next_cursor`, instead of `page`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "parcels_get",
+      "title": "Get parcel",
+      "description": "Get one record of Parcels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The record's key (`id`), not a title, SKU or number; find it with the `_list` tool."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "code",
+                "status",
+                "depot",
+                "barcode",
+                "created_at",
+                "updated_at"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "code": {
+                "type": "string",
+                "title": "Code",
+                "description": "Unique. Must be unique."
+              },
+              "status": {
+                "type": "string",
+                "title": "Status",
+                "description": "`pending` or `delivered`."
+              },
+              "depot": {
+                "type": "string",
+                "title": "Depot",
+                "description": "`north` or `south`."
+              },
+              "barcode": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "title": "Barcode",
+                "description": "A carrier's barcode: integers above 2^53, which a client must keep exact."
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created at"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated at"
+              }
+            },
+            "additionalProperties": true
+          },
+          "labels": {
+            "type": "object"
+          },
+          "version": "<opaque>",
+          "actions": {
+            "type": "object"
+          },
+          "links": {
+            "type": "object"
+          },
+          "trashed": {
+            "type": "boolean"
+          },
+          "relations": {
+            "type": "object"
+          },
+          "truncated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "labels",
+          "version",
+          "actions"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "parcels_aggregate",
+      "title": "Aggregate parcels",
+      "description": "Counts, sums, averages, minimums, maximums or distinct counts of Parcels, over the records `parcels_list` returns for the same `filters`, `q`, `view` and `trashed`. If a metric the `metrics` tool lists for parcels answers the question, use it instead. Big numbers are strings. 60 calls an hour.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Searches id (exact), code (contains), status (contains), depot (contains)."
+          },
+          "filters": {
+            "type": "object",
+            "description": "The conditions `parcels_list` takes in its `filters` (same fields, operators and values)."
+          },
+          "measure": {
+            "enum": [
+              "count",
+              "count_distinct:id",
+              "count_distinct:code",
+              "count_distinct:status",
+              "count_distinct:depot",
+              "sum:barcode",
+              "avg:barcode",
+              "min:barcode",
+              "max:barcode",
+              "count_distinct:barcode",
+              "count_distinct:created_at",
+              "count_distinct:updated_at"
+            ]
+          },
+          "by": {
+            "type": "array",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "code",
+                "status",
+                "created_at:hour",
+                "created_at:day",
+                "created_at:week",
+                "created_at:month",
+                "updated_at:hour",
+                "updated_at:day",
+                "updated_at:week",
+                "updated_at:month"
+              ]
+            },
+            "description": "At most one date (`field:unit`) and one other field."
+          },
+          "over": {
+            "enum": [
+              "created_at",
+              "updated_at"
+            ],
+            "description": "Date field `range` applies to. Required when `range` is set and `by` has no date field; omit when `by` already has a date field."
+          },
+          "range": {
+            "type": "string",
+            "pattern": "^(today|mtd|qtd|ytd|all|[0-9]{1,3}d)$",
+            "description": "`Nd` (1 to 730), `today`, `mtd`, `qtd`, `ytd` or `all` (default `30d` with a date, else `all`)."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Groups of a text field to show."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "measure"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "widget",
+                    "metric"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "resource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "metric": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "range": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "period": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "computed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cached": {
+                  "type": "boolean"
+                },
+                "records": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "localized": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "resource",
+                "metric",
+                "range",
+                "ranges",
+                "computed_at",
+                "cached"
+              ],
+              "oneOf": [
+                {
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "value",
+                            "chart",
+                            "progress",
+                            "table",
+                            "key_value",
+                            "stats"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                {
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "parcels_update",
+      "title": "Update parcel",
+      "description": "Update a record of Parcels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Code",
+            "description": "Unique. Must be unique."
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "pending",
+              "delivered"
+            ],
+            "title": "Status",
+            "description": "`pending` or `delivered`."
+          },
+          "depot": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "north",
+              "south"
+            ],
+            "title": "Depot",
+            "description": "`north` or `south`."
+          },
+          "barcode": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "title": "Barcode",
+            "description": "A carrier's barcode: integers above 2^53, which a client must keep exact."
+          },
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "expected_version": {
+            "type": "string",
+            "description": "`version` from `parcels_get`; a record changed since refuses (`record_changed`)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "description": "The record, shaped as `parcels_get` returns its `data`."
+              },
+              "version": "<opaque>",
+              "labels": {
+                "type": "object"
+              },
+              "relations": {
+                "type": "object"
+              },
+              "truncated": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "links": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "saved": {
+                "const": true
+              },
+              "id": {
+                "type": "null"
+              },
+              "data": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "saved",
+              "id",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "status",
+              "op",
+              "changes",
+              "changes_hidden",
+              "confirmation"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "parcels_delete",
+      "title": "Delete parcel",
+      "description": "Delete a record of Parcels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "expected_version": {
+            "type": "string",
+            "description": "`version` from `parcels_get`; a record changed since refuses (`record_changed`)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_list",
+      "title": "List shipments",
+      "description": "List Shipments. `group_by` orders the rows by that field and counts each group over the whole list when the total is exact.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "filters": {
+            "type": "object",
+            "description": "All must hold, such as {\"status\": {\"in\": [\"draft\"]}}. `{\"null\": true}` is an empty value, `false` a filled one.",
+            "properties": {
+              "reference": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "string"
+                  },
+                  "ne": {
+                    "type": "string"
+                  },
+                  "contains": {
+                    "type": "string"
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "delivered"
+                    ]
+                  },
+                  "ne": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "delivered"
+                    ]
+                  },
+                  "contains": {
+                    "type": "string"
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "delivered"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "carrier_id": {
+                "type": "object",
+                "properties": {
+                  "eq": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ]
+                  },
+                  "in": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "created_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "updated_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "tags": {
+                "type": "object",
+                "properties": {
+                  "has": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "has_none": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "id",
+              "-id",
+              "deliveries",
+              "-deliveries",
+              "route_version",
+              "-route_version",
+              "recalculations",
+              "-recalculations",
+              "created_at",
+              "-created_at",
+              "updated_at",
+              "-updated_at"
+            ],
+            "description": "A field, or `-field` for descending."
+          },
+          "q": {
+            "type": "string",
+            "description": "Searches reference (contains)."
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include total (default true). Capped at 100,000; above it total_exact is false."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "reference",
+                "status",
+                "carrier_id",
+                "deliveries",
+                "route_version",
+                "recalculations",
+                "label",
+                "created_at",
+                "updated_at",
+                "deleted_at",
+                "tags"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          },
+          "group_by": {
+            "enum": [
+              "carrier_id"
+            ],
+            "description": "Orders the rows by this field and returns `groups`: the page's runs of one value, each counted over the whole list when the total is exact."
+          },
+          "trashed": {
+            "enum": [
+              "with",
+              "only"
+            ],
+            "description": "Include records in trash (`with`), or list only them (`only`)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The previous page's `next_cursor`, instead of `page`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "shipments_get",
+      "title": "Get shipment",
+      "description": "Get one record of Shipments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The record's key (`id`), not a title, SKU or number; find it with the `_list` tool."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "reference",
+                "status",
+                "carrier_id",
+                "deliveries",
+                "route_version",
+                "recalculations",
+                "label",
+                "created_at",
+                "updated_at",
+                "deleted_at",
+                "tags"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          },
+          "trashed": {
+            "enum": [
+              "with"
+            ],
+            "description": "Also find the record in trash."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "reference": {
+                "type": "string",
+                "title": "Reference",
+                "description": "The sender's own reference, unique. Must be unique."
+              },
+              "status": {
+                "type": "string",
+                "title": "Status",
+                "description": "`pending` or `delivered`."
+              },
+              "carrier_id": {
+                "type": [
+                  "integer",
+                  "string",
+                  "null"
+                ],
+                "title": "Carrier"
+              },
+              "deliveries": {
+                "type": "integer",
+                "title": "Deliveries",
+                "description": "How many times it was marked delivered."
+              },
+              "route_version": {
+                "type": "integer",
+                "title": "Route version",
+                "description": "Bumped once each time its routes are rebuilt."
+              },
+              "recalculations": {
+                "type": "integer",
+                "title": "Recalculations",
+                "description": "How many times its costs were recalculated."
+              },
+              "label": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "title": "Label",
+                "description": "The shipping label, a stored file."
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created at"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated at"
+              },
+              "deleted_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "title": "Deleted at"
+              },
+              "tags": {
+                "type": "array",
+                "title": "Tags",
+                "items": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "readOnly": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "labels": {
+            "type": "object"
+          },
+          "version": "<opaque>",
+          "actions": {
+            "type": "object"
+          },
+          "links": {
+            "type": "object"
+          },
+          "trashed": {
+            "type": "boolean"
+          },
+          "relations": {
+            "type": "object"
+          },
+          "truncated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "labels",
+          "version",
+          "actions"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "shipments_options",
+      "title": "Shipment options",
+      "description": "The records a relation field of Shipments can point at: values and labels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "tags"
+            ],
+            "description": "The relation field to pick a value for."
+          },
+          "purpose": {
+            "enum": [
+              "display",
+              "create",
+              "set",
+              "attach",
+              "write"
+            ],
+            "description": "With `field`, what the options are for: `display` (the default) lists the records you can see; `create`, `set` and `attach` list what that write accepts; `write` is `set` with `id`, else `create`. By field: `tags`: display, create, set, attach."
+          },
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "With `purpose: set` on a belongs-to field, the record being edited."
+          },
+          "with": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A scoped field's parent column values, for a write purpose (none of these fields is scoped)."
+          },
+          "key": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "With a write purpose, one exact key to check instead of `q`."
+          },
+          "q": {
+            "type": "string",
+            "description": "Text the option's label contains."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "label": {}
+              },
+              "required": [
+                "value",
+                "label"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "shipments_related",
+      "title": "Shipment relations",
+      "description": "Page the records related to one of Shipments through a many relation (past a field's `max_items`), with the link's pivot columns and what you may change on it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "tags"
+            ],
+            "description": "The many relation to page."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "q": {
+            "type": "string",
+            "description": "Free-text search over the related records."
+          },
+          "sort": {
+            "type": "string",
+            "description": "A sortable field of the related records, or `-field`; pivot columns don't sort."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Only these fields of the related records."
+          },
+          "filters": {
+            "type": "object",
+            "description": "Field conditions or named filters of the selected relation’s target."
+          }
+        },
+        "required": [
+          "id",
+          "relation"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "shipments_aggregate",
+      "title": "Aggregate shipments",
+      "description": "Counts, sums, averages, minimums, maximums or distinct counts of Shipments, over the records `shipments_list` returns for the same `filters`, `q`, `view` and `trashed`. If a metric the `metrics` tool lists for shipments answers the question, use it instead. Big numbers are strings. 60 calls an hour.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "description": "The conditions `shipments_list` takes in its `filters` (same fields, operators and values)."
+          },
+          "q": {
+            "type": "string",
+            "description": "Searches reference (contains)."
+          },
+          "measure": {
+            "enum": [
+              "count",
+              "count_distinct:id",
+              "count_distinct:reference",
+              "count_distinct:status",
+              "count_distinct:carrier_id",
+              "sum:deliveries",
+              "avg:deliveries",
+              "min:deliveries",
+              "max:deliveries",
+              "count_distinct:deliveries",
+              "sum:route_version",
+              "avg:route_version",
+              "min:route_version",
+              "max:route_version",
+              "count_distinct:route_version",
+              "sum:recalculations",
+              "avg:recalculations",
+              "min:recalculations",
+              "max:recalculations",
+              "count_distinct:recalculations",
+              "count_distinct:created_at",
+              "count_distinct:updated_at",
+              "count_distinct:deleted_at"
+            ]
+          },
+          "by": {
+            "type": "array",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "reference",
+                "status",
+                "created_at:hour",
+                "created_at:day",
+                "created_at:week",
+                "created_at:month",
+                "updated_at:hour",
+                "updated_at:day",
+                "updated_at:week",
+                "updated_at:month"
+              ]
+            },
+            "description": "At most one date (`field:unit`) and one other field."
+          },
+          "over": {
+            "enum": [
+              "created_at",
+              "updated_at"
+            ],
+            "description": "Date field `range` applies to. Required when `range` is set and `by` has no date field; omit when `by` already has a date field."
+          },
+          "range": {
+            "type": "string",
+            "pattern": "^(today|mtd|qtd|ytd|all|[0-9]{1,3}d)$",
+            "description": "`Nd` (1 to 730), `today`, `mtd`, `qtd`, `ytd` or `all` (default `30d` with a date, else `all`)."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Groups of a text field to show."
+          },
+          "trashed": {
+            "enum": [
+              "with",
+              "only"
+            ],
+            "description": "Include records in trash (`with`), or only them (`only`)."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "measure"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "widget",
+                    "metric"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "resource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "metric": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "range": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "period": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "computed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cached": {
+                  "type": "boolean"
+                },
+                "records": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "localized": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "resource",
+                "metric",
+                "range",
+                "ranges",
+                "computed_at",
+                "cached"
+              ],
+              "oneOf": [
+                {
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "value",
+                            "chart",
+                            "progress",
+                            "table",
+                            "key_value",
+                            "stats"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                {
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "shipments_file",
+      "title": "Shipment file",
+      "description": "Read one file of one of Shipments: images come back as image content, other files as an embedded resource, up to 1048576 bytes; larger files answer `too_large` with the HTTP route (and, over MCP, a `download_url` valid for 5 minutes).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "label"
+            ]
+          },
+          "trashed": {
+            "type": "string",
+            "enum": [
+              "with"
+            ],
+            "description": "Find the record in trash too."
+          }
+        },
+        "required": [
+          "id",
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "shipments_create",
+      "title": "Create shipment",
+      "description": "Create a record of Shipments. Send an `idempotency_key` to retry it safely.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Reference",
+            "description": "The sender's own reference, unique. Must be unique."
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "pending",
+              "delivered"
+            ],
+            "title": "Status",
+            "description": "`pending` or `delivered`."
+          },
+          "carrier_id": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "title": "Carrier"
+          },
+          "label": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "upload": {
+                "type": "string",
+                "pattern": "^upl_[A-Za-z0-9_-]{43}$"
+              }
+            },
+            "required": [
+              "upload"
+            ],
+            "additionalProperties": false,
+            "title": "Label",
+            "description": "The shipping label, a stored file."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The same key and data again answer the first call's record."
+          }
+        },
+        "required": [
+          "reference",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "description": "The record, shaped as `shipments_get` returns its `data`."
+              },
+              "version": "<opaque>",
+              "labels": {
+                "type": "object"
+              },
+              "relations": {
+                "type": "object"
+              },
+              "truncated": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "links": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "saved": {
+                "const": true
+              },
+              "id": {
+                "type": "null"
+              },
+              "data": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "saved",
+              "id",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "status",
+              "op",
+              "changes",
+              "changes_hidden",
+              "confirmation"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_update",
+      "title": "Update shipment",
+      "description": "Update a record of Shipments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Reference",
+            "description": "The sender's own reference, unique. Must be unique."
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "pending",
+              "delivered"
+            ],
+            "title": "Status",
+            "description": "`pending` or `delivered`."
+          },
+          "carrier_id": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "title": "Carrier"
+          },
+          "label": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "upload": {
+                "type": "string",
+                "pattern": "^upl_[A-Za-z0-9_-]{43}$"
+              }
+            },
+            "required": [
+              "upload"
+            ],
+            "additionalProperties": false,
+            "title": "Label",
+            "description": "The shipping label, a stored file."
+          },
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "expected_version": {
+            "type": "string",
+            "description": "`version` from `shipments_get`; a record changed since refuses (`record_changed`)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "description": "The record, shaped as `shipments_get` returns its `data`."
+              },
+              "version": "<opaque>",
+              "labels": {
+                "type": "object"
+              },
+              "relations": {
+                "type": "object"
+              },
+              "truncated": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "links": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "data",
+              "version"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "saved": {
+                "const": true
+              },
+              "id": {
+                "type": "null"
+              },
+              "data": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "saved",
+              "id",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "status",
+              "op",
+              "changes",
+              "changes_hidden",
+              "confirmation"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_delete",
+      "title": "Move shipment to trash",
+      "description": "Moves the shipment to trash; it can be restored.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "expected_version": {
+            "type": "string",
+            "description": "`version` from `shipments_get`; a record changed since refuses (`record_changed`)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_action_mark_delivered",
+      "title": "Mark delivered",
+      "description": "Marks shipments delivered, once an admin approves.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "minItems": 1
+          },
+          "input": {
+            "title": "NoInput",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          },
+          "expected_versions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "description": "Targets' `version`s by key, from `shipments_get` or `_list`; one changed since refuses (`stale_context`)."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "description": "Why you ask, for whoever approves."
+          }
+        },
+        "required": [
+          "target_ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_action_export_manifest",
+      "title": "Export manifest",
+      "description": "The shipments as a CSV file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "title": "NoInput",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "shipments_action_recalculate",
+      "title": "Recalculate",
+      "description": "Recalculates costs in the background. It's destructive, so a `standard` agent's owner confirms first. It runs on the targets it can and reports the rest in `outcomes.rejected` (by `reason_code`).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "minItems": 1
+          },
+          "input": {
+            "title": "NoInput",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          },
+          "expected_versions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "description": "Targets' `version`s by key, from `shipments_get` or `_list`; one changed since refuses (`stale_context`)."
+          }
+        },
+        "required": [
+          "target_ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_action_rebuild_routes",
+      "title": "Rebuild routes",
+      "description": "Rebuilds every matching shipment's routes, two at a time.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "minItems": 1
+          },
+          "target_query": {
+            "type": "object",
+            "description": "Instead of `target_ids`: every record matching this list query (as `shipments_list` takes it), up to 500.",
+            "properties": {
+              "q": {
+                "type": "string",
+                "description": "Searches reference (contains)."
+              },
+              "filters": {
+                "type": "object",
+                "description": "The conditions `shipments_list` takes in its `filters` (same fields, operators and values)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "input": {
+            "title": "NoInput",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          },
+          "expected_versions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "description": "Targets' `version`s by key, from `shipments_get` or `_list`; one changed since refuses (`stale_context`)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_restore",
+      "title": "Restore shipments",
+      "description": "Restores deleted records from trash.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "description": "The keys of records in trash."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          }
+        },
+        "required": [
+          "target_ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_force_delete",
+      "title": "Delete shipments permanently",
+      "description": "Deletes records in trash permanently. This can't be undone. Delete these records permanently? This can't be undone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "description": "The keys of records in trash."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          }
+        },
+        "required": [
+          "target_ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_import_check",
+      "title": "Import…",
+      "description": "Checks a CSV or JSONL file for import without writing anything. Two steps: check, read the report (`result.data` of the run), then commit with the check's run id. Modes: create, upsert. At most 10000 rows (1000 for agents). Updates match rows on `reference`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "title": "CheckInput",
+            "description": "The check's input as declared (the mode and format lists are narrowed to the declaration).",
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "object",
+                "properties": {
+                  "upload": {
+                    "type": "string",
+                    "pattern": "^upl_[A-Za-z0-9_-]{43}$"
+                  }
+                },
+                "required": [
+                  "upload"
+                ],
+                "additionalProperties": false,
+                "description": "The file to import. A token from POST /uploads (MCP: uploads_create) with resource \"shipments\" and field \"@import_check.file\": a UTF-8 text file (.csv, .jsonl)."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "upsert"
+                ],
+                "description": "How rows become records."
+              },
+              "format": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "csv",
+                  "jsonl",
+                  null
+                ],
+                "description": "The file's format (by default from its name's extension)."
+              },
+              "delimiter": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  ",",
+                  ";",
+                  "\t",
+                  null
+                ],
+                "description": "The CSV delimiter (default `,`)."
+              },
+              "columns": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "Header → field name, for headers that aren't field names."
+              }
+            },
+            "required": [
+              "file",
+              "mode"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "shipments_import",
+      "title": "Commit import",
+      "description": "Commits a succeeded import check: writes its file's rows through the same rules as single writes, in chunks. Takes the check's run id. A commit may wait for approval. Commit only what the check's report says.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "title": "CommitInput",
+            "description": "The commit's input: the check run.",
+            "type": "object",
+            "properties": {
+              "check": {
+                "type": "string",
+                "description": "The id of the succeeded `@import_check` run to commit."
+              }
+            },
+            "required": [
+              "check"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Omit, or use `import:<check>`."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "description": "Why you ask, for whoever approves."
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_attach",
+      "title": "Attach related records of shipment",
+      "description": "Links records to a many field of one record of Shipments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "tags"
+            ],
+            "description": "The many field to attach to."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Keys of the related records to attach (`shipments_options` lists them with `field` and `purpose: attach`)."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "description": "Why you ask, for whoever approves."
+          }
+        },
+        "required": [
+          "id",
+          "relation",
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "shipments_detach",
+      "title": "Detach related records of shipment",
+      "description": "Unlinks records from a many field of one record of Shipments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "tags"
+            ],
+            "description": "The many field to detach from."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Keys of the related records to detach (`shipments_options` lists them with `field` and `purpose: attach`)."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "description": "Why you ask, for whoever approves."
+          }
+        },
+        "required": [
+          "id",
+          "relation",
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "tags_list",
+      "title": "List tags",
+      "description": "List Tags.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "filters": {
+            "type": "object",
+            "description": "All must hold, such as {\"status\": {\"in\": [\"draft\"]}}. `{\"null\": true}` is an empty value, `false` a filled one.",
+            "properties": {
+              "created_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "updated_at": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lte": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^(today|yesterday|mtd|qtd|ytd|last_month|[1-9][0-9]{0,2}d)$"
+                  },
+                  "null": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "id",
+              "-id",
+              "name",
+              "-name",
+              "created_at",
+              "-created_at",
+              "updated_at",
+              "-updated_at"
+            ],
+            "description": "A field, or `-field` for descending."
+          },
+          "q": {
+            "type": "string",
+            "description": "Searches id (exact), name (contains)."
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Include total (default true). Capped at 100,000; above it total_exact is false."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "name",
+                "created_at",
+                "updated_at"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The previous page's `next_cursor`, instead of `page`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "tags_get",
+      "title": "Get tag",
+      "description": "Get one record of Tags.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The record's key (`id`), not a title, SKU or number; find it with the `_list` tool."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "id",
+                "name",
+                "created_at",
+                "updated_at"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Only these fields (key and title always come back)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "name": {
+                "type": "string",
+                "title": "Name"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created at"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated at"
+              }
+            },
+            "additionalProperties": true
+          },
+          "labels": {
+            "type": "object"
+          },
+          "version": "<opaque>",
+          "actions": {
+            "type": "object"
+          },
+          "links": {
+            "type": "object"
+          },
+          "trashed": {
+            "type": "boolean"
+          },
+          "relations": {
+            "type": "object"
+          },
+          "truncated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "labels",
+          "version",
+          "actions"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "tags_aggregate",
+      "title": "Aggregate tags",
+      "description": "Counts, sums, averages, minimums, maximums or distinct counts of Tags, over the records `tags_list` returns for the same `filters`, `q`, `view` and `trashed`. If a metric the `metrics` tool lists for tags answers the question, use it instead. Big numbers are strings. 60 calls an hour.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Searches id (exact), name (contains)."
+          },
+          "filters": {
+            "type": "object",
+            "description": "The conditions `tags_list` takes in its `filters` (same fields, operators and values)."
+          },
+          "measure": {
+            "enum": [
+              "count",
+              "count_distinct:id",
+              "count_distinct:name",
+              "count_distinct:created_at",
+              "count_distinct:updated_at"
+            ]
+          },
+          "by": {
+            "type": "array",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "created_at:hour",
+                "created_at:day",
+                "created_at:week",
+                "created_at:month",
+                "updated_at:hour",
+                "updated_at:day",
+                "updated_at:week",
+                "updated_at:month"
+              ]
+            },
+            "description": "At most one date (`field:unit`) and one other field."
+          },
+          "over": {
+            "enum": [
+              "created_at",
+              "updated_at"
+            ],
+            "description": "Date field `range` applies to. Required when `range` is set and `by` has no date field; omit when `by` already has a date field."
+          },
+          "range": {
+            "type": "string",
+            "pattern": "^(today|mtd|qtd|ytd|all|[0-9]{1,3}d)$",
+            "description": "`Nd` (1 to 730), `today`, `mtd`, `qtd`, `ytd` or `all` (default `30d` with a date, else `all`)."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Groups of a text field to show."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "measure"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "widget",
+                    "metric"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "resource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "metric": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "range": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "period": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "computed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cached": {
+                  "type": "boolean"
+                },
+                "records": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "localized": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "resource",
+                "metric",
+                "range",
+                "ranges",
+                "computed_at",
+                "cached"
+              ],
+              "oneOf": [
+                {
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "value",
+                            "chart",
+                            "progress",
+                            "table",
+                            "key_value",
+                            "stats"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                {
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "page_dispatch_action_count_carriers",
+      "title": "Count carriers",
+      "description": "Counts the carriers (the dispatch page's own action).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "title": "NoInput",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would do."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "panel_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "result",
+              "message",
+              "tone",
+              "view"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "approval_id",
+              "expires_at"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "not": {
+                  "enum": [
+                    "completed",
+                    "dry_run"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "run_id",
+              "queued_at"
+            ],
+            "not": {
+              "required": [
+                "approval_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "dry_run"
+              }
+            },
+            "required": [
+              "targets",
+              "approval",
+              "queued",
+              "changes",
+              "changes_hidden"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "pages_list",
+      "title": "Pages",
+      "description": "List the pages you may see: their items (as the `widgets` tool lists them), board filters, header action tools, and record sections with their update schemas. A page's tabs may hold more actions: `pages_get` lists them all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "pages_get",
+      "title": "Get page",
+      "description": "Read one page: its items (typed, exact data, as `widgets` resolves them; an item in a tab names its `tab`), its board filters, each record section's data, opaque `version` and `editable`, and `actions`: every action of the page, those in its tabs included, with the tool that runs it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The page's id."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Some items (all you may see when absent)."
+          },
+          "range": {
+            "type": "string",
+            "description": "One of an item's ranges, such as `today`, `7d`, `30d`, `mtd`, `qtd` or `ytd`; items that don't offer it use their default. An item bound to the page's dates filter reads `filters` instead."
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Board filter values by name, flat, as the page's `filters` lists them, such as `{\"period\": \"7d\", \"status\": [\"refunded\"]}`: a dates filter takes one of its `presets` (`today`, `7d`, `30d`, `90d`, `mtd`, `qtd`, `ytd`), any `<n>d`, or `YYYY-MM-DD..YYYY-MM-DD`; a select an option value (an array for a multiple select). Absent uses the default; `null`, `\"\"` or `[]` clears it."
+          },
+          "fresh": {
+            "type": "boolean",
+            "description": "Recompute a cached item (only with exactly one item)."
+          },
+          "format": {
+            "enum": [
+              "json",
+              "csv"
+            ],
+            "description": "`csv`: one table item (alone in `items`) whose data has `export_csv`, also as CSV text in `csv`."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "uploads_create",
+      "title": "Upload a file",
+      "description": "Upload a file for a file field and get a single-use token; send `{ \"upload\": token }` as that field in a create or update. For an action's file input, `field` is `@action.input` (as the action's input schema names it) and the token goes in that input. `data` is standard base64 of at most 1048576 bytes; larger files go through `POST /api/admin/v2/uploads` with the same token.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "description": "The resource's slug."
+          },
+          "field": {
+            "type": "string",
+            "description": "The file field, or `@action.input` for an action's file input."
+          },
+          "file": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "mimeType": {
+                "type": "string",
+                "description": "Your claim; the server classifies the bytes itself."
+              },
+              "data": {
+                "type": "string",
+                "description": "Standard base64."
+              }
+            },
+            "required": [
+              "name",
+              "data"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "resource",
+          "field",
+          "file"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "search",
+      "title": "Search",
+      "description": "Search records across every resource you can list, by their searchable fields.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 2
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Hits per resource."
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "approvals_list",
+      "title": "Approvals",
+      "description": "List the approval requests you made yourself, never the whole Approvals inbox: requests of other people and agents may wait there too, and you can't see or count them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "executed",
+              "approved",
+              "rejected",
+              "expired",
+              "stale",
+              "withdrawn",
+              "failed"
+            ]
+          },
+          "resource": {
+            "type": "string",
+            "description": "Only requests on this resource (its slug)."
+          },
+          "record": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Only requests whose targets include this record of `resource`."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "approvals_get",
+      "title": "Approval",
+      "description": "Get one approval request you can see.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "approvals_withdraw",
+      "title": "Withdraw request",
+      "description": "Take back your own pending approval request, so nobody can approve it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The request's ID (`approval_id` of a pending receipt)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "runs_get",
+      "title": "Run",
+      "description": "Get one run you can see: its status, progress, and (for its requester) its result. With `wait_seconds`, waits until its status, progress or note changes, at most that long; a run that ended comes back at once. A run is waiting while `queued` or `running`, and has ended as `succeeded`, `failed`, `cancelled`, `denied` or `stale`. A `succeeded` run can still have failed or skipped targets: check `progress.failed` and `outcomes.failed`. A run's file is at `result.download.url` (an HTTP GET with this token).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The run's ID (`run_id` of a queued receipt)."
+          },
+          "wait_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "resource": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "action_label": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "cancelled",
+                  "denied",
+                  "stale"
+                ]
+              },
+              "progress": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "done": {
+                    "type": "integer"
+                  },
+                  "failed": {
+                    "type": "integer"
+                  },
+                  "skipped": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "total",
+                  "done",
+                  "failed",
+                  "skipped"
+                ]
+              },
+              "waiting_for_worker": {
+                "type": "boolean"
+              },
+              "requested_by": {
+                "type": "string"
+              },
+              "requested_by_kind": {
+                "enum": [
+                  "human",
+                  "agent",
+                  "service"
+                ]
+              },
+              "approval_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "approved_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "target_count": {
+                "type": "integer"
+              },
+              "matched_count": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "target_ids": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              },
+              "target_ids_truncated": {
+                "type": "boolean"
+              },
+              "target_query": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "target_query_hidden": {
+                "type": "boolean"
+              },
+              "outcomes": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "outcomes_truncated": {
+                "type": "boolean"
+              },
+              "skips": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "reason",
+                    "count"
+                  ]
+                }
+              },
+              "error": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "result": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "result_withheld": {
+                "type": "boolean"
+              },
+              "notification_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "queued_at": {
+                "type": "string"
+              },
+              "started_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "finished_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cancel_requested_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "can_cancel": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "resource",
+              "action",
+              "action_label",
+              "status",
+              "progress",
+              "waiting_for_worker",
+              "requested_by",
+              "requested_by_kind",
+              "target_count",
+              "target_ids_truncated",
+              "target_query_hidden",
+              "outcomes_truncated",
+              "skips",
+              "result_withheld",
+              "queued_at",
+              "can_cancel"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "runs_list",
+      "title": "Runs",
+      "description": "List runs, newest first: yours (`mine`, the default) or every run you can see (`visible`). Lists carry no results; `runs_get` shows one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "mine",
+              "visible"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "`active`, `done`, or one status: `queued`, `running`, `succeeded`, `failed`, `cancelled`, `denied`, `stale`."
+          },
+          "resource": {
+            "type": "string",
+            "description": "Only runs on this resource (its slug)."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A run, shaped as `runs_get` returns its `data` without its result.",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "queued",
+                    "running",
+                    "succeeded",
+                    "failed",
+                    "cancelled",
+                    "denied",
+                    "stale"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "status"
+              ]
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "per_page": {
+            "type": "integer"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "page",
+          "per_page",
+          "has_more"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "runs_cancel",
+      "title": "Cancel run",
+      "description": "Cancel a run: one that waits ends at once, a running one at its next checkpoint.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The run's ID (`run_id` of a queued receipt)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "The run, shaped as `runs_get` returns its `data`.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "cancelled",
+                  "denied",
+                  "stale"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "notify",
+      "title": "Notify",
+      "description": "Send a saved notice to the people holding some roles. Plain text, shown with your name. At most 10 per hour. A link is a record you can see (`{resource, id}`) or a list you can see, filtered by field comparisons (`{resource, filters: {field: {op: value}}}`).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to_roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "admin"
+              ]
+            },
+            "minItems": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "positive",
+              "info",
+              "warning",
+              "critical"
+            ]
+          },
+          "link": {
+            "type": "object",
+            "description": "`{resource, id}` for a record, or `{resource, filters}` for a filtered list.",
+            "properties": {
+              "resource": {
+                "type": "string"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "filters": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "resource"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "to_roles",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "whoami",
+      "title": "Who am I",
+      "description": "Your actor, roles, token expiry, and request limits. Row caps are per resource: see `totals.cap` and `export_limit` in each `{slug}_list` description. `guardrails`: your trip and budget use.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "object",
+            "properties": {
+              "access_mode": {
+                "enum": [
+                  "read_only",
+                  "standard",
+                  "full"
+                ]
+              },
+              "on_behalf_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "token": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "limits": {
+            "type": "object"
+          },
+          "guardrails": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "actor",
+          "token",
+          "limits"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "signed-out",
+  "about": "A session request after the session ended answers `401 unauthenticated`, as a backroom error.",
+  "mounts": [
+    "session"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "label": "signed-in",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}"
+      },
+      "reply": {
+        "status": 200
+      }
+    },
+    {
+      "label": "signed-out",
+      "credentials": false,
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}"
+      },
+      "reply": {
+        "status": 401
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "unauthenticated"
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Treats the reply as signed out: it denies the request and dispatches `SIGNED_OUT`, which sends the browser to sign in.",
+    "cli": "Uses bearer tokens; see `bearer-token`.",
+    "agents": "Use bearer tokens; see `bearer-token`."
+  },
+  "unchecked": [
+    "cli"
+  ]
+}

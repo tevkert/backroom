@@ -1,0 +1,9 @@
+error[E0639]: cannot create non-exhaustive struct using struct expression
+ --> tests/ui/import_config_literal.rs:6:13
+  |
+6 |       let _ = ImportConfig {
+  |  _____________^
+7 | |         chunk: 10,
+8 | |         ..ImportConfig::default()
+9 | |     };
+  | |_____^

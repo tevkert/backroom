@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "allowJs": true,
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "paths": { "/vendor/backroom/kit/v1/kit.js": ["./_kit/kit.d.ts"] }
+  },
+  "include": ["*/**/*.js"],
+  "exclude": ["_kit", "_tests"]
+}

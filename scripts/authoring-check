@@ -1,0 +1,411 @@
+#!/usr/bin/env -S python3 -I
+"""Checks extension authoring end to end, outside the repository's own test harnesses:
+
+    scripts/authoring-check               all three checks
+    scripts/authoring-check --self-test   also proves check 1 fails on a build that ran no build
+                                          script, and check 2 on a starter's missing test file
+
+1. No Node at build or run time. With `node`, `npm` and `npx` shims first on PATH (each records
+   its arguments and exits 99), the workspace crates in the demo's graph are cleaned and rebuilt
+   verbosely; cargo must have run backroom's and the demo's build scripts (so a cached build can't
+   pass without running them). The demo is then migrated, seeded and served from a scratch SQLite
+   database, the seeded admin signs in, and the `catalog` module the shell's bootstrap names is
+   fetched: its bytes must be the committed file. The shims must have recorded nothing. Only the
+   workspace's own build scripts and the running server are covered: dependencies' build scripts
+   aren't rebuilt.
+2. A clean consumer. In a scratch directory, the same binary writes a form starter, an index and a
+   detail screen starter and the declarations of `products` and `articles`; with the real Node, a
+   two-package manifest (`scripts/fixtures/authoring/`, jsdom and TypeScript) is installed, and
+   the generated tests pass: one file per starter, each with its five cases, whatever `node --test`
+   finds. `tsc` passes. Each starter typed by its alias must still pass `tsc`,
+   and a copy of the form starter with a misspelled member must fail it.
+3. A React screen in that consumer, following the recipe README's "Use it in your app" as written
+   (the check fails if the README's steps no longer say what it does). `examples/react-extension/`
+   is copied in, its configuration (never a source) pointed at the consumer's `_kit/`, `_types/`
+   and `extensions/catalog/`, then installed, built and checked (`npm run check`: the kit staged
+   from the consumer's `_kit/`, `tsc`, the bundle rebuilt the same, the recipe's tests); the output
+   must be one module whose only import is the kit.
+
+Scratch lives in `$BACKROOM_SCRATCH/authoring-<pid>/` (default /tmp) and is removed afterwards.
+`CARGO_TARGET_DIR` is honoured. Standard library only.
+"""
+import sys
+
+sys.dont_write_bytecode = True
+
+import base64
+import http.cookiejar
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEMO = ROOT / "examples/demo-app"
+RECIPE = ROOT / "examples/react-extension"
+FIXTURE = ROOT / "scripts/fixtures/authoring"
+KIT_URL = "/vendor/backroom/kit/v1/kit.js"
+# The starters check 2 writes, by tag, and the cases each one's generated test file holds.
+STARTERS = {
+    "shop-pricing": ["--kind", "form"],
+    "shop-board": ["--kind", "screen", "--mode", "index"],
+    "shop-review": ["--kind", "screen", "--mode", "detail"],
+    "shop-compose": ["--kind", "screen", "--mode", "form"],
+}
+CASES = 5
+# What check 3 does, as the recipe README's "Use it in your app" says it (whitespace collapsed).
+README_STEPS = (
+    "set `backroom.kit` to `../extensions/_kit`",
+    "`backroom.out` to `../extensions/catalog`",
+    "point `#types/*` at `../extensions/_types/<id>/*`",
+    "without `node_modules/`, `_kit/` and `.test-build/`",
+    "`npm ci`, `npm run build`, then `npm run check`",
+)
+# The workspace crates in the demo's dependency graph (external dependencies stay cached).
+CLEANED = ["backroom", "backroom-macros", "backroom-demo"]
+# The build scripts cargo must run after the clean, as `cargo build -v` prints the command: the
+# classic layout (`build/<crate>-<hash>/build-script-build`) or the newer build directory's
+# (`build/<crate>/<hash>/out/build_script_build`).
+BUILD_SCRIPTS = {
+    crate: rf"/build/{crate}(?:-[0-9a-f]+/build-script-build|/[0-9a-f]+/out/build_script_build)`"
+    for crate in ("backroom", "backroom-demo")
+}
+
+
+class Failed(Exception):
+    """A check failed; the message says what."""
+
+
+def say(text=""):
+    print(text, flush=True)
+
+
+def run(cmd, cwd=ROOT, env=None, check=True):
+    proc = subprocess.run([str(part) for part in cmd], cwd=cwd, env=env or dict(os.environ), text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if check and proc.returncode != 0:
+        raise Failed(f"`{' '.join(map(str, cmd))}` exited {proc.returncode}:\n{proc.stdout}")
+    return proc
+
+
+# ---------------------------------------------------------------------------------------------
+# 1. No Node at build or run time
+
+
+def shims(directory):
+    """`node`, `npm` and `npx` that log their arguments to `calls.log` and exit 99."""
+    bin_dir = directory / "shims"
+    bin_dir.mkdir(parents=True)
+    log = directory / "calls.log"
+    log.write_text("")
+    for name in ("node", "npm", "npx"):
+        shim = bin_dir / name
+        shim.write_text(f'#!/bin/sh\nprintf \'%s\\n\' "{name} $*" >> "{log}"\nexit 99\n')
+        shim.chmod(0o755)
+    return bin_dir, log
+
+
+def check_build_scripts_ran(output):
+    """Cargo's verbose output must show it ran backroom's and the demo's build scripts."""
+    missing = [crate for crate, pattern in BUILD_SCRIPTS.items() if not re.search(r"Running `[^`]*?" + pattern, output)]
+    if missing:
+        raise Failed(f"cargo ran no build script for {', '.join(missing)}: the build was cached, so it proves nothing about Node")
+
+
+def target_dir():
+    meta = json.loads(run(["cargo", "metadata", "--no-deps", "--format-version", "1"]).stdout)
+    return Path(meta["target_directory"])
+
+
+def app_env(scratch, port):
+    env = dict(os.environ)
+    env.update(
+        APP_ENV="local",
+        APP_DEBUG="false",
+        APP_KEY="base64:" + base64.b64encode(os.urandom(32)).decode(),
+        APP_URL=f"http://127.0.0.1:{port}",
+        DATABASE_URL=f"sqlite://{scratch / 'demo.sqlite'}?mode=rwc",
+        SESSION_DRIVER="cookie",
+        CACHE_STORE="memory",
+        QUEUE_CONNECTION="sync",
+        DEMO_LATENCY="false",
+    )
+    return env
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class Browser:
+    """A cookie-keeping client: the demo's session and CSRF cookies, as a browser keeps them."""
+
+    def __init__(self, base):
+        self.base = base
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+    def get(self, path):
+        try:
+            with self.opener.open(self.base + path, timeout=30) as response:
+                return response.status, response.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+
+    def post_form(self, path, fields):
+        request = urllib.request.Request(self.base + path, data=urllib.parse.urlencode(fields).encode(), method="POST")
+        request.add_header("Content-Type", "application/x-www-form-urlencoded")
+        try:
+            with self.opener.open(request, timeout=30) as response:
+                return response.status, response.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+
+
+def bootstrap(html):
+    match = re.search(r'id="backroom-bootstrap">(.*?)</script>', html, re.S)
+    if not match:
+        raise Failed("the shell has no bootstrap")
+    return json.loads(match.group(1))
+
+
+def serve(exe, scratch, env, port):
+    log = scratch / "serve.log"
+    out = open(log, "w")
+    server = subprocess.Popen([str(exe), "serve", "--host", "127.0.0.1", "--port", str(port)], cwd=scratch, env=env, stdout=out, stderr=subprocess.STDOUT)
+    out.close()  # the child holds its own copy
+    for _ in range(300):
+        if server.poll() is not None:
+            raise Failed(f"`serve` exited ({server.returncode}):\n{log.read_text()}")
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=1):
+                return server, log
+        except OSError:
+            time.sleep(0.1)
+    server.kill()
+    raise Failed(f"`serve` didn't answer on port {port}:\n{log.read_text()}")
+
+
+def no_node(scratch, self_test):
+    say("1. No Node at build or run time")
+    bin_dir, calls = shims(scratch)
+    env = dict(os.environ, PATH=f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}")
+    run(["cargo", "clean", *[arg for crate in CLEANED for arg in ("-p", crate)]], env=env)
+    built = run(["cargo", "build", "-v", "-p", "backroom-demo"], env=env)
+    check_build_scripts_ran(built.stdout)
+    say("   built with backroom's and the demo's build scripts run, Node shimmed")
+    if self_test:
+        cached = run(["cargo", "build", "-v", "-p", "backroom-demo"], env=env)
+        try:
+            check_build_scripts_ran(cached.stdout)
+        except Failed:
+            say("   self-test: a cached build fails the build-script check")
+        else:
+            raise Failed("self-test: a second, cached build passed the build-script check")
+
+    exe = target_dir() / "debug" / "backroom-demo"
+    port = free_port()
+    served = app_env(scratch, port)
+    served["PATH"] = env["PATH"]
+    run([exe, "migrate"], cwd=scratch, env=served)
+    run([exe, "db:seed"], cwd=scratch, env=served)
+    server, log = serve(exe, scratch, served, port)
+    try:
+        browser = Browser(f"http://127.0.0.1:{port}")
+        status, page = browser.get("/login")
+        token = re.search(rb'name="_token" value="([^"]+)"', page)
+        if status != 200 or not token:
+            raise Failed(f"the login page answered {status} with no CSRF token")
+        status, _ = browser.post_form("/login", {"_token": token.group(1).decode(), "email": "admin@example.com", "password": "password"})
+        if status != 200:
+            raise Failed(f"signing in answered {status}")
+        status, shell = browser.get("/admin")
+        if status != 200:
+            raise Failed(f"the shell answered {status}")
+        catalog = next((one for one in bootstrap(shell.decode()).get("extensions", []) if one.get("id") == "catalog"), None)
+        if not catalog or len(catalog.get("lazy", [])) != 1:
+            raise Failed(f"the bootstrap names no single catalog lazy module: {catalog}")
+        status, module = browser.get(catalog["lazy"][0]["url"])
+        committed = (DEMO / "extensions/catalog/product-sheet.js").read_bytes()
+        if status != 200 or module != committed:
+            raise Failed(f"the catalog module answered {status} with {len(module)} bytes, not the committed {len(committed)}")
+        say(f"   served the committed catalog module ({len(module)} bytes) after signing in")
+    except Failed as e:
+        raise Failed(f"{e}\nthe server's log:\n{log.read_text()}") from None
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            server.kill()
+    if calls.read_text():
+        raise Failed(f"Node ran during the build or the server's run:\n{calls.read_text()}")
+    say("   the shims recorded no call")
+    return exe, app_env(scratch, port)
+
+
+# ---------------------------------------------------------------------------------------------
+# 2. A clean consumer, and 3. a React screen in it
+
+
+def tsc(consumer, project):
+    return run([consumer / "node_modules/.bin/tsc", "-p", project, "--skipLibCheck", "false"], cwd=consumer, check=False)
+
+
+def typed(text, resource, binding=None):
+    """`text` with the starter's instruction followed as written: the typedef above it replaced by
+    the line below it, uncommented, its placeholders filled for `resource` (and `binding`)."""
+    lines = text.split("\n")
+    at = [i for i, line in enumerate(lines) if line.endswith(", replace the typedef above with:")]
+    if len(at) != 1 or at[0] == 0:
+        raise Failed("a starter doesn't say which typedef to replace")
+    above, below = lines[at[0] - 1], lines[at[0] + 1]
+    if not (above.startswith(f"/** @typedef {{import('{KIT_URL}')") and above.endswith("} Spec */")):
+        raise Failed(f"the line above a starter's instruction isn't the kit's typedef: {above}")
+    if not below.startswith("// /** @typedef {import('../_types/<panel>/<resource>.js')"):
+        raise Failed(f"the line below a starter's instruction isn't the alias: {below}")
+    alias = below[3:].replace("<panel>/<resource>", f"main/{resource}")
+    if binding is not None:
+        alias = alias.replace("'<panel or group>'", f"'{binding}'")
+    if "<" in alias.replace("Spec */", ""):
+        raise Failed(f"a placeholder is left in {alias}")
+    lines[at[0] - 1] = alias
+    return "\n".join(lines)
+
+
+def starter_tests(home):
+    """Runs the generated tests: each starter's file, each with its five cases, all passing."""
+    files = sorted(path.name for path in (home / "extensions/_tests").glob("*.test.mjs"))
+    wanted = sorted(f"{tag}.test.mjs" for tag in STARTERS)
+    if files != wanted:
+        raise Failed(f"the generated test files are {files}, not {wanted}")
+    child = {key: value for key, value in os.environ.items() if key != "NODE_TEST_CONTEXT"}
+    tests = run(["node", "--test", "extensions/_tests/*.test.mjs"], cwd=home, env=child, check=False)
+    counts = {key: re.search(rf"^# {key} (\d+)$", tests.stdout, re.M) for key in ("pass", "fail", "cancelled", "skipped", "todo")}
+    got = {key: int(found.group(1)) if found else None for key, found in counts.items()}
+    expected = CASES * len(STARTERS)
+    if tests.returncode != 0 or got != {"pass": expected, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0}:
+        raise Failed(f"the generated tests: expected {expected} passing, got {got}:\n{tests.stdout}")
+    # Top-level results only: a test's name starts with its starter's tag.
+    passed = re.findall(r"^ok \d+ - (\S+) ", tests.stdout, re.M)
+    each = {tag: passed.count(tag) for tag in STARTERS}
+    if any(count != CASES for count in each.values()):
+        raise Failed(f"the generated tests: {CASES} passing cases per starter, got {each}:\n{tests.stdout}")
+    return expected
+
+
+def consumer(scratch, exe, env, self_test):
+    say("2. A clean consumer")
+    home = scratch / "consumer"
+    home.mkdir()
+    for tag, args in STARTERS.items():
+        run([exe, "backroom:extension", tag, *args], cwd=home, env=env)
+    for slug in ("products", "articles", "suppliers"):
+        run([exe, "backroom:extension", "--types", slug, "--panel", "main", "--dir", "extensions"], cwd=home, env=env)
+    for name in ("package.json", "package-lock.json"):
+        shutil.copy(FIXTURE / name, home / name)
+    run(["npm", "ci", "--no-audit", "--no-fund"], cwd=home)
+    if self_test:
+        moved = home / "extensions/_tests/shop-review.test.mjs"
+        aside = home / "shop-review.test.mjs"
+        moved.rename(aside)
+        try:
+            starter_tests(home)
+        except Failed:
+            say("   self-test: a starter's missing test file fails the generated tests' check")
+        else:
+            raise Failed("self-test: the generated tests' check passed without a starter's test file")
+        finally:
+            aside.rename(moved)
+    say(f"   the generated tests pass ({starter_tests(home)}, {CASES} per starter)")
+    plain = tsc(home, "extensions/jsconfig.json")
+    if plain.returncode != 0:
+        raise Failed(f"tsc on the starters as generated:\n{plain.stdout}")
+
+    # Products declares no index screen or form screen: the board is typed by the articles' list,
+    # the create and edit screen by the suppliers' forms, which one element serves.
+    resources = {"shop-pricing": ("products", "Pricing"), "shop-board": ("articles", None), "shop-review": ("products", None), "shop-compose": ("suppliers", None)}
+    texts = {}
+    for tag, (resource, binding) in resources.items():
+        path = home / "extensions/shop" / f"{tag}.js"
+        texts[tag] = typed(path.read_text(), resource, binding)
+        path.write_text(texts[tag])
+    filled = tsc(home, "extensions/jsconfig.json")
+    if filled.returncode != 0:
+        raise Failed(f"tsc on the starters typed by their aliases:\n{filled.stdout}")
+    misspelled = home / "extensions/shop/shop-misspelled.js"
+    misspelled.write_text(texts["shop-pricing"] + "\n/** @param {El} el */\nexport const misspelled = (el) => el.form.set('prize', '1.00')\n")
+    wrong = tsc(home, "extensions/jsconfig.json")
+    if wrong.returncode == 0 or not re.search(r"shop-misspelled\.js.*\"prize\"", wrong.stdout):
+        raise Failed(f"a misspelled member of a typed form starter compiled:\n{wrong.stdout}")
+    misspelled.unlink()
+    say("   tsc passes as generated and typed; a misspelled member fails")
+    return home
+
+
+def react(home):
+    say("3. A React screen in the consumer")
+    readme = " ".join((RECIPE / "README.md").read_text().split())
+    steps = readme[readme.find("## Use it in your app"):readme.find("## Rules the glue keeps")]
+    stale = [step for step in README_STEPS if step not in steps]
+    if stale:
+        raise Failed(f"the recipe README's app steps no longer say: {stale}")
+    copy = home / "react-extension"
+    shutil.copytree(RECIPE, copy, ignore=shutil.ignore_patterns("node_modules", "_kit", ".test-build"))
+    manifest = json.loads((copy / "package.json").read_text())
+    manifest["backroom"]["kit"] = "../extensions/_kit"
+    manifest["backroom"]["out"] = "../extensions/catalog"
+    (copy / "package.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    config = json.loads((copy / "tsconfig.json").read_text())
+    config["compilerOptions"]["paths"]["#types/*"] = ["../extensions/_types/main/*"]
+    (copy / "tsconfig.json").write_text(json.dumps(config, indent=2) + "\n")
+    run(["npm", "ci", "--no-audit", "--no-fund"], cwd=copy)
+    run(["npm", "run", "build"], cwd=copy)
+    child = {key: value for key, value in os.environ.items() if key != "NODE_TEST_CONTEXT"}
+    checked = run(["npm", "run", "check"], cwd=copy, env=child)
+    staged = (copy / "_kit/kit.js").read_bytes()
+    if staged != (home / "extensions/_kit/kit.js").read_bytes():
+        raise Failed("`npm run check` didn't stage the consumer's own kit")
+    if not re.search(r"^# pass [1-9]\d*$", checked.stdout, re.M) or re.search(r"^# fail [1-9]", checked.stdout, re.M):
+        raise Failed(f"`npm run check` ran no recipe test, or one failed:\n{checked.stdout}")
+    out = home / "extensions/catalog"
+    files = sorted(path.name for path in out.iterdir())
+    if files != ["product-sheet.js"]:
+        raise Failed(f"the build wrote {files} into extensions/catalog/")
+    text = (out / "product-sheet.js").read_text()
+    imports = sorted(set(re.findall(r"\bfrom\s*[\"']([^\"']+)[\"']|\bimport\s*[\"']([^\"']+)[\"']", text)))
+    specifiers = sorted({one for pair in imports for one in pair if one})
+    if specifiers != [KIT_URL] or re.search(r"\bimport\s*\(", text):
+        raise Failed(f"the consumer's bundle imports {specifiers}")
+    say(f"   built extensions/catalog/product-sheet.js ({len(text.encode())} bytes), importing only the kit")
+
+
+def main():
+    args = sys.argv[1:]
+    if args not in ([], ["--self-test"]):
+        say("usage: scripts/authoring-check [--self-test]")
+        return 2
+    scratch = Path(os.environ.get("BACKROOM_SCRATCH", "/tmp")) / f"authoring-{os.getpid()}"
+    scratch.mkdir(parents=True)
+    try:
+        exe, env = no_node(scratch, args == ["--self-test"])
+        home = consumer(scratch, exe, env, args == ["--self-test"])
+        react(home)
+    except Failed as e:
+        say(f"authoring-check failed: {e}")
+        return 1
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    say("authoring-check: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

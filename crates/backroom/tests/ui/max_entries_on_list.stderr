@@ -1,0 +1,13 @@
+error[E0599]: the method `max_entries` exists for struct `FieldPatch<'_, Article, laravel::db::Json<Vec<std::string::String>>>`, but its trait bounds were not satisfied
+  --> tests/ui/max_entries_on_list.rs:15:32
+   |
+15 |         f.field(Article::tags).max_entries(3);
+   |                                ^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+  ::: $CARGO/laravel-rust-database-$VERSION/src/db/json.rs
+   |
+   | pub struct Json<T>(pub T);
+   | ------------------ doesn't satisfy `_: EntriesColumn`
+   |
+   = note: the following trait bounds were not satisfied:
+           `laravel::db::Json<Vec<std::string::String>>: EntriesColumn`

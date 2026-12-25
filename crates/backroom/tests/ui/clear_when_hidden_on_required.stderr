@@ -1,0 +1,9 @@
+error[E0599]: no method named `clear_when_hidden` found for struct `FieldPatch<'_, Order, std::string::String>` in the current scope
+  --> tests/ui/clear_when_hidden_on_required.rs:17:14
+   |
+15 |         f.field(Order::gift_message)
+16 |             .visible_when(field(Order::gift).eq(true))
+17 |             .clear_when_hidden();
+   |              ^^^^^^^^^^^^^^^^^ method not found in `FieldPatch<'_, Order, std::string::String>`
+   |
+   = note: the method was found for `FieldPatch<'_, M, std::option::Option<U>>`

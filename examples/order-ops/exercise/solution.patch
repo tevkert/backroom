@@ -1,0 +1,1101 @@
+diff --git a/examples/order-ops/database/migrations/2026_12_15_000005_add_hold_reason_to_orders.rs b/examples/order-ops/database/migrations/2026_12_15_000005_add_hold_reason_to_orders.rs
+new file mode 100644
+index 00000000..9ab2d0c3
+--- /dev/null
++++ b/examples/order-ops/database/migrations/2026_12_15_000005_add_hold_reason_to_orders.rs
+@@ -0,0 +1,10 @@
++use laravel::db::Transaction;
++
++/// Why an order is on hold: set by `hold`, cleared by `release`.
++pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
++    tx.schema()
++        .alter("orders", |table| {
++            table.string("hold_reason").nullable();
++        })
++        .await
++}
+diff --git a/examples/order-ops/extensions/_types/main/orders.d.ts b/examples/order-ops/extensions/_types/main/orders.d.ts
+index 3ed018c4..83e57008 100644
+--- a/examples/order-ops/extensions/_types/main/orders.d.ts
++++ b/examples/order-ops/extensions/_types/main/orders.d.ts
+@@ -11,6 +11,8 @@ export type Values = {
+   readonly "customer": string
+   /** "Delivery note". Read: admin, sales, supervisor. Write: admin, sales. */
+   readonly "delivery_note": unknown
++  /** "Hold reason". */
++  readonly "hold_reason": null | string
+   /** "Id". */
+   readonly "id": number | { readonly digits: string }
+   /** "More products". Write: admin, sales. */
+@@ -30,7 +32,7 @@ export type Values = {
+   /** "Seq". */
+   readonly "seq": number | { readonly digits: string }
+   /** "Status". */
+-  readonly "status": "cancelled" | "confirmed" | "dispatched" | "pending"
++  readonly "status": "cancelled" | "confirmed" | "dispatched" | "on_hold" | "pending"
+   /** "Total". */
+   readonly "total_cents": number | { readonly digits: string }
+   /** "Updated at". */
+@@ -40,17 +42,17 @@ export type Values = {
+ }
+ 
+ /** Actions a list row can offer (moves), by name. */
+-export type RowAction = "cancel" | "confirm" | "dispatch"
++export type RowAction = "cancel" | "confirm" | "dispatch" | "hold" | "release"
+ /** Actions a record can offer, by name. */
+-export type DetailAction = "cancel" | "confirm" | "dispatch"
++export type DetailAction = "cancel" | "confirm" | "dispatch" | "hold" | "release"
+ 
+ /** The index screen `ops-board`: the fields it draws. */
+-export type IndexValues = Pick<Values, "customer" | "number" | "placed_on" | "status" | "total_cents" | "warehouse">
++export type IndexValues = Pick<Values, "customer" | "hold_reason" | "number" | "placed_on" | "status" | "total_cents" | "warehouse">
+ export type Index = IndexScreenProps<IndexValues, RowAction>
+ export type IndexSpec<P extends object = Record<never, never>> = ScreenSpec<"index", P, IndexValues, RowAction>
+ 
+ /** The detail screen `ops-review`: every readable field (a viewer sees these or fewer). */
+-export type DetailValues = Pick<Values, "created_at" | "customer" | "delivery_note" | "id" | "lines" | "notes" | "number" | "placed_on" | "product_id" | "quantity" | "reference" | "seq" | "status" | "total_cents" | "updated_at" | "warehouse">
++export type DetailValues = Pick<Values, "created_at" | "customer" | "delivery_note" | "hold_reason" | "id" | "lines" | "notes" | "number" | "placed_on" | "product_id" | "quantity" | "reference" | "seq" | "status" | "total_cents" | "updated_at" | "warehouse">
+ export type Detail = DetailScreenProps<DetailValues, DetailAction>
+ export type DetailSpec<P extends object = Record<never, never>> = ScreenSpec<"detail", P, DetailValues, DetailAction>
+ 
+diff --git a/examples/order-ops/extensions/ops/board.js b/examples/order-ops/extensions/ops/board.js
+index f79e9a53..1bca9192 100644
+--- a/examples/order-ops/extensions/ops/board.js
++++ b/examples/order-ops/extensions/ops/board.js
+@@ -1,5 +1,5 @@
+-// The Orders board: the list's page in four lanes by status, a card per order, and the order's
+-// moves (confirm, dispatch, cancel) as buttons and as drops on a lane. A lazy entry module that
++// The Orders board: the list's page in five lanes by status, a card per order, and the order's
++// moves (confirm, dispatch, hold, release, cancel) as buttons and as drops on a lane. A lazy entry module that
+ // imports nothing else of the showcase's. The board never moves a card itself: each move opens
+ // backroom's own dialog, and the page backroom reads next decides where the card is.
+ import * as kit from '/vendor/backroom/kit/v1/kit.js'
+@@ -26,6 +26,7 @@ const STYLES = `
+   button.move { height: 1.75rem; padding: 0 0.625rem; border: 1px solid var(--input); border-radius: 0.375rem; background: var(--background); color: var(--foreground); font: inherit; font-size: 0.75rem; cursor: pointer; }
+   button.move:disabled { opacity: 0.5; cursor: not-allowed; }
+   .empty { color: var(--muted-foreground); font-size: 0.75rem; }
++  .reason { font-size: 0.75rem; color: var(--critical); }
+   .line { min-height: 1.25rem; margin: 0 0 0.5rem; font-size: 0.8125rem; color: var(--critical); }
+   .receipts { margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--muted-foreground); }
+ `
+@@ -34,6 +35,7 @@ const STYLES = `
+ export const LANES = [
+   { status: 'pending', title: 'Pending', move: null },
+   { status: 'confirmed', title: 'Confirmed', move: 'confirm' },
++  { status: 'on_hold', title: 'On hold', move: 'hold' },
+   { status: 'dispatched', title: 'Dispatched', move: 'dispatch' },
+   { status: 'cancelled', title: 'Cancelled', move: 'cancel' },
+ ]
+@@ -116,6 +118,8 @@ function draw(el) {
+     // The warehouse is optional: a viewer who can't read it gets cards without the line.
+     const warehouse = 'warehouse' in values && values.warehouse ? String(values.warehouse) : null
+     const meta = [values.customer, warehouse, values.placed_on, euros(values.total_cents, context.locale)].filter(Boolean).join(' · ')
++    // Why a held order waits, while it does.
++    const reason = values.status === 'on_hold' && 'hold_reason' in values && values.hold_reason ? String(values.hold_reason) : null
+     const moves = row.moves.map((move) =>
+       kit.h('button', {
+         type: 'button',
+@@ -138,7 +142,7 @@ function draw(el) {
+         state.dragging = null
+         for (const lane of el.shadowRoot.querySelectorAll('.lane')) lane.classList.remove('can-drop', 'no-drop')
+       },
+-    }, link, meta ? kit.h('span', { class: 'meta' }, meta) : null, moves.length ? kit.h('div', { class: 'moves' }, ...moves) : null)
++    }, link, meta ? kit.h('span', { class: 'meta' }, meta) : null, reason ? kit.h('span', { class: 'reason' }, `On hold: ${reason}`) : null, moves.length ? kit.h('div', { class: 'moves' }, ...moves) : null)
+   }
+   const lanes = LANES.map((lane) => {
+     const rows = page.state === 'error' ? [] : page.rows.filter((row) => row.values.status === lane.status)
+diff --git a/examples/order-ops/frontend/test/board.test.mjs b/examples/order-ops/frontend/test/board.test.mjs
+index fd5b82e6..bf613450 100644
+--- a/examples/order-ops/frontend/test/board.test.mjs
++++ b/examples/order-ops/frontend/test/board.test.mjs
+@@ -33,11 +33,11 @@ const line = (mounted) => root(mounted).querySelector('[role="status"]').textCon
+ const receipts = (mounted) => [...root(mounted).querySelectorAll('.receipts li')].map((item) => item.textContent)
+ const button = (mounted, id, action) => card(mounted, id).querySelector(`[data-action="${action}"]`)
+ 
+-test('1. four lanes by status, each headed with its page count', async () => {
++test('1. five lanes by status, each headed with its page count', async () => {
+   const mounted = await mount(page([order(1, 'pending'), order(2, 'pending'), order(4, 'confirmed'), order(11, 'dispatched'), order(14, 'cancelled')]))
+   assert.equal(mounted.readied, true)
+   const lanes = [...root(mounted).querySelectorAll('[data-lane]')].map((section) => section.getAttribute('data-lane'))
+-  assert.deepEqual(lanes, ['pending', 'confirmed', 'dispatched', 'cancelled'])
++  assert.deepEqual(lanes, ['pending', 'confirmed', 'on_hold', 'dispatched', 'cancelled'])
+   assert.equal(lane(mounted, 'pending').querySelector('.count').textContent, '2 on this page')
+   assert.equal(lane(mounted, 'dispatched').querySelector('.count').textContent, '1 on this page')
+   assert.equal(laneOf(mounted, 4), 'confirmed')
+@@ -145,7 +145,7 @@ test('8. a stale page greys the lanes and disables every move; an error page dra
+   mounted.unmount()
+   const failed = await mount(page([order(1, 'pending')], { state: 'error' }))
+   assert.equal(root(failed).querySelectorAll('.card').length, 0)
+-  assert.equal(root(failed).querySelectorAll('[data-lane]').length, 4)
++  assert.equal(root(failed).querySelectorAll('[data-lane]').length, 5)
+   failed.unmount()
+ })
+ 
+diff --git a/examples/order-ops/src/admin/orders.rs b/examples/order-ops/src/admin/orders.rs
+index 35ecd563..17c8c03f 100644
+--- a/examples/order-ops/src/admin/orders.rs
++++ b/examples/order-ops/src/admin/orders.rs
+@@ -7,7 +7,7 @@ use laravel::numeric::Decimal;
+ use laravel::time::civil::Date;
+ 
+ use crate::models::{Order, OrderLine, Product, Status};
+-use crate::transitions::{cancel, confirm, dispatch};
++use crate::transitions::{cancel, confirm, dispatch, hold, release};
+ 
+ async fn estimate(_: &AdminContext, draft: &DraftValues) -> backroom::Result<Option<String>> {
+     let (Some(product), Some(quantity)) = (draft.get(Order::product_id), draft.get(Order::quantity)) else {
+@@ -101,8 +101,10 @@ impl ModelResource for Order {
+         o.transitions(Order::status, |t| {
+             t.action(confirm).from([Status::Pending]).to(Status::Confirmed);
+             t.action(dispatch).from([Status::Confirmed]).to(Status::Dispatched);
++            t.action(hold).from([Status::Confirmed]).to(Status::OnHold);
++            t.action(release).from([Status::OnHold]).to(Status::Confirmed);
+             t.action(cancel)
+-                .from([Status::Pending, Status::Confirmed])
++                .from([Status::Pending, Status::Confirmed, Status::OnHold])
+                 .to(Status::Cancelled);
+         });
+         o.screens(|s| {
+@@ -116,7 +118,7 @@ impl ModelResource for Order {
+                     Order::total_cents,
+                 ),
+             )
+-            .optional(Order::warehouse)
++            .optional((Order::warehouse, Order::hold_reason))
+             .label("Board");
+             s.detail("ops-review").label("Review");
+             s.create("ops-compose", (Order::product_id, Order::quantity, Order::warehouse))
+@@ -158,6 +160,7 @@ impl ModelResource for Order {
+             .badge([
+                 (Status::Pending, Tone::Info),
+                 (Status::Confirmed, Tone::Warning),
++                (Status::OnHold, Tone::Critical),
+                 (Status::Dispatched, Tone::Positive),
+                 (Status::Cancelled, Tone::Neutral),
+             ]);
+@@ -196,6 +199,12 @@ impl ModelResource for Order {
+             .markdown()
+             .write_roles(["sales", "supervisor", "dispatcher", "admin"])
+             .hide_on_index();
++        // Set by `hold` and cleared by `release`, never by a form.
++        f.field(Order::hold_reason)
++            .label("Hold reason")
++            .read_only()
++            .hide_on_create()
++            .hide_on_update();
+         f.derived(
+             "estimated_total",
+             (Order::product_id, Order::quantity, Order::placed_on),
+@@ -220,7 +229,7 @@ impl ModelResource for Order {
+     }
+ 
+     fn actions() -> Actions<Self> {
+-        actions![confirm, dispatch, cancel]
++        actions![confirm, dispatch, hold, release, cancel]
+     }
+ 
+     fn views() -> Views<Self> {
+diff --git a/examples/order-ops/src/models.rs b/examples/order-ops/src/models.rs
+index f976a1ba..70f463cf 100644
+--- a/examples/order-ops/src/models.rs
++++ b/examples/order-ops/src/models.rs
+@@ -60,6 +60,7 @@ pub struct Product {
+ pub enum Status {
+     Pending,
+     Confirmed,
++    OnHold,
+     Dispatched,
+     Cancelled,
+ }
+@@ -70,6 +71,7 @@ impl Status {
+         match self {
+             Status::Pending => "pending",
+             Status::Confirmed => "confirmed",
++            Status::OnHold => "on_hold",
+             Status::Dispatched => "dispatched",
+             Status::Cancelled => "cancelled",
+         }
+@@ -98,6 +100,9 @@ pub struct Order {
+     pub delivery_note: Option<String>,
+     #[default]
+     pub notes: Option<String>,
++    /// Why the order is on hold, while it is.
++    #[default]
++    pub hold_reason: Option<String>,
+     pub created_at: Timestamp,
+     pub updated_at: Timestamp,
+     #[belongs_to]
+diff --git a/examples/order-ops/src/transitions.rs b/examples/order-ops/src/transitions.rs
+index 368ab207..7a51b529 100644
+--- a/examples/order-ops/src/transitions.rs
++++ b/examples/order-ops/src/transitions.rs
+@@ -1,4 +1,4 @@
+-//! An order's status changes only here: three declared actions, each one conditional update. No
++//! An order's status changes only here: five declared actions, each one conditional update. No
+ //! field write can change it (the field is read-only and set by the server on create).
+ 
+ use crate::models::Order;
+@@ -39,3 +39,28 @@ pub async fn dispatch(_order: One<Order>) -> backroom::Result<ActionResponse> {
+ pub async fn cancel(_order: One<Order>) -> backroom::Result<ActionResponse> {
+     Ok(ActionResponse::updated(1, 1))
+ }
++
++/// Puts a confirmed order on hold and records the reason on its card.
++#[backroom::action(mutating, roles("dispatcher", "supervisor"), button = "Hold", show(row, detail))]
++pub async fn hold(
++    order: One<Order>,
++    #[input(help = "Shown on the order's card while it is on hold.")] reason: String,
++) -> backroom::Result<ActionResponse> {
++    Order::query()
++        .filter(Order::id.eq(order.key()))
++        .update()
++        .hold_reason(Some(reason))
++        .await?;
++    Ok(ActionResponse::updated(1, 1))
++}
++
++/// Takes a held order back to confirmed.
++#[backroom::action(mutating, roles("dispatcher", "supervisor"), button = "Release", show(row, detail))]
++pub async fn release(order: One<Order>) -> backroom::Result<ActionResponse> {
++    Order::query()
++        .filter(Order::id.eq(order.key()))
++        .update()
++        .hold_reason(None::<String>)
++        .await?;
++    Ok(ActionResponse::updated(1, 1))
++}
+diff --git a/examples/order-ops/tests/golden/order-1006.admin.json b/examples/order-ops/tests/golden/order-1006.admin.json
+index c2e8c775..41e6f660 100644
+--- a/examples/order-ops/tests/golden/order-1006.admin.json
++++ b/examples/order-ops/tests/golden/order-1006.admin.json
+@@ -18,6 +18,7 @@
+       "version": "f1"
+     },
+     "notes": null,
++    "hold_reason": null,
+     "created_at": "2026-12-01T00:00:00Z",
+     "updated_at": "2026-12-01T00:00:00Z"
+   },
+diff --git a/examples/order-ops/tests/golden/order-1006.dispatcher.json b/examples/order-ops/tests/golden/order-1006.dispatcher.json
+index 3c3fbbe6..79110889 100644
+--- a/examples/order-ops/tests/golden/order-1006.dispatcher.json
++++ b/examples/order-ops/tests/golden/order-1006.dispatcher.json
+@@ -12,6 +12,7 @@
+     "placed_on": "2026-11-13",
+     "total_cents": 39800,
+     "notes": null,
++    "hold_reason": null,
+     "created_at": "2026-12-01T00:00:00Z",
+     "updated_at": "2026-12-01T00:00:00Z"
+   },
+@@ -24,7 +25,9 @@
+   "actions": {
+     "cancel": null,
+     "confirm": "Not while Status is Confirmed.",
+-    "dispatch": null
++    "dispatch": null,
++    "hold": null,
++    "release": "Not while Status is Confirmed."
+   },
+   "inline": {
+     "lines": {
+diff --git a/examples/order-ops/tests/golden/order-1006.sales.json b/examples/order-ops/tests/golden/order-1006.sales.json
+index 06082e9a..e077e6bd 100644
+--- a/examples/order-ops/tests/golden/order-1006.sales.json
++++ b/examples/order-ops/tests/golden/order-1006.sales.json
+@@ -18,6 +18,7 @@
+       "version": "f1"
+     },
+     "notes": null,
++    "hold_reason": null,
+     "created_at": "2026-12-01T00:00:00Z",
+     "updated_at": "2026-12-01T00:00:00Z"
+   },
+diff --git a/examples/order-ops/tests/golden/order-1006.supervisor.json b/examples/order-ops/tests/golden/order-1006.supervisor.json
+index 95b9b203..e4d96cb5 100644
+--- a/examples/order-ops/tests/golden/order-1006.supervisor.json
++++ b/examples/order-ops/tests/golden/order-1006.supervisor.json
+@@ -18,6 +18,7 @@
+       "version": "f1"
+     },
+     "notes": null,
++    "hold_reason": null,
+     "created_at": "2026-12-01T00:00:00Z",
+     "updated_at": "2026-12-01T00:00:00Z"
+   },
+@@ -29,7 +30,9 @@
+   "version": "v1",
+   "actions": {
+     "cancel": null,
+-    "confirm": "Not while Status is Confirmed."
++    "confirm": "Not while Status is Confirmed.",
++    "hold": null,
++    "release": "Not while Status is Confirmed."
+   },
+   "inline": {
+     "lines": {
+diff --git a/examples/order-ops/tests/golden/orders-list.dispatcher.json b/examples/order-ops/tests/golden/orders-list.dispatcher.json
+index 791a1c47..c40fcad3 100644
+--- a/examples/order-ops/tests/golden/orders-list.dispatcher.json
++++ b/examples/order-ops/tests/golden/orders-list.dispatcher.json
+@@ -146,77 +146,107 @@
+     "15": {
+       "cancel": null,
+       "confirm": null,
+-      "dispatch": "Not while Status is Pending."
++      "dispatch": "Not while Status is Pending.",
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     },
+     "6": {
+       "cancel": null,
+       "confirm": "Not while Status is Confirmed.",
+-      "dispatch": null
++      "dispatch": null,
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "5": {
+       "cancel": "Not while Status is Dispatched.",
+       "confirm": "Not while Status is Dispatched.",
+-      "dispatch": "Not while Status is Dispatched."
++      "dispatch": "Not while Status is Dispatched.",
++      "hold": "Not while Status is Dispatched.",
++      "release": "Not while Status is Dispatched."
+     },
+     "4": {
+       "cancel": "Not while Status is Dispatched.",
+       "confirm": "Not while Status is Dispatched.",
+-      "dispatch": "Not while Status is Dispatched."
++      "dispatch": "Not while Status is Dispatched.",
++      "hold": "Not while Status is Dispatched.",
++      "release": "Not while Status is Dispatched."
+     },
+     "3": {
+       "cancel": "Not while Status is Dispatched.",
+       "confirm": "Not while Status is Dispatched.",
+-      "dispatch": "Not while Status is Dispatched."
++      "dispatch": "Not while Status is Dispatched.",
++      "hold": "Not while Status is Dispatched.",
++      "release": "Not while Status is Dispatched."
+     },
+     "2": {
+       "cancel": "Not while Status is Cancelled.",
+       "confirm": "Not while Status is Cancelled.",
+-      "dispatch": "Not while Status is Cancelled."
++      "dispatch": "Not while Status is Cancelled.",
++      "hold": "Not while Status is Cancelled.",
++      "release": "Not while Status is Cancelled."
+     },
+     "1": {
+       "cancel": "Not while Status is Cancelled.",
+       "confirm": "Not while Status is Cancelled.",
+-      "dispatch": "Not while Status is Cancelled."
++      "dispatch": "Not while Status is Cancelled.",
++      "hold": "Not while Status is Cancelled.",
++      "release": "Not while Status is Cancelled."
+     },
+     "14": {
+       "cancel": null,
+       "confirm": null,
+-      "dispatch": "Not while Status is Pending."
++      "dispatch": "Not while Status is Pending.",
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     },
+     "13": {
+       "cancel": null,
+       "confirm": null,
+-      "dispatch": "Not while Status is Pending."
++      "dispatch": "Not while Status is Pending.",
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     },
+     "12": {
+       "cancel": null,
+       "confirm": "Not while Status is Confirmed.",
+-      "dispatch": null
++      "dispatch": null,
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "11": {
+       "cancel": null,
+       "confirm": "Not while Status is Confirmed.",
+-      "dispatch": null
++      "dispatch": null,
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "10": {
+       "cancel": null,
+       "confirm": "Not while Status is Confirmed.",
+-      "dispatch": null
++      "dispatch": null,
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "9": {
+       "cancel": null,
+       "confirm": "Not while Status is Confirmed.",
+-      "dispatch": null
++      "dispatch": null,
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "8": {
+       "cancel": null,
+       "confirm": null,
+-      "dispatch": "Not while Status is Pending."
++      "dispatch": "Not while Status is Pending.",
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     },
+     "7": {
+       "cancel": null,
+       "confirm": null,
+-      "dispatch": "Not while Status is Pending."
++      "dispatch": "Not while Status is Pending.",
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     }
+   },
+   "labels": {},
+diff --git a/examples/order-ops/tests/golden/orders-list.supervisor.json b/examples/order-ops/tests/golden/orders-list.supervisor.json
+index ff46be25..d2416c36 100644
+--- a/examples/order-ops/tests/golden/orders-list.supervisor.json
++++ b/examples/order-ops/tests/golden/orders-list.supervisor.json
+@@ -145,63 +145,93 @@
+   "row_actions": {
+     "15": {
+       "cancel": null,
+-      "confirm": null
++      "confirm": null,
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     },
+     "6": {
+       "cancel": null,
+-      "confirm": "Not while Status is Confirmed."
++      "confirm": "Not while Status is Confirmed.",
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "5": {
+       "cancel": "Not while Status is Dispatched.",
+-      "confirm": "Not while Status is Dispatched."
++      "confirm": "Not while Status is Dispatched.",
++      "hold": "Not while Status is Dispatched.",
++      "release": "Not while Status is Dispatched."
+     },
+     "4": {
+       "cancel": "Not while Status is Dispatched.",
+-      "confirm": "Not while Status is Dispatched."
++      "confirm": "Not while Status is Dispatched.",
++      "hold": "Not while Status is Dispatched.",
++      "release": "Not while Status is Dispatched."
+     },
+     "3": {
+       "cancel": "Not while Status is Dispatched.",
+-      "confirm": "Not while Status is Dispatched."
++      "confirm": "Not while Status is Dispatched.",
++      "hold": "Not while Status is Dispatched.",
++      "release": "Not while Status is Dispatched."
+     },
+     "2": {
+       "cancel": "Not while Status is Cancelled.",
+-      "confirm": "Not while Status is Cancelled."
++      "confirm": "Not while Status is Cancelled.",
++      "hold": "Not while Status is Cancelled.",
++      "release": "Not while Status is Cancelled."
+     },
+     "1": {
+       "cancel": "Not while Status is Cancelled.",
+-      "confirm": "Not while Status is Cancelled."
++      "confirm": "Not while Status is Cancelled.",
++      "hold": "Not while Status is Cancelled.",
++      "release": "Not while Status is Cancelled."
+     },
+     "14": {
+       "cancel": null,
+-      "confirm": null
++      "confirm": null,
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     },
+     "13": {
+       "cancel": null,
+-      "confirm": null
++      "confirm": null,
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     },
+     "12": {
+       "cancel": null,
+-      "confirm": "Not while Status is Confirmed."
++      "confirm": "Not while Status is Confirmed.",
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "11": {
+       "cancel": null,
+-      "confirm": "Not while Status is Confirmed."
++      "confirm": "Not while Status is Confirmed.",
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "10": {
+       "cancel": null,
+-      "confirm": "Not while Status is Confirmed."
++      "confirm": "Not while Status is Confirmed.",
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "9": {
+       "cancel": null,
+-      "confirm": "Not while Status is Confirmed."
++      "confirm": "Not while Status is Confirmed.",
++      "hold": null,
++      "release": "Not while Status is Confirmed."
+     },
+     "8": {
+       "cancel": null,
+-      "confirm": null
++      "confirm": null,
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     },
+     "7": {
+       "cancel": null,
+-      "confirm": null
++      "confirm": null,
++      "hold": "Not while Status is Pending.",
++      "release": "Not while Status is Pending."
+     }
+   },
+   "labels": {},
+diff --git a/examples/order-ops/tests/golden/schema.admin.json b/examples/order-ops/tests/golden/schema.admin.json
+index b5e7a100..9e23c64e 100644
+--- a/examples/order-ops/tests/golden/schema.admin.json
++++ b/examples/order-ops/tests/golden/schema.admin.json
+@@ -415,6 +415,7 @@
+             "count_distinct:total_cents",
+             "count_distinct:placed_on",
+             "count_distinct:notes",
++            "count_distinct:hold_reason",
+             "count_distinct:id",
+             "count_distinct:created_at",
+             "count_distinct:updated_at"
+@@ -548,6 +549,7 @@
+           "enum": [
+             "pending",
+             "confirmed",
++            "on_hold",
+             "dispatched",
+             "cancelled"
+           ],
+@@ -570,6 +572,10 @@
+                   "confirmed",
+                   "warning"
+                 ],
++                [
++                  "on_hold",
++                  "critical"
++                ],
+                 [
+                   "dispatched",
+                   "positive"
+@@ -879,6 +885,26 @@
+             "writable_on_update": true
+           }
+         },
++        {
++          "type": [
++            "string",
++            "null"
++          ],
++          "title": "Hold reason",
++          "description": "Why the order is on hold, while it is.",
++          "x-admin": {
++            "kind": "string",
++            "read_only": true,
++            "hide_on_create": true,
++            "hide_on_update": true,
++            "help": "Why the order is on hold, while it is.",
++            "name": "hold_reason",
++            "required": false,
++            "writable": false,
++            "writable_on_create": false,
++            "writable_on_update": false
++          }
++        },
+         {
+           "type": "integer",
+           "title": "Id",
+@@ -1241,7 +1267,8 @@
+               "action": "cancel",
+               "from": [
+                 "pending",
+-                "confirmed"
++                "confirmed",
++                "on_hold"
+               ],
+               "to": "cancelled"
+             }
+@@ -1263,7 +1290,8 @@
+             "customer",
+             "placed_on",
+             "total_cents",
+-            "warehouse"
++            "warehouse",
++            "hold_reason"
+           ]
+         },
+         "detail": {
+diff --git a/examples/order-ops/tests/golden/schema.dispatcher.json b/examples/order-ops/tests/golden/schema.dispatcher.json
+index d9817789..d2340473 100644
+--- a/examples/order-ops/tests/golden/schema.dispatcher.json
++++ b/examples/order-ops/tests/golden/schema.dispatcher.json
+@@ -373,6 +373,7 @@
+             "count_distinct:total_cents",
+             "count_distinct:placed_on",
+             "count_distinct:notes",
++            "count_distinct:hold_reason",
+             "count_distinct:id",
+             "count_distinct:created_at",
+             "count_distinct:updated_at"
+@@ -506,6 +507,7 @@
+           "enum": [
+             "pending",
+             "confirmed",
++            "on_hold",
+             "dispatched",
+             "cancelled"
+           ],
+@@ -528,6 +530,10 @@
+                   "confirmed",
+                   "warning"
+                 ],
++                [
++                  "on_hold",
++                  "critical"
++                ],
+                 [
+                   "dispatched",
+                   "positive"
+@@ -722,6 +728,26 @@
+             "writable_on_update": true
+           }
+         },
++        {
++          "type": [
++            "string",
++            "null"
++          ],
++          "title": "Hold reason",
++          "description": "Why the order is on hold, while it is.",
++          "x-admin": {
++            "kind": "string",
++            "read_only": true,
++            "hide_on_create": true,
++            "hide_on_update": true,
++            "help": "Why the order is on hold, while it is.",
++            "name": "hold_reason",
++            "required": false,
++            "writable": false,
++            "writable_on_create": false,
++            "writable_on_update": false
++          }
++        },
+         {
+           "type": "integer",
+           "title": "Id",
+@@ -953,6 +979,86 @@
+           "freshness": "optional",
+           "on_refusal": "fail_all"
+         },
++        {
++          "name": "hold",
++          "label": "Hold",
++          "description": "Puts a confirmed order on hold and records the reason on its card.",
++          "side_effect": "mutating",
++          "input_schema": {
++            "$schema": "https://json-schema.org/draft/2020-12/schema",
++            "title": "__hold_input",
++            "type": "object",
++            "properties": {
++              "reason": {
++                "type": "string",
++                "description": "Shown on the order's card while it is on hold."
++              }
++            },
++            "required": [
++              "reason"
++            ],
++            "additionalProperties": false
++          },
++          "target": "single",
++          "placement": [
++            "row",
++            "detail"
++          ],
++          "confirm_text": null,
++          "confirm_button": "Hold",
++          "primary": false,
++          "instant": false,
++          "sheet": false,
++          "icon": null,
++          "hide_when_refused": false,
++          "builtin": false,
++          "approval": null,
++          "confirmation": false,
++          "queued": null,
++          "preview": true,
++          "max_targets": 100,
++          "reveals": false,
++          "prefill": false,
++          "freshness": "optional",
++          "on_refusal": "fail_all"
++        },
++        {
++          "name": "release",
++          "label": "Release",
++          "description": "Takes a held order back to confirmed.",
++          "side_effect": "mutating",
++          "input_schema": {
++            "$schema": "https://json-schema.org/draft/2020-12/schema",
++            "title": "NoInput",
++            "description": "The input of an action that takes no parameters.",
++            "type": "object",
++            "properties": {},
++            "required": [],
++            "additionalProperties": false
++          },
++          "target": "single",
++          "placement": [
++            "row",
++            "detail"
++          ],
++          "confirm_text": null,
++          "confirm_button": "Release",
++          "primary": false,
++          "instant": false,
++          "sheet": false,
++          "icon": null,
++          "hide_when_refused": false,
++          "builtin": false,
++          "approval": null,
++          "confirmation": false,
++          "queued": null,
++          "preview": true,
++          "max_targets": 100,
++          "reveals": false,
++          "prefill": false,
++          "freshness": "optional",
++          "on_refusal": "fail_all"
++        },
+         {
+           "name": "cancel",
+           "label": "Cancel",
+@@ -1009,11 +1115,26 @@
+               ],
+               "to": "dispatched"
+             },
++            {
++              "action": "hold",
++              "from": [
++                "confirmed"
++              ],
++              "to": "on_hold"
++            },
++            {
++              "action": "release",
++              "from": [
++                "on_hold"
++              ],
++              "to": "confirmed"
++            },
+             {
+               "action": "cancel",
+               "from": [
+                 "pending",
+-                "confirmed"
++                "confirmed",
++                "on_hold"
+               ],
+               "to": "cancelled"
+             }
+@@ -1035,7 +1156,8 @@
+             "customer",
+             "placed_on",
+             "total_cents",
+-            "warehouse"
++            "warehouse",
++            "hold_reason"
+           ]
+         },
+         "detail": {
+diff --git a/examples/order-ops/tests/golden/schema.sales.json b/examples/order-ops/tests/golden/schema.sales.json
+index 56bd3885..d927ef07 100644
+--- a/examples/order-ops/tests/golden/schema.sales.json
++++ b/examples/order-ops/tests/golden/schema.sales.json
+@@ -415,6 +415,7 @@
+             "count_distinct:total_cents",
+             "count_distinct:placed_on",
+             "count_distinct:notes",
++            "count_distinct:hold_reason",
+             "count_distinct:id",
+             "count_distinct:created_at",
+             "count_distinct:updated_at"
+@@ -548,6 +549,7 @@
+           "enum": [
+             "pending",
+             "confirmed",
++            "on_hold",
+             "dispatched",
+             "cancelled"
+           ],
+@@ -570,6 +572,10 @@
+                   "confirmed",
+                   "warning"
+                 ],
++                [
++                  "on_hold",
++                  "critical"
++                ],
+                 [
+                   "dispatched",
+                   "positive"
+@@ -879,6 +885,26 @@
+             "writable_on_update": true
+           }
+         },
++        {
++          "type": [
++            "string",
++            "null"
++          ],
++          "title": "Hold reason",
++          "description": "Why the order is on hold, while it is.",
++          "x-admin": {
++            "kind": "string",
++            "read_only": true,
++            "hide_on_create": true,
++            "hide_on_update": true,
++            "help": "Why the order is on hold, while it is.",
++            "name": "hold_reason",
++            "required": false,
++            "writable": false,
++            "writable_on_create": false,
++            "writable_on_update": false
++          }
++        },
+         {
+           "type": "integer",
+           "title": "Id",
+@@ -1117,7 +1143,8 @@
+             "customer",
+             "placed_on",
+             "total_cents",
+-            "warehouse"
++            "warehouse",
++            "hold_reason"
+           ]
+         },
+         "detail": {
+diff --git a/examples/order-ops/tests/golden/schema.supervisor.json b/examples/order-ops/tests/golden/schema.supervisor.json
+index 0defb905..d1b6e9e6 100644
+--- a/examples/order-ops/tests/golden/schema.supervisor.json
++++ b/examples/order-ops/tests/golden/schema.supervisor.json
+@@ -373,6 +373,7 @@
+             "count_distinct:total_cents",
+             "count_distinct:placed_on",
+             "count_distinct:notes",
++            "count_distinct:hold_reason",
+             "count_distinct:id",
+             "count_distinct:created_at",
+             "count_distinct:updated_at"
+@@ -506,6 +507,7 @@
+           "enum": [
+             "pending",
+             "confirmed",
++            "on_hold",
+             "dispatched",
+             "cancelled"
+           ],
+@@ -528,6 +530,10 @@
+                   "confirmed",
+                   "warning"
+                 ],
++                [
++                  "on_hold",
++                  "critical"
++                ],
+                 [
+                   "dispatched",
+                   "positive"
+@@ -789,6 +795,26 @@
+             "writable_on_update": true
+           }
+         },
++        {
++          "type": [
++            "string",
++            "null"
++          ],
++          "title": "Hold reason",
++          "description": "Why the order is on hold, while it is.",
++          "x-admin": {
++            "kind": "string",
++            "read_only": true,
++            "hide_on_create": true,
++            "hide_on_update": true,
++            "help": "Why the order is on hold, while it is.",
++            "name": "hold_reason",
++            "required": false,
++            "writable": false,
++            "writable_on_create": false,
++            "writable_on_update": false
++          }
++        },
+         {
+           "type": "integer",
+           "title": "Id",
+@@ -978,6 +1004,86 @@
+           "freshness": "optional",
+           "on_refusal": "fail_all"
+         },
++        {
++          "name": "hold",
++          "label": "Hold",
++          "description": "Puts a confirmed order on hold and records the reason on its card.",
++          "side_effect": "mutating",
++          "input_schema": {
++            "$schema": "https://json-schema.org/draft/2020-12/schema",
++            "title": "__hold_input",
++            "type": "object",
++            "properties": {
++              "reason": {
++                "type": "string",
++                "description": "Shown on the order's card while it is on hold."
++              }
++            },
++            "required": [
++              "reason"
++            ],
++            "additionalProperties": false
++          },
++          "target": "single",
++          "placement": [
++            "row",
++            "detail"
++          ],
++          "confirm_text": null,
++          "confirm_button": "Hold",
++          "primary": false,
++          "instant": false,
++          "sheet": false,
++          "icon": null,
++          "hide_when_refused": false,
++          "builtin": false,
++          "approval": null,
++          "confirmation": false,
++          "queued": null,
++          "preview": true,
++          "max_targets": 100,
++          "reveals": false,
++          "prefill": false,
++          "freshness": "optional",
++          "on_refusal": "fail_all"
++        },
++        {
++          "name": "release",
++          "label": "Release",
++          "description": "Takes a held order back to confirmed.",
++          "side_effect": "mutating",
++          "input_schema": {
++            "$schema": "https://json-schema.org/draft/2020-12/schema",
++            "title": "NoInput",
++            "description": "The input of an action that takes no parameters.",
++            "type": "object",
++            "properties": {},
++            "required": [],
++            "additionalProperties": false
++          },
++          "target": "single",
++          "placement": [
++            "row",
++            "detail"
++          ],
++          "confirm_text": null,
++          "confirm_button": "Release",
++          "primary": false,
++          "instant": false,
++          "sheet": false,
++          "icon": null,
++          "hide_when_refused": false,
++          "builtin": false,
++          "approval": null,
++          "confirmation": false,
++          "queued": null,
++          "preview": true,
++          "max_targets": 100,
++          "reveals": false,
++          "prefill": false,
++          "freshness": "optional",
++          "on_refusal": "fail_all"
++        },
+         {
+           "name": "cancel",
+           "label": "Cancel",
+@@ -1027,11 +1133,26 @@
+               ],
+               "to": "confirmed"
+             },
++            {
++              "action": "hold",
++              "from": [
++                "confirmed"
++              ],
++              "to": "on_hold"
++            },
++            {
++              "action": "release",
++              "from": [
++                "on_hold"
++              ],
++              "to": "confirmed"
++            },
+             {
+               "action": "cancel",
+               "from": [
+                 "pending",
+-                "confirmed"
++                "confirmed",
++                "on_hold"
+               ],
+               "to": "cancelled"
+             }
+@@ -1053,7 +1174,8 @@
+             "customer",
+             "placed_on",
+             "total_cents",
+-            "warehouse"
++            "warehouse",
++            "hold_reason"
+           ]
+         },
+         "detail": {
+diff --git a/examples/order-ops/tests/it/screens.rs b/examples/order-ops/tests/it/screens.rs
+index 2a35a297..a5ee606b 100644
+--- a/examples/order-ops/tests/it/screens.rs
++++ b/examples/order-ops/tests/it/screens.rs
+@@ -53,7 +53,7 @@ async fn each_persons_manifest_matches_its_golden(app: Application) {
+ 
+ #[laravel::test(app = common::create)]
+ async fn each_role_gets_the_screens_it_may_use(app: Application) {
+-    let board = json!({ "tag": "ops-board", "label": "Board", "fields": ["number", "status", "customer", "placed_on", "total_cents", "warehouse"] });
++    let board = json!({ "tag": "ops-board", "label": "Board", "fields": ["number", "status", "customer", "placed_on", "total_cents", "warehouse", "hold_reason"] });
+     let review = json!({ "tag": "ops-review", "label": "Review" });
+     let claims = json!(["product_id", "quantity", "warehouse"]);
+     for (email, role) in PEOPLE {

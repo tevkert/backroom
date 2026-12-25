@@ -1,0 +1,242 @@
+{
+  "resource": {
+    "slug": "m57-drift",
+    "id_field": "id",
+    "fields": [
+      {
+        "type": "string",
+        "title": "Number",
+        "x-admin": {
+          "kind": "string",
+          "searchable": true,
+          "search_mode": "auto",
+          "name": "number",
+          "required": true,
+          "writable": true,
+          "writable_on_create": true,
+          "create_schema": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Number"
+          },
+          "writable_on_update": true,
+          "update_schema": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Number"
+          }
+        }
+      },
+      {
+        "type": "string",
+        "title": "Status",
+        "x-admin": {
+          "kind": "string",
+          "searchable": true,
+          "search_mode": "auto",
+          "name": "status",
+          "required": true,
+          "writable": true,
+          "writable_on_create": true,
+          "create_schema": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Status"
+          },
+          "writable_on_update": false
+        }
+      },
+      {
+        "type": "string",
+        "title": "Customer email",
+        "x-admin": {
+          "kind": "string",
+          "name": "customer_email",
+          "required": true,
+          "writable": true,
+          "writable_on_create": true,
+          "create_schema": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Customer email"
+          },
+          "writable_on_update": true,
+          "update_schema": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Customer email"
+          }
+        }
+      },
+      {
+        "type": "integer",
+        "title": "Quantity",
+        "x-admin": {
+          "kind": "integer",
+          "sortable": true,
+          "name": "quantity",
+          "required": true,
+          "writable": true,
+          "writable_on_create": true,
+          "writable_on_update": true
+        }
+      },
+      {
+        "type": "boolean",
+        "title": "Gift",
+        "x-admin": {
+          "kind": "bool",
+          "sortable": true,
+          "filterable": true,
+          "show_in_list": true,
+          "name": "gift",
+          "required": true,
+          "writable": true,
+          "writable_on_create": true,
+          "writable_on_update": true,
+          "filter_operators": [
+            "eq",
+            "null"
+          ]
+        }
+      },
+      {
+        "type": "string",
+        "format": "date-time",
+        "title": "Created at",
+        "x-admin": {
+          "kind": "timestamp",
+          "read_only": true,
+          "sortable": true,
+          "filterable": true,
+          "show_in_list": true,
+          "name": "created_at",
+          "required": false,
+          "writable": false,
+          "writable_on_create": false,
+          "writable_on_update": false,
+          "filter_operators": [
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "within",
+            "null"
+          ]
+        }
+      },
+      {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Priority",
+        "default": "normal",
+        "x-admin": {
+          "kind": "string",
+          "read_only": true,
+          "searchable": true,
+          "panel": "Side",
+          "search_mode": "auto",
+          "name": "priority",
+          "required": false,
+          "writable": false,
+          "writable_on_create": false,
+          "writable_on_update": false
+        }
+      },
+      {
+        "type": "integer",
+        "title": "Id",
+        "x-admin": {
+          "kind": "integer",
+          "read_only": true,
+          "sortable": true,
+          "searchable": true,
+          "show_in_list": true,
+          "search_mode": "auto",
+          "name": "id",
+          "required": false,
+          "writable": false,
+          "writable_on_create": false,
+          "writable_on_update": false
+        }
+      },
+      {
+        "type": "string",
+        "format": "date-time",
+        "title": "Updated at",
+        "x-admin": {
+          "kind": "timestamp",
+          "read_only": true,
+          "sortable": true,
+          "filterable": true,
+          "show_in_list": true,
+          "name": "updated_at",
+          "required": false,
+          "writable": false,
+          "writable_on_create": false,
+          "writable_on_update": false,
+          "filter_operators": [
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "within",
+            "null"
+          ]
+        }
+      },
+      {
+        "type": "string",
+        "title": "Shout",
+        "x-admin": {
+          "kind": "string",
+          "read_only": true,
+          "panel": "Side",
+          "hide_on_create": true,
+          "list_optional": true,
+          "computed": true,
+          "name": "shout",
+          "required": false,
+          "writable": false,
+          "writable_on_create": false,
+          "writable_on_update": false
+        }
+      }
+    ],
+    "layout": {
+      "tabs": [],
+      "panels": [
+        {
+          "name": "Side",
+          "tab": null,
+          "columns": 2,
+          "aside": true,
+          "collapsed": false,
+          "description": null
+        }
+      ],
+      "wide": true
+    }
+  },
+  "create": [
+    "number",
+    "status",
+    "customer_email",
+    "quantity",
+    "gift",
+    "priority"
+  ],
+  "edit": [
+    "number",
+    "status",
+    "customer_email",
+    "quantity",
+    "gift",
+    "created_at",
+    "priority",
+    "updated_at",
+    "shout"
+  ]
+}

@@ -1,0 +1,48 @@
+# Ensure bundled skills and helper scripts keep LF line endings on all platforms.
+crates/backroom/skills/** text eol=lf
+# The shell snippets are inlined byte for byte (their CSP hashes depend on it): no line-ending
+# conversion, and no trailing newline added.
+crates/backroom/src/http/shell/* -text
+# The protocol directory and the files it copies are published with their SHA-256 (protocol.json),
+# and the UI's distribution records the reply bundle's: the same bytes on every platform.
+protocol/** text eol=lf
+crates/backroom-contract/exchanges/** text eol=lf
+crates/backroom-contract/facts.json text eol=lf
+crates/backroom-contract/route_vectors.json text eol=lf
+crates/backroom-contract/protocol/README.md text eol=lf
+fixtures/downstream-app/tests/golden/** text eol=lf
+ui/src/api/contract.schema.json text eol=lf
+ui/test/fixtures/kit/*.d.ts text eol=lf
+# The earlier declarations the kit tests compare byte for byte, and the types goldens.
+ui/test/fixtures/kit/v1-previous*/** text eol=lf
+ui/test/fixtures/types/* text eol=lf
+ui/test/fixtures/conditions.json text eol=lf
+ui/test/fixtures/format-cases.json text eol=lf
+ui/test/fixtures/panel-urls.json text eol=lf
+ui/test/fixtures/patterns.json text eol=lf
+ui/test/fixtures/slugs.json text eol=lf
+# The demo's generated declarations: `backroom:extension --types … --check` compares bytes.
+examples/demo-app/extensions/_types/** text eol=lf
+# The React recipe's build output, committed so the demo builds without Node: no line-ending
+# conversion (its test compares its SHA-256), and shown as generated.
+examples/demo-app/extensions/catalog/product-sheet.js -text linguist-generated
+# The showcase: its composer bundle is committed build output (its test compares a fresh build's
+# bytes); its frozen modules are checked by SHA-256; its declarations and goldens are compared
+# byte for byte.
+examples/order-ops/extensions/ops/composer.js -text linguist-generated
+examples/order-ops/compat/** -text
+examples/order-ops/extensions/_types/** text eol=lf
+examples/order-ops/tests/golden/** text eol=lf
+crates/backroom/src/wire/openapi-defs.json text eol=lf
+# The vendored files whose SHA-256 `ui/third-party.json` records (the build fails on any other
+# bytes): the fonts' license text with LF line endings on every platform, the fonts untouched.
+ui/src/fonts/OFL.txt text eol=lf
+ui/src/fonts/*.woff2 binary
+# The files that configure the UI's builds, whose SHA-256 `ui/third-party.json` pins: the same
+# bytes in any checkout.
+ui/package.json text eol=lf
+ui/package-lock.json text eol=lf
+ui/tsconfig.json text eol=lf
+ui/tsconfig.kit.json text eol=lf
+ui/vite.config.ts text eol=lf
+ui/scripts/kit.mjs text eol=lf

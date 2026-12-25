@@ -1,0 +1,22 @@
+[
+  { "value": 0, "format": { "type": "bytes" }, "text": "0 B" },
+  { "value": 512, "format": { "type": "bytes" }, "text": "512 B" },
+  { "value": 1024, "format": { "type": "bytes" }, "text": "1.0 KiB" },
+  { "value": 1536, "format": { "type": "bytes" }, "text": "1.5 KiB" },
+  { "value": "1536.5", "format": { "type": "bytes" }, "text": "1.5 KiB" },
+  { "value": 1048575, "format": { "type": "bytes" }, "text": "1.0 MiB" },
+  { "value": "1099511627776", "format": { "type": "bytes" }, "text": "1.0 TiB" },
+  { "value": -2048, "format": { "type": "bytes" }, "text": "-2.0 KiB" },
+  { "value": 1500, "format": { "type": "bytes", "decimals": 2 }, "text": "1.46 KiB" },
+  { "value": 1536, "format": { "type": "bytes", "decimals": 0 }, "text": "2 KiB" },
+  { "value": 999, "format": { "type": "compact" }, "text": "999" },
+  { "value": 1000, "format": { "type": "compact" }, "text": "1K" },
+  { "value": 1250, "format": { "type": "compact" }, "text": "1.3K" },
+  { "value": 999950, "format": { "type": "compact" }, "text": "1M" },
+  { "value": 1234567, "format": { "type": "compact" }, "text": "1.2M" },
+  { "value": "12345678901234", "format": { "type": "compact" }, "text": "12.3T" },
+  { "value": -1500, "format": { "type": "compact" }, "text": "-1.5K" },
+  { "value": 1234, "format": { "type": "compact", "decimals": 2 }, "text": "1.23K" },
+  { "value": 1500, "format": { "type": "compact", "decimals": 0 }, "text": "2K" },
+  { "value": "2500000.75", "format": { "type": "compact" }, "text": "2.5M" }
+]

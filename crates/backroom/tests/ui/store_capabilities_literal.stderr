@@ -1,0 +1,9 @@
+error[E0639]: cannot create non-exhaustive struct using struct expression
+ --> tests/ui/store_capabilities_literal.rs:6:13
+  |
+6 |       let _ = StoreCapabilities {
+  |  _____________^
+7 | |         read_only: true,
+8 | |         ..StoreCapabilities::default()
+9 | |     };
+  | |_____^

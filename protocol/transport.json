@@ -1,0 +1,165 @@
+{
+  "about": "How requests reach the API and what comes back besides the reply types: mounts, headers, limits, error bodies and action outcomes.",
+  "mounts": {
+    "bearer": {
+      "default": "/api/admin/v2",
+      "previous": "/api/admin/v1",
+      "about": "Tokens. The default panel's previous mount answers `404 api_version` on every path; a panel with its own mount has no previous one."
+    },
+    "mcp": {
+      "default": "/api/admin/mcp",
+      "about": "MCP over HTTP, with the same tokens."
+    },
+    "session": {
+      "path": "{web}/api/v2",
+      "previous": "{web}/api/v1",
+      "about": "The SPA's, below the panel's web path, with the session cookie. The previous path answers `404 api_version`."
+    },
+    "schema": "{base}/schema",
+    "perPanel": "Each panel may move its own mounts; these are the defaults."
+  },
+  "headers": [
+    {
+      "name": "Authorization",
+      "on": "bearer, mcp",
+      "about": "`Bearer bkrm_…`."
+    },
+    {
+      "name": "X-Backroom-Identity",
+      "on": "session",
+      "about": "The identity the screen was built for; `?identity=` on a GET a browser loads. Another identity is `409 identity_changed`."
+    },
+    {
+      "name": "X-XSRF-TOKEN",
+      "on": "session writes",
+      "about": "The `XSRF-TOKEN` cookie's value; or `X-CSRF-TOKEN`. A mismatch on a cross-site write is the framework's `403` with `X-CSRF-Error: token-mismatch`."
+    },
+    {
+      "name": "If-Match",
+      "on": "record and page section writes",
+      "about": "One version, quoted or bare; `*` means no check. A stale one is `409 record_changed`; a list, a weak tag or an empty value is `422`."
+    },
+    {
+      "name": "If-None-Match",
+      "on": "reads",
+      "about": "A tag the client holds; `304` when it still holds."
+    },
+    {
+      "name": "ETag",
+      "on": "records, sections, `/schema` and cached reads",
+      "about": "A record's is its `version`, quoted."
+    },
+    {
+      "name": "Location",
+      "on": "a queued action's `202`",
+      "about": "The run to poll."
+    },
+    {
+      "name": "Retry-After",
+      "on": "a queued action's `202`",
+      "about": "When to poll."
+    }
+  ],
+  "limits": {
+    "jsonValues": 100000,
+    "perPage": 100,
+    "bytes": "Body byte limits are the host's configuration; past one, the framework answers `413` with its own body."
+  },
+  "errors": {
+    "envelope": {
+      "$ref": "contract.schema.json#/$defs/ErrorEnvelope"
+    },
+    "framework": {
+      "$ref": "contract.schema.json#/$defs/LaravelError"
+    },
+    "defaults": {
+      "4xx": [
+        "ErrorEnvelope",
+        "LaravelError"
+      ],
+      "5xx": [
+        "ErrorEnvelope",
+        "LaravelError"
+      ]
+    }
+  },
+  "outcomes": [
+    {
+      "route": "POST /resources/{slug}/actions/{action}",
+      "status": "200",
+      "reply": "Completed",
+      "values": [
+        "completed"
+      ]
+    },
+    {
+      "route": "POST /resources/{slug}/actions/{action}",
+      "status": "200",
+      "reply": "ApprovalReceipt",
+      "values": [
+        "pending_approval",
+        "executing",
+        "executed",
+        "approved",
+        "rejected",
+        "expired",
+        "stale",
+        "withdrawn",
+        "failed"
+      ]
+    },
+    {
+      "route": "POST /resources/{slug}/actions/{action}",
+      "status": "202",
+      "reply": "ApprovalReceipt",
+      "values": [
+        "pending_approval",
+        "executing",
+        "executed",
+        "approved",
+        "rejected",
+        "expired",
+        "stale",
+        "withdrawn",
+        "failed"
+      ]
+    },
+    {
+      "route": "POST /resources/{slug}/actions/{action}",
+      "status": "202",
+      "reply": "RunReceipt",
+      "values": [
+        "queued",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "denied",
+        "stale"
+      ]
+    },
+    {
+      "route": "POST /resources/{slug}/actions/{action}",
+      "status": "409",
+      "reply": "AlreadyRanEnvelope",
+      "values": [
+        "already_ran"
+      ]
+    },
+    {
+      "route": "POST /resources/{slug}/actions/{action}/dry-run",
+      "status": "200",
+      "reply": "ActionDryRun",
+      "values": [
+        "dry_run"
+      ]
+    }
+  ],
+  "runStates": [
+    "queued",
+    "succeeded",
+    "failed",
+    "cancelled",
+    "denied",
+    "stale"
+  ]
+}

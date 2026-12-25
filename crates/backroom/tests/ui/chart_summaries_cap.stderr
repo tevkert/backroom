@@ -1,0 +1,99 @@
+error[E0277]: `(ChartSummary, ChartSummary, ChartSummary, ChartSummary, ChartSummary)` can't be used as chart header summaries
+  --> tests/ui/chart_summaries_cap.rs:21:75
+   |
+21 |     let _ = Metric::<Ticket>::trend("Tickets", Ticket::opened_at).summary(five);
+   |                                                                   ------- ^^^^ a chart shows 1 to 4 header summaries
+   |                                                                   |
+   |                                                                   required by a bound introduced by this call
+   |
+   = help: the trait `IntoChartSummaries` is not implemented for `(ChartSummary, ChartSummary, ChartSummary, ChartSummary, ChartSummary)`
+help: the following other types implement trait `IntoChartSummaries`
+  --> src/data/summary.rs
+   |
+   | impl IntoChartSummaries for (ChartSummary,) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(ChartSummary,)`
+...
+   | impl IntoChartSummaries for (ChartSummary, ChartSummary) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(ChartSummary, ChartSummary)`
+...
+   | impl IntoChartSummaries for (ChartSummary, ChartSummary, ChartSummary) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(ChartSummary, ChartSummary, ChartSummary)`
+...
+   | impl IntoChartSummaries for (ChartSummary, ChartSummary, ChartSummary, ChartSummary) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(ChartSummary, ChartSummary, ChartSummary, ChartSummary)`
+note: required by a bound in `backroom::Metric::<M>::summary`
+  --> src/metric/def.rs
+   |
+   | impl<M> Metric<M> {
+...
+   |     pub fn summary(mut self, summaries: impl IntoChartSummaries) -> Self {
+   |                                              ^^^^^^^^^^^^^^^^^^ required by this bound in `Metric::<M>::summary`
+
+error[E0277]: `()` can't be used as chart header summaries
+  --> tests/ui/chart_summaries_cap.rs:22:75
+   |
+22 |     let _ = Metric::<Ticket>::trend("Tickets", Ticket::opened_at).summary(());
+   |                                                                   ------- ^^ a chart shows 1 to 4 header summaries
+   |                                                                   |
+   |                                                                   required by a bound introduced by this call
+   |
+   = help: the trait `IntoChartSummaries` is not implemented for `()`
+help: the following other types implement trait `IntoChartSummaries`
+  --> src/data/summary.rs
+   |
+   | impl IntoChartSummaries for (ChartSummary,) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(ChartSummary,)`
+...
+   | impl IntoChartSummaries for (ChartSummary, ChartSummary) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(ChartSummary, ChartSummary)`
+...
+   | impl IntoChartSummaries for (ChartSummary, ChartSummary, ChartSummary) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(ChartSummary, ChartSummary, ChartSummary)`
+...
+   | impl IntoChartSummaries for (ChartSummary, ChartSummary, ChartSummary, ChartSummary) {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `(ChartSummary, ChartSummary, ChartSummary, ChartSummary)`
+note: required by a bound in `backroom::Metric::<M>::summary`
+  --> src/metric/def.rs
+   |
+   | impl<M> Metric<M> {
+...
+   |     pub fn summary(mut self, summaries: impl IntoChartSummaries) -> Self {
+   |                                              ^^^^^^^^^^^^^^^^^^ required by this bound in `Metric::<M>::summary`
+
+error[E0277]: `[ChartSummary; 5]` can't be used as chart header summaries
+  --> tests/ui/chart_summaries_cap.rs:23:41
+   |
+23 |       let _ = ChartData::line().summarize([
+   |  _______________________________---------_^
+   | |                               |
+   | |                               required by a bound introduced by this call
+24 | |         ChartSummary::total(),
+25 | |         ChartSummary::avg(),
+26 | |         ChartSummary::median(),
+27 | |         ChartSummary::min(),
+28 | |         ChartSummary::max(),
+29 | |     ]);
+   | |_____^ a chart shows 1 to 4 header summaries
+   |
+   = help: the trait `IntoChartSummaries` is not implemented for `[ChartSummary; 5]`
+help: the following other types implement trait `IntoChartSummaries`
+  --> src/data/summary.rs
+   |
+   | impl IntoChartSummaries for [ChartSummary; 1] {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `[ChartSummary; 1]`
+...
+   | impl IntoChartSummaries for [ChartSummary; 2] {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `[ChartSummary; 2]`
+...
+   | impl IntoChartSummaries for [ChartSummary; 3] {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `[ChartSummary; 3]`
+...
+   | impl IntoChartSummaries for [ChartSummary; 4] {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `[ChartSummary; 4]`
+note: required by a bound in `backroom::data::ChartData::summarize`
+  --> src/data/chart.rs
+   |
+   | impl ChartData {
+...
+   |     pub fn summarize(mut self, summaries: impl IntoChartSummaries) -> Self {
+   |                                                ^^^^^^^^^^^^^^^^^^ required by this bound in `ChartData::summarize`

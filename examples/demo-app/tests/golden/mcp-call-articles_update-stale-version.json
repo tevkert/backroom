@@ -1,0 +1,19 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": true,
+  "structuredContent": {
+    "error": {
+      "code": "record_changed",
+      "current_version": "<current_version-0>",
+      "key": "error.record_changed",
+      "message": "This record changed since you read it. Read it again and retry.",
+      "params": {},
+      "trace_id": "<trace_id-0>"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+/* The showcase's elements sit in the page as blocks; everything else they draw lives in their
+   own shadow roots. Loaded only with one of the lazy modules. */
+ops-pricing, ops-board, ops-review, ops-compose { display: block; }

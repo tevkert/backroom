@@ -1,0 +1,26 @@
+[package]
+name = "backroom-macros"
+description = "Procedural macros for backroom: #[derive(Admin)], #[backroom::resource], #[backroom::action], #[backroom::widget]."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "../../README.md"
+keywords = ["laravel", "admin", "macros"]
+categories = ["development-tools::procedural-macro-helpers", "web-programming"]
+include = ["src/**", "build.rs", "keywords.toml", "Cargo.toml", "LICENSE"]
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }
+
+[dev-dependencies]
+toml = "1.2"
+
+[lints]
+workspace = true

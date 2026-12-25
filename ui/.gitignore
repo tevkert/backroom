@@ -1,0 +1,9 @@
+# The jsdom tests' bundle (`vite build --mode test`), the production staging dir and the browser
+# distribution `scripts/dist.mjs` assembles from it.
+/test-dist/
+/dist-stage/
+/dist/
+# The kit's declaration staging (`scripts/kit.mjs`).
+/kit-types/
+/kit-stage/
+/third-party-stage/

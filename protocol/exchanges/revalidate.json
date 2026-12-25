@@ -1,0 +1,65 @@
+{
+  "name": "revalidate",
+  "about": "`/schema` answers with an ETag and `private, no-cache`: a client keeps the manifest and revalidates it. Sent back as `If-None-Match`, the tag answers `304` with no body and the same ETag, and the client reuses what it had.",
+  "mounts": [
+    "bearer",
+    "session"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "label": "first",
+      "request": {
+        "method": "GET",
+        "path": "{api}/schema"
+      },
+      "reply": {
+        "status": 200,
+        "headers": {
+          "cache-control": "private, no-cache"
+        }
+      },
+      "capture": {
+        "tag": "header:etag"
+      },
+      "facts": [
+        {
+          "header": "etag",
+          "present": true
+        },
+        {
+          "at": "/endpoints",
+          "type": "array"
+        }
+      ]
+    },
+    {
+      "label": "again",
+      "request": {
+        "method": "GET",
+        "path": "{api}/schema",
+        "headers": {
+          "If-None-Match": "{tag}"
+        }
+      },
+      "reply": {
+        "status": 304
+      },
+      "facts": [
+        {
+          "text": true,
+          "is": ""
+        },
+        {
+          "header": "etag",
+          "is": "{tag}"
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Sends the tag it holds as `If-None-Match` and, on a `304` whose ETag is that tag (strong or weak), keeps the manifest it already parsed; on any other `304` it reads the manifest once without the tag.",
+    "cli": "Keeps `/schema` with its tag between commands and revalidates it with `If-None-Match`; on `304` it uses the copy it kept.",
+    "agents": "May revalidate the same way; `tools/list` has no ETag."
+  }
+}

@@ -1,0 +1,1793 @@
+{
+ "crate_version": "0.1.0",
+ "external_crates": {},
+ "format_version": 61,
+ "includes_private": false,
+ "index": {
+  "0": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": "What people call it.",
+   "id": 0,
+   "inner": {
+    "struct_field": {
+     "resolved_path": {
+      "args": null,
+      "id": 1,
+      "path": "String"
+     }
+    }
+   },
+   "links": {},
+   "name": "name",
+   "span": {
+    "begin": [
+     6,
+     5
+    ],
+    "end": [
+     6,
+     21
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "100": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 100,
+   "inner": {
+    "struct_field": {
+     "primitive": "u8"
+    }
+   },
+   "links": {},
+   "name": "0",
+   "span": {
+    "begin": [
+     13,
+     10
+    ],
+    "end": [
+     13,
+     12
+    ],
+    "filename": "src/lib.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  },
+  "101": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 101,
+   "inner": {
+    "variant": {
+     "discriminant": null,
+     "kind": {
+      "tuple": [
+       100
+      ]
+     }
+    }
+   },
+   "links": {},
+   "name": "Loud",
+   "span": {
+    "begin": [
+     13,
+     5
+    ],
+    "end": [
+     13,
+     13
+    ],
+    "filename": "src/lib.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  },
+  "102": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 102,
+   "inner": {
+    "struct_field": {
+     "resolved_path": {
+      "args": null,
+      "id": 1,
+      "path": "String"
+     }
+    }
+   },
+   "links": {},
+   "name": "name",
+   "span": {
+    "begin": [
+     14,
+     14
+    ],
+    "end": [
+     14,
+     26
+    ],
+    "filename": "src/lib.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  },
+  "103": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 103,
+   "inner": {
+    "variant": {
+     "discriminant": null,
+     "kind": {
+      "struct": {
+       "fields": [
+        102
+       ],
+       "has_stripped_fields": false
+      }
+     }
+    }
+   },
+   "links": {},
+   "name": "Custom",
+   "span": {
+    "begin": [
+     14,
+     5
+    ],
+    "end": [
+     14,
+     28
+    ],
+    "filename": "src/lib.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  },
+  "104": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": "Shades of a widget.",
+   "id": 104,
+   "inner": {
+    "enum": {
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "has_stripped_variants": false,
+     "impls": [],
+     "variants": [
+      99,
+      101,
+      103
+     ]
+    }
+   },
+   "links": {},
+   "name": "Tone",
+   "span": {
+    "begin": [
+     10,
+     1
+    ],
+    "end": [
+     15,
+     2
+    ],
+    "filename": "src/lib.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "119": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 119,
+   "inner": {
+    "use": {
+     "id": 97,
+     "is_glob": true,
+     "name": "hidden",
+     "source": "hidden"
+    }
+   },
+   "links": {},
+   "name": null,
+   "span": {
+    "begin": [
+     6,
+     1
+    ],
+    "end": [
+     6,
+     19
+    ],
+    "filename": "src/lib.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "120": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": "A crate small enough to read, with the shapes the public item list walks.",
+   "id": 120,
+   "inner": {
+    "module": {
+     "is_crate": true,
+     "is_stripped": false,
+     "items": [
+      78,
+      98,
+      104,
+      119
+     ]
+    }
+   },
+   "links": {},
+   "name": "sample",
+   "span": {
+    "begin": [
+     1,
+     1
+    ],
+    "end": [
+     15,
+     2
+    ],
+    "filename": "src/lib.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "2": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 2,
+   "inner": {
+    "struct_field": {
+     "primitive": "u32"
+    }
+   },
+   "links": {},
+   "name": "size",
+   "span": {
+    "begin": [
+     7,
+     5
+    ],
+    "end": [
+     7,
+     18
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "4": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": "A gadget with a name.",
+   "id": 4,
+   "inner": {
+    "struct": {
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "impls": [
+      7,
+      9,
+      60
+     ],
+     "kind": {
+      "plain": {
+       "fields": [
+        0,
+        2
+       ],
+       "has_stripped_fields": true
+      }
+     }
+    }
+   },
+   "links": {},
+   "name": "Gadget",
+   "span": {
+    "begin": [
+     4,
+     1
+    ],
+    "end": [
+     9,
+     2
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "5": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": "A new gadget.",
+   "id": 5,
+   "inner": {
+    "function": {
+     "default_unstable": null,
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "has_body": true,
+     "header": {
+      "abi": "Rust",
+      "is_async": false,
+      "is_const": false,
+      "is_unsafe": false
+     },
+     "sig": {
+      "inputs": [
+       [
+        "name",
+        {
+         "borrowed_ref": {
+          "is_mutable": false,
+          "lifetime": null,
+          "type": {
+           "primitive": "str"
+          }
+         }
+        }
+       ]
+      ],
+      "is_c_variadic": false,
+      "output": {
+       "generic": "Self"
+      }
+     }
+    }
+   },
+   "links": {},
+   "name": "new",
+   "span": {
+    "begin": [
+     13,
+     5
+    ],
+    "end": [
+     15,
+     6
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "59": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 59,
+   "inner": {
+    "function": {
+     "default_unstable": null,
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "has_body": true,
+     "header": {
+      "abi": "Rust",
+      "is_async": false,
+      "is_const": false,
+      "is_unsafe": false
+     },
+     "sig": {
+      "inputs": [
+       [
+        "self",
+        {
+         "borrowed_ref": {
+          "is_mutable": false,
+          "lifetime": null,
+          "type": {
+           "generic": "Self"
+          }
+         }
+        }
+       ]
+      ],
+      "is_c_variadic": false,
+      "output": {
+       "generic": "Self"
+      }
+     }
+    }
+   },
+   "links": {},
+   "name": "clone",
+   "span": {
+    "begin": [
+     36,
+     5
+    ],
+    "end": [
+     38,
+     6
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  },
+  "6": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 6,
+   "inner": {
+    "function": {
+     "default_unstable": null,
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "has_body": true,
+     "header": {
+      "abi": "Rust",
+      "is_async": false,
+      "is_const": false,
+      "is_unsafe": false
+     },
+     "sig": {
+      "inputs": [
+       [
+        "self",
+        {
+         "generic": "Self"
+        }
+       ],
+       [
+        "size",
+        {
+         "primitive": "u32"
+        }
+       ]
+      ],
+      "is_c_variadic": false,
+      "output": {
+       "generic": "Self"
+      }
+     }
+    }
+   },
+   "links": {},
+   "name": "size",
+   "span": {
+    "begin": [
+     17,
+     5
+    ],
+    "end": [
+     20,
+     6
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "60": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 60,
+   "inner": {
+    "impl": {
+     "blanket_impl": null,
+     "for": {
+      "resolved_path": {
+       "args": null,
+       "id": 4,
+       "path": "Gadget"
+      }
+     },
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "is_negative": false,
+     "is_synthetic": false,
+     "is_unsafe": false,
+     "items": [
+      59
+     ],
+     "provided_trait_methods": [
+      "clone_from"
+     ],
+     "trait": {
+      "args": null,
+      "id": 33,
+      "path": "Clone"
+     }
+    }
+   },
+   "links": {},
+   "name": null,
+   "span": {
+    "begin": [
+     35,
+     1
+    ],
+    "end": [
+     39,
+     2
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  },
+  "61": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 61,
+   "inner": {
+    "struct_field": {
+     "primitive": "u8"
+    }
+   },
+   "links": {},
+   "name": "0",
+   "span": {
+    "begin": [
+     41,
+     17
+    ],
+    "end": [
+     41,
+     23
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "63": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 63,
+   "inner": {
+    "struct": {
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "impls": [],
+     "kind": {
+      "tuple": [
+       61,
+       null
+      ]
+     }
+    }
+   },
+   "links": {},
+   "name": "Pair",
+   "span": {
+    "begin": [
+     41,
+     1
+    ],
+    "end": [
+     41,
+     29
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "7": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 7,
+   "inner": {
+    "impl": {
+     "blanket_impl": null,
+     "for": {
+      "resolved_path": {
+       "args": null,
+       "id": 4,
+       "path": "Gadget"
+      }
+     },
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "is_negative": false,
+     "is_synthetic": false,
+     "is_unsafe": false,
+     "items": [
+      5,
+      6
+     ],
+     "provided_trait_methods": [],
+     "trait": null
+    }
+   },
+   "links": {},
+   "name": null,
+   "span": {
+    "begin": [
+     11,
+     1
+    ],
+    "end": [
+     25,
+     2
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  },
+  "78": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": "Builders.",
+   "id": 78,
+   "inner": {
+    "module": {
+     "is_crate": false,
+     "is_stripped": false,
+     "items": [
+      4,
+      63
+     ]
+    }
+   },
+   "links": {},
+   "name": "shapes",
+   "span": {
+    "begin": [
+     1,
+     1
+    ],
+    "end": [
+     41,
+     29
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "79": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": "Reached only through the root's glob.",
+   "id": 79,
+   "inner": {
+    "struct": {
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "impls": [
+      81
+     ],
+     "kind": "unit"
+    }
+   },
+   "links": {},
+   "name": "Globbed",
+   "span": {
+    "begin": [
+     2,
+     1
+    ],
+    "end": [
+     2,
+     20
+    ],
+    "filename": "src/hidden.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "8": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": "Set in place.",
+   "id": 8,
+   "inner": {
+    "function": {
+     "default_unstable": null,
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "has_body": true,
+     "header": {
+      "abi": "Rust",
+      "is_async": false,
+      "is_const": false,
+      "is_unsafe": false
+     },
+     "sig": {
+      "inputs": [
+       [
+        "self",
+        {
+         "borrowed_ref": {
+          "is_mutable": true,
+          "lifetime": null,
+          "type": {
+           "generic": "Self"
+          }
+         }
+        }
+       ]
+      ],
+      "is_c_variadic": false,
+      "output": {
+       "borrowed_ref": {
+        "is_mutable": true,
+        "lifetime": null,
+        "type": {
+         "generic": "Self"
+        }
+       }
+      }
+     }
+    }
+   },
+   "links": {},
+   "name": "tweak",
+   "span": {
+    "begin": [
+     29,
+     5
+    ],
+    "end": [
+     32,
+     6
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "80": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 80,
+   "inner": {
+    "function": {
+     "default_unstable": null,
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "has_body": true,
+     "header": {
+      "abi": "Rust",
+      "is_async": false,
+      "is_const": false,
+      "is_unsafe": false
+     },
+     "sig": {
+      "inputs": [
+       [
+        "self",
+        {
+         "borrowed_ref": {
+          "is_mutable": false,
+          "lifetime": null,
+          "type": {
+           "generic": "Self"
+          }
+         }
+        }
+       ]
+      ],
+      "is_c_variadic": false,
+      "output": {
+       "primitive": "usize"
+      }
+     }
+    }
+   },
+   "links": {},
+   "name": "count",
+   "span": {
+    "begin": [
+     5,
+     5
+    ],
+    "end": [
+     7,
+     6
+    ],
+    "filename": "src/hidden.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "81": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 81,
+   "inner": {
+    "impl": {
+     "blanket_impl": null,
+     "for": {
+      "resolved_path": {
+       "args": null,
+       "id": 79,
+       "path": "Globbed"
+      }
+     },
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "is_negative": false,
+     "is_synthetic": false,
+     "is_unsafe": false,
+     "items": [
+      80
+     ],
+     "provided_trait_methods": [],
+     "trait": null
+    }
+   },
+   "links": {},
+   "name": null,
+   "span": {
+    "begin": [
+     4,
+     1
+    ],
+    "end": [
+     8,
+     2
+    ],
+    "filename": "src/hidden.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  },
+  "9": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 9,
+   "inner": {
+    "impl": {
+     "blanket_impl": null,
+     "for": {
+      "resolved_path": {
+       "args": null,
+       "id": 4,
+       "path": "Gadget"
+      }
+     },
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "is_negative": false,
+     "is_synthetic": false,
+     "is_unsafe": false,
+     "items": [
+      8
+     ],
+     "provided_trait_methods": [],
+     "trait": null
+    }
+   },
+   "links": {},
+   "name": null,
+   "span": {
+    "begin": [
+     27,
+     1
+    ],
+    "end": [
+     33,
+     2
+    ],
+    "filename": "src/shapes.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  },
+  "96": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 96,
+   "inner": {
+    "function": {
+     "default_unstable": null,
+     "generics": {
+      "params": [],
+      "where_predicates": []
+     },
+     "has_body": true,
+     "header": {
+      "abi": "Rust",
+      "is_async": false,
+      "is_const": false,
+      "is_unsafe": false
+     },
+     "sig": {
+      "inputs": [],
+      "is_c_variadic": false,
+      "output": null
+     }
+    }
+   },
+   "links": {},
+   "name": "helper",
+   "span": {
+    "begin": [
+     10,
+     1
+    ],
+    "end": [
+     10,
+     19
+    ],
+    "filename": "src/hidden.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "97": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 97,
+   "inner": {
+    "module": {
+     "is_crate": false,
+     "is_stripped": true,
+     "items": [
+      79,
+      96
+     ]
+    }
+   },
+   "links": {},
+   "name": "hidden",
+   "span": {
+    "begin": [
+     1,
+     1
+    ],
+    "end": [
+     10,
+     19
+    ],
+    "filename": "src/hidden.rs"
+   },
+   "stability": null,
+   "visibility": "crate"
+  },
+  "98": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": null,
+   "id": 98,
+   "inner": {
+    "use": {
+     "id": 4,
+     "is_glob": false,
+     "name": "Renamed",
+     "source": "shapes::Gadget"
+    }
+   },
+   "links": {},
+   "name": null,
+   "span": {
+    "begin": [
+     7,
+     1
+    ],
+    "end": [
+     7,
+     35
+    ],
+    "filename": "src/lib.rs"
+   },
+   "stability": null,
+   "visibility": "public"
+  },
+  "99": {
+   "attrs": [],
+   "const_stability": null,
+   "crate_id": 0,
+   "deprecation": null,
+   "docs": "The default.",
+   "id": 99,
+   "inner": {
+    "variant": {
+     "discriminant": null,
+     "kind": "plain"
+    }
+   },
+   "links": {},
+   "name": "Plain",
+   "span": {
+    "begin": [
+     12,
+     5
+    ],
+    "end": [
+     12,
+     10
+    ],
+    "filename": "src/lib.rs"
+   },
+   "stability": null,
+   "visibility": "default"
+  }
+ },
+ "paths": {
+  "101": {
+   "crate_id": 0,
+   "kind": "variant",
+   "path": [
+    "sample",
+    "Tone",
+    "Loud"
+   ]
+  },
+  "103": {
+   "crate_id": 0,
+   "kind": "variant",
+   "path": [
+    "sample",
+    "Tone",
+    "Custom"
+   ]
+  },
+  "104": {
+   "crate_id": 0,
+   "kind": "enum",
+   "path": [
+    "sample",
+    "Tone"
+   ]
+  },
+  "120": {
+   "crate_id": 0,
+   "kind": "module",
+   "path": [
+    "sample"
+   ]
+  },
+  "4": {
+   "crate_id": 0,
+   "kind": "struct",
+   "path": [
+    "sample",
+    "shapes",
+    "Gadget"
+   ]
+  },
+  "63": {
+   "crate_id": 0,
+   "kind": "struct",
+   "path": [
+    "sample",
+    "shapes",
+    "Pair"
+   ]
+  },
+  "78": {
+   "crate_id": 0,
+   "kind": "module",
+   "path": [
+    "sample",
+    "shapes"
+   ]
+  },
+  "79": {
+   "crate_id": 0,
+   "kind": "struct",
+   "path": [
+    "sample",
+    "hidden",
+    "Globbed"
+   ]
+  },
+  "96": {
+   "crate_id": 0,
+   "kind": "function",
+   "path": [
+    "sample",
+    "hidden",
+    "helper"
+   ]
+  },
+  "99": {
+   "crate_id": 0,
+   "kind": "variant",
+   "path": [
+    "sample",
+    "Tone",
+    "Plain"
+   ]
+  }
+ },
+ "root": 120,
+ "target": {
+  "target_features": [
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "adx",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse2"
+    ],
+    "name": "aes",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "amx-tile"
+    ],
+    "name": "amx-avx512",
+    "unstable_feature_gate": "x86_amx_intrinsics"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "amx-tile"
+    ],
+    "name": "amx-bf16",
+    "unstable_feature_gate": "x86_amx_intrinsics"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "amx-tile"
+    ],
+    "name": "amx-complex",
+    "unstable_feature_gate": "x86_amx_intrinsics"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "amx-tile"
+    ],
+    "name": "amx-fp8",
+    "unstable_feature_gate": "x86_amx_intrinsics"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "amx-tile"
+    ],
+    "name": "amx-fp16",
+    "unstable_feature_gate": "x86_amx_intrinsics"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "amx-tile"
+    ],
+    "name": "amx-int8",
+    "unstable_feature_gate": "x86_amx_intrinsics"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "amx-tile"
+    ],
+    "name": "amx-movrs",
+    "unstable_feature_gate": "x86_amx_intrinsics"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "amx-tile",
+    "unstable_feature_gate": "x86_amx_intrinsics"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "apxf",
+    "unstable_feature_gate": "apx_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse4.2"
+    ],
+    "name": "avx",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx"
+    ],
+    "name": "avx2",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512bf16",
+     "avx512bitalg",
+     "avx512bw",
+     "avx512cd",
+     "avx512dq",
+     "avx512f",
+     "avx512fp16",
+     "avx512ifma",
+     "avx512vbmi",
+     "avx512vbmi2",
+     "avx512vl",
+     "avx512vnni",
+     "avx512vpopcntdq"
+    ],
+    "name": "avx10.1",
+    "unstable_feature_gate": "avx10_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx10.1",
+     "avxvnni",
+     "avxvnniint8",
+     "avxvnniint16"
+    ],
+    "name": "avx10.2",
+    "unstable_feature_gate": "avx10_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512bw"
+    ],
+    "name": "avx512bf16",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512bw"
+    ],
+    "name": "avx512bitalg",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512f"
+    ],
+    "name": "avx512bw",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512f"
+    ],
+    "name": "avx512cd",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512f"
+    ],
+    "name": "avx512dq",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx2",
+     "fma",
+     "f16c"
+    ],
+    "name": "avx512f",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512bw"
+    ],
+    "name": "avx512fp16",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512f"
+    ],
+    "name": "avx512ifma",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512bw"
+    ],
+    "name": "avx512vbmi",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512bw"
+    ],
+    "name": "avx512vbmi2",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512f"
+    ],
+    "name": "avx512vl",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512f"
+    ],
+    "name": "avx512vnni",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512f"
+    ],
+    "name": "avx512vp2intersect",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx512f"
+    ],
+    "name": "avx512vpopcntdq",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx2"
+    ],
+    "name": "avxifma",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx2"
+    ],
+    "name": "avxneconvert",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx2"
+    ],
+    "name": "avxvnni",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx2"
+    ],
+    "name": "avxvnniint8",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx2"
+    ],
+    "name": "avxvnniint16",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "bmi1",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "bmi2",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "clflushopt",
+    "unstable_feature_gate": "clflushopt_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "cmpxchg16b",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "ermsb",
+    "unstable_feature_gate": "ermsb_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx"
+    ],
+    "name": "f16c",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx"
+    ],
+    "name": "fma",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx",
+     "sse4a"
+    ],
+    "name": "fma4",
+    "unstable_feature_gate": "fma4_target_feature"
+   },
+   {
+    "globally_enabled": true,
+    "implies_features": [],
+    "name": "fxsr",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse2"
+    ],
+    "name": "gfni",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse2"
+    ],
+    "name": "kl",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "lahfsahf",
+    "unstable_feature_gate": "lahfsahf_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "lzcnt",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "movbe",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "movrs",
+    "unstable_feature_gate": "movrs_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse2"
+    ],
+    "name": "pclmulqdq",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "popcnt",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "prfchw",
+    "unstable_feature_gate": "prfchw_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "rdrand",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "rdseed",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "rtm",
+    "unstable_feature_gate": "rtm_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse2"
+    ],
+    "name": "sha",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx2"
+    ],
+    "name": "sha512",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx"
+    ],
+    "name": "sm3",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx2"
+    ],
+    "name": "sm4",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": true,
+    "implies_features": [],
+    "name": "sse",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": true,
+    "implies_features": [
+     "sse"
+    ],
+    "name": "sse2",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse2"
+    ],
+    "name": "sse3",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "ssse3"
+    ],
+    "name": "sse4.1",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse4.1"
+    ],
+    "name": "sse4.2",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse3"
+    ],
+    "name": "sse4a",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "sse3"
+    ],
+    "name": "ssse3",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "tbm",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx2",
+     "aes"
+    ],
+    "name": "vaes",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "avx",
+     "pclmulqdq"
+    ],
+    "name": "vpclmulqdq",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "kl"
+    ],
+    "name": "widekl",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": true,
+    "implies_features": [],
+    "name": "x87",
+    "unstable_feature_gate": "x87_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "fma4",
+     "avx",
+     "sse4a"
+    ],
+    "name": "xop",
+    "unstable_feature_gate": "xop_target_feature"
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [],
+    "name": "xsave",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "xsave"
+    ],
+    "name": "xsavec",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "xsave"
+    ],
+    "name": "xsaveopt",
+    "unstable_feature_gate": null
+   },
+   {
+    "globally_enabled": false,
+    "implies_features": [
+     "xsave"
+    ],
+    "name": "xsaves",
+    "unstable_feature_gate": null
+   }
+  ],
+  "triple": "x86_64-unknown-linux-gnu"
+ }
+}

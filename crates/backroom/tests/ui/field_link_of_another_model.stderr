@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/field_link_of_another_model.rs:25:38
+   |
+25 |         f.field(Article::title).link(page, Article::title);
+   |                                 ---- ^^^^ expected fn pointer, found fn item
+   |                                 |
+   |                                 arguments to this method are incorrect
+   |
+   = note: expected fn pointer `for<'a, 'b> fn(&'a AdminContext, Picked<'b, Article>) -> Option<Link>`
+                 found fn item `for<'a, 'b> fn(&'a AdminContext, Picked<'b, Comment>) -> Option<Link> {page}`
+note: method defined here
+  --> src/model_resource/config.rs
+   |
+   |     pub fn link(
+   |            ^^^^

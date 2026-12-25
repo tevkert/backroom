@@ -1,0 +1,23 @@
+error: `revision` is a whole number from 1, like `revision = 2`
+  --> tests/ui/action_revision.rs:12:57
+   |
+12 | #[backroom::action(mutating, roles("admin"), revision = "2")]
+   |                                                         ^^^
+
+error: `revision` is a whole number from 1, like `revision = 2`
+  --> tests/ui/action_revision.rs:19:57
+   |
+19 | #[backroom::action(mutating, roles("admin"), revision = -1)]
+   |                                                         ^
+
+error: `revision` starts at 1
+  --> tests/ui/action_revision.rs:26:57
+   |
+26 | #[backroom::action(mutating, roles("admin"), revision = 0)]
+   |                                                         ^
+
+error: `revision` is given twice
+  --> tests/ui/action_revision.rs:33:60
+   |
+33 | #[backroom::action(mutating, roles("admin"), revision = 2, revision = 3)]
+   |                                                            ^^^^^^^^^^^^

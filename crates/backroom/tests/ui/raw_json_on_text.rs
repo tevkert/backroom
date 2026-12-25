@@ -1,0 +1,18 @@
+use backroom::prelude::*;
+use laravel::model::model;
+
+#[model]
+#[derive(Admin)]
+pub struct Article {
+    pub id: i64,
+    pub title: String,
+}
+
+#[backroom::resource]
+impl ModelResource for Article {
+    fn fields(f: &mut Fields<Self>) {
+        f.field(Article::title).raw_json();
+    }
+}
+
+fn main() {}

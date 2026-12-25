@@ -1,0 +1,26 @@
+{
+  "name": "backroom-order-ops-frontend",
+  "private": true,
+  "type": "module",
+  "description": "The order-ops showcase's React form screen, its build, and the tests of every ops element.",
+  "backroom": {
+    "kit": "../extensions/_kit",
+    "out": "../extensions/ops"
+  },
+  "scripts": {
+    "kit": "node scripts/kit.mjs",
+    "typecheck": "tsc -p . && tsc -p ../extensions/jsconfig.json",
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "jsdom": "26.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2"
+  }
+}

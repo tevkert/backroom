@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# The agent exercise's check (TASK.md). Stages the kit, runs the showcase's whole test binary, then
+# the acceptance tests: the Rust ones (`exercise::*`, ignored in the normal suite) and the board's
+# frontend one (`EXERCISE=1`). It passes when every test passes.
+#
+# With --expect-fail (CI, on the clean tree) it passes only when the setup and the whole binary
+# pass and the failures are exactly the acceptance tests named below, so the clean tree can't
+# "fail" for the wrong reason: a compile error, a missing kit or any other failing test fails it.
+#
+# Needs backroom's SPA build (`cd ui && npm ci && npm run build`), which the app embeds, and `npm
+# ci` in examples/order-ops/frontend.
+set -euo pipefail
+
+expect_fail=0
+case "${1:-}" in
+  --expect-fail) expect_fail=1 ;;
+  "") ;;
+  *) echo "usage: $0 [--expect-fail]" >&2; exit 2 ;;
+esac
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+showcase="$(dirname "$here")"
+repo="$(cd "$showcase/../.." && pwd)"
+logs="$(mktemp -d "${TMPDIR:-/tmp}/order-ops-exercise-XXXXXX")"
+trap 'rm -rf "$logs"' EXIT
+
+# The acceptance tests, by the names their runners print.
+rust_tests=(exercise::hold_and_release exercise::supervisors_and_sources exercise::sales_refused exercise::types_current)
+frontend_tests=("exercise: held orders have their own lane, with the reason on each card")
+
+fail() { echo "check: $*" >&2; exit 1; }
+
+echo "== setup: the kit"
+[ -d "$showcase/frontend/node_modules/jsdom" ] || fail "run \`npm ci\` in examples/order-ops/frontend first"
+# The app keeps the kit's copy beside its extensions; the frontend tests stage theirs from it.
+# Syncing boots the app, which needs a database, not a populated one.
+(cd "$showcase" && DATABASE_URL='sqlite::memory:' cargo run -q -p backroom-order-ops -- backroom:extension --dir extensions) \
+  || fail "the kit's copy couldn't be synced (is ui/dist built?)"
+(cd "$showcase/frontend" && npm run --silent kit) || fail "the kit couldn't be staged"
+
+echo "== the showcase's tests"
+(cd "$repo" && cargo test -p backroom-order-ops --test it) || fail "the showcase's own tests fail"
+
+echo "== the acceptance tests (Rust)"
+set +e
+(cd "$repo" && cargo test -p backroom-order-ops --test it exercise:: -- --ignored) 2>&1 | tee "$logs/rust.txt"
+rust_status=${PIPESTATUS[0]}
+echo "== the acceptance tests (frontend)"
+(cd "$showcase/frontend" && EXERCISE=1 node --test --test-reporter=tap test/*.test.mjs) > "$logs/frontend.txt" 2>&1
+frontend_status=$?
+set -e
+grep -E '^(not )?ok [0-9]+ - |^# (pass|fail|skipped|cancelled) ' "$logs/frontend.txt" || true
+
+# The outcome each runner printed for each test: "name<TAB>ok|failed|skipped". In awk, whose
+# "\t" means a tab everywhere (BSD sed writes a replacement's \t as a plain t).
+rust_outcomes() {
+  awk '/^test [^ ]+ \.\.\. (ok|FAILED|ignored)$/ {
+    result = $4
+    if (result == "FAILED") result = "failed"
+    else if (result == "ignored") result = "skipped"
+    print $2 "\t" result
+  }' "$logs/rust.txt"
+}
+frontend_outcomes() {
+  awk '
+    /^not ok [0-9]+ - / { sub(/^not ok [0-9]+ - /, ""); print $0 "\tfailed"; next }
+    /^ok [0-9]+ - .* # SKIP/ { sub(/^ok [0-9]+ - /, ""); sub(/ # SKIP.*$/, ""); print $0 "\tskipped"; next }
+    /^ok [0-9]+ - / { sub(/^ok [0-9]+ - /, ""); print $0 "\tok" }
+  ' "$logs/frontend.txt"
+}
+outcome_of() { # outcomes, name
+  printf '%s\n' "$1" | awk -F '\t' -v name="$2" '$1 == name { print $2 }'
+}
+
+rust="$(rust_outcomes)"
+frontend="$(frontend_outcomes)"
+for name in "${rust_tests[@]}"; do
+  [ -n "$(outcome_of "$rust" "$name")" ] || fail "the acceptance test $name didn't run"
+done
+for name in "${frontend_tests[@]}"; do
+  [ -n "$(outcome_of "$frontend" "$name")" ] || fail "the acceptance test \"$name\" didn't run"
+done
+
+if [ "$expect_fail" = 1 ]; then
+  # Every Rust test the filter ran is an acceptance test, and each failed.
+  while IFS=$'\t' read -r name result; do
+    [ -n "$name" ] || continue
+    case " ${rust_tests[*]} " in *" $name "*) ;; *) fail "an unexpected test ran: $name" ;; esac
+    [ "$result" = failed ] || fail "$name should fail on the clean tree, but it is $result"
+  done <<< "$rust"
+  [ "$rust_status" != 0 ] || fail "the Rust acceptance tests passed on the clean tree"
+  # In the frontend run, the acceptance test fails and every other test passes.
+  while IFS=$'\t' read -r name result; do
+    [ -n "$name" ] || continue
+    accepted=0
+    for wanted in "${frontend_tests[@]}"; do [ "$name" = "$wanted" ] && accepted=1; done
+    if [ "$accepted" = 1 ]; then
+      [ "$result" = failed ] || fail "\"$name\" should fail on the clean tree, but it is $result"
+    else
+      [ "$result" = ok ] || fail "the frontend test \"$name\" is $result"
+    fi
+  done <<< "$frontend"
+  grep -qE '^# cancelled 0$' "$logs/frontend.txt" || fail "a frontend test was cancelled"
+  echo "check: the clean tree fails exactly the ${#rust_tests[@]} Rust and ${#frontend_tests[@]} frontend acceptance tests"
+  exit 0
+fi
+
+[ "$rust_status" = 0 ] || fail "a Rust acceptance test fails"
+[ "$frontend_status" = 0 ] || fail "a frontend test fails"
+for name in "${frontend_tests[@]}"; do
+  [ "$(outcome_of "$frontend" "$name")" = ok ] || fail "\"$name\" didn't pass"
+done
+echo "check: every test passes, the ${#rust_tests[@]} Rust and ${#frontend_tests[@]} frontend acceptance tests included"

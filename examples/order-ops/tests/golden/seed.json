@@ -1,0 +1,257 @@
+{
+  "users": [
+    {
+      "email": "ada@example.com",
+      "name": "Ada",
+      "role": "admin"
+    },
+    {
+      "email": "ben@example.com",
+      "name": "Ben",
+      "role": "sales"
+    },
+    {
+      "email": "dina@example.com",
+      "name": "Dina",
+      "role": "dispatcher"
+    },
+    {
+      "email": "sam@example.com",
+      "name": "Sam",
+      "role": "supervisor"
+    }
+  ],
+  "products": [
+    {
+      "sku": "OPS-001",
+      "name": "Pallet jack",
+      "price_cents": 34900,
+      "sale_price_cents": null,
+      "sale_ends_on": null,
+      "stock": 6
+    },
+    {
+      "sku": "OPS-002",
+      "name": "Stretch wrap roll",
+      "price_cents": 1850,
+      "sale_price_cents": null,
+      "sale_ends_on": null,
+      "stock": 140
+    },
+    {
+      "sku": "OPS-003",
+      "name": "Label printer",
+      "price_cents": 22900,
+      "sale_price_cents": 19900,
+      "sale_ends_on": "2099-12-31",
+      "stock": 12
+    },
+    {
+      "sku": "OPS-004",
+      "name": "Shipping boxes (25)",
+      "price_cents": 3200,
+      "sale_price_cents": null,
+      "sale_ends_on": null,
+      "stock": 80
+    },
+    {
+      "sku": "OPS-005",
+      "name": "Barcode scanner",
+      "price_cents": 12900,
+      "sale_price_cents": null,
+      "sale_ends_on": null,
+      "stock": 25
+    },
+    {
+      "sku": "OPS-006",
+      "name": "Packing tape (6)",
+      "price_cents": 1490,
+      "sale_price_cents": null,
+      "sale_ends_on": null,
+      "stock": 300
+    },
+    {
+      "sku": "OPS-007",
+      "name": "Safety gloves (10)",
+      "price_cents": 2400,
+      "sale_price_cents": null,
+      "sale_ends_on": null,
+      "stock": 60
+    },
+    {
+      "sku": "OPS-008",
+      "name": "Hand truck",
+      "price_cents": 18900,
+      "sale_price_cents": null,
+      "sale_ends_on": null,
+      "stock": 9
+    }
+  ],
+  "orders": [
+    {
+      "number": "OP-1001",
+      "status": "pending",
+      "product": "OPS-002",
+      "quantity": 4,
+      "warehouse": "ams",
+      "placed_on": "2026-11-02",
+      "total_cents": 7400,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1002",
+      "status": "pending",
+      "product": "OPS-004",
+      "quantity": 10,
+      "warehouse": "rtm",
+      "placed_on": "2026-11-04",
+      "total_cents": 32000,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1003",
+      "status": "pending",
+      "product": "OPS-006",
+      "quantity": 3,
+      "warehouse": "utr",
+      "placed_on": "2026-11-06",
+      "total_cents": 4470,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1004",
+      "status": "confirmed",
+      "product": "OPS-001",
+      "quantity": 1,
+      "warehouse": "rtm",
+      "placed_on": "2026-11-09",
+      "total_cents": 34900,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1005",
+      "status": "confirmed",
+      "product": "OPS-007",
+      "quantity": 2,
+      "warehouse": "ams",
+      "placed_on": "2026-11-11",
+      "total_cents": 4800,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1006",
+      "status": "confirmed",
+      "product": "OPS-003",
+      "quantity": 2,
+      "warehouse": "rtm",
+      "placed_on": "2026-11-13",
+      "total_cents": 39800,
+      "lines": 0,
+      "delivery_note_sha256": "a966a352df7053117ac681f6b6390bc0b4220566f39fc639c5a8ff67d0e905ec"
+    },
+    {
+      "number": "OP-1007",
+      "status": "confirmed",
+      "product": "OPS-005",
+      "quantity": 1,
+      "warehouse": "utr",
+      "placed_on": "2026-11-16",
+      "total_cents": 12900,
+      "lines": 0,
+      "delivery_note_sha256": "b15f8d1c7a5d1ee086843fb86a7ff073fdc949ed827fcd10e4e8f9050aee52a7"
+    },
+    {
+      "number": "OP-1008",
+      "status": "pending",
+      "product": "OPS-008",
+      "quantity": 1,
+      "warehouse": "ams",
+      "placed_on": "2026-11-18",
+      "total_cents": 32980,
+      "lines": 2,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1009",
+      "status": "pending",
+      "product": "OPS-004",
+      "quantity": 5,
+      "warehouse": "utr",
+      "placed_on": "2026-11-20",
+      "total_cents": 16000,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1010",
+      "status": "confirmed",
+      "product": "OPS-007",
+      "quantity": 4,
+      "warehouse": "ams",
+      "placed_on": "2026-11-23",
+      "total_cents": 9600,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1011",
+      "status": "dispatched",
+      "product": "OPS-005",
+      "quantity": 2,
+      "warehouse": "rtm",
+      "placed_on": "2026-11-24",
+      "total_cents": 25800,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1012",
+      "status": "dispatched",
+      "product": "OPS-002",
+      "quantity": 12,
+      "warehouse": "rtm",
+      "placed_on": "2026-11-25",
+      "total_cents": 22200,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1013",
+      "status": "dispatched",
+      "product": "OPS-006",
+      "quantity": 8,
+      "warehouse": "ams",
+      "placed_on": "2026-11-26",
+      "total_cents": 11920,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1014",
+      "status": "cancelled",
+      "product": "OPS-008",
+      "quantity": 1,
+      "warehouse": "utr",
+      "placed_on": "2026-11-30",
+      "total_cents": 18900,
+      "lines": 0,
+      "delivery_note_sha256": null
+    },
+    {
+      "number": "OP-1015",
+      "status": "cancelled",
+      "product": "OPS-001",
+      "quantity": 2,
+      "warehouse": "rtm",
+      "placed_on": "2026-12-01",
+      "total_cents": 69800,
+      "lines": 0,
+      "delivery_note_sha256": null
+    }
+  ]
+}

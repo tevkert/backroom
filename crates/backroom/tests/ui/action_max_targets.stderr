@@ -1,0 +1,17 @@
+error: above 100 targets an action runs on all matching records in the background: add `queued`
+  --> tests/ui/action_max_targets.rs:12:60
+   |
+12 | #[backroom::action(mutating, roles("admin"), max_targets = 500)]
+   |                                                            ^^^
+
+error: `max_targets` is 1 to 1,000
+  --> tests/ui/action_max_targets.rs:19:68
+   |
+19 | #[backroom::action(mutating, roles("admin"), queued, max_targets = 5_000)]
+   |                                                                    ^^^^^
+
+error: `max_targets` is for actions on records (`Targets<M>`)
+  --> tests/ui/action_max_targets.rs:26:68
+   |
+26 | #[backroom::action(mutating, roles("admin"), queued, max_targets = 200)]
+   |                                                                    ^^^

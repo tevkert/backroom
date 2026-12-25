@@ -1,0 +1,9 @@
+{
+  "name": "backroom-authoring-check",
+  "private": true,
+  "description": "The two packages a generated extension's tests and type check need: scripts/authoring-check installs them in a scratch consumer.",
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "typescript": "7.0.2"
+  }
+}

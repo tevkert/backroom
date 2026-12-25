@@ -1,0 +1,45 @@
+# A downstream app on backroom's public API only, outside the workspace. A change to backroom
+# that forces an edit here is a breaking change. `tests/state.rs` drives the
+# upgrade test from `BASELINE`'s state (`scripts/upgrade-test`).
+[workspace]
+
+[package]
+name = "downstream-fixture"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[lib]
+name = "fixture"
+path = "src/lib.rs"
+
+[dependencies]
+backroom = { path = "../../crates/backroom", features = ["database-sqlite", "database-postgres", "database-mysql"] }
+laravel-rust = { version = "=0.5.0", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
+schemars = { version = "1.2.3", features = ["derive", "preserve_order"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1", features = ["rt", "macros", "sync", "time"] }
+
+[dev-dependencies]
+# Only the tests read backroom's test helpers (the upgrade test's generator is one of them).
+backroom = { path = "../../crates/backroom", features = ["testing"] }
+# The headless test serves the app on a socket and runs the CLI beside it.
+tokio = { version = "1", features = ["net", "process"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.build-override]
+opt-level = 3
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

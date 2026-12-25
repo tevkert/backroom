@@ -1,0 +1,27 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "approval": null,
+    "changes": null,
+    "changes_hidden": 0,
+    "confirmation": null,
+    "queued": null,
+    "status": "dry_run",
+    "targets": {
+      "matched": 1,
+      "max_targets": 100,
+      "query": false,
+      "runnable": 1,
+      "skipped": [],
+      "titles": [
+        "Stoneware mug"
+      ]
+    }
+  }
+}

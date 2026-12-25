@@ -1,0 +1,157 @@
+{
+  "name": "if-match",
+  "about": "A record's version is its ETag. A write sent with the version it read succeeds and changes the version; the same write sent again with the old version is refused and names the current one. `If-Match: *` asks for no check; a weak tag is refused.",
+  "mounts": [
+    "bearer",
+    "session"
+  ],
+  "setup": [
+    "a record"
+  ],
+  "steps": [
+    {
+      "label": "read",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}/records/{id}"
+      },
+      "reply": {
+        "status": 200,
+        "headers": {
+          "etag": "\"{v1}\""
+        }
+      },
+      "capture": {
+        "v1": "/version"
+      }
+    },
+    {
+      "label": "write",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "headers": {
+          "If-Match": "\"{v1}\""
+        },
+        "json": {
+          "{field}": "{value}"
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "capture": {
+        "v2": "/version"
+      },
+      "facts": [
+        {
+          "at": "/version",
+          "not": "{v1}"
+        },
+        {
+          "at": "/data/{field}",
+          "is": "{value}"
+        }
+      ]
+    },
+    {
+      "label": "stale",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "headers": {
+          "If-Match": "\"{v1}\""
+        },
+        "json": {
+          "{field}": "{other_value}"
+        }
+      },
+      "reply": {
+        "status": 409
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "record_changed"
+        },
+        {
+          "at": "/error/current_version",
+          "is": "{v2}"
+        }
+      ]
+    },
+    {
+      "label": "unchanged",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}/records/{id}"
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/version",
+          "is": "{v2}"
+        },
+        {
+          "at": "/data/{field}",
+          "is": "{value}"
+        }
+      ]
+    },
+    {
+      "label": "any",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "headers": {
+          "If-Match": "*"
+        },
+        "json": {
+          "{field}": "{other_value}"
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/data/{field}",
+          "is": "{other_value}"
+        }
+      ]
+    },
+    {
+      "label": "weak",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "headers": {
+          "If-Match": "W/\"{v2}\""
+        },
+        "json": {
+          "{field}": "{value}"
+        }
+      },
+      "reply": {
+        "status": 422
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "validation_failed"
+        },
+        {
+          "at": "/error/fields/If-Match",
+          "present": true
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Sends `If-Match: \"<version>\"` with the version it read, and treats `409 record_changed` as a conflict to resolve against `current_version`.",
+    "cli": "Sends `--if-version` as `If-Match: \"<version>\"`; on `409 record_changed` it prints the envelope, `current_version` included.",
+    "agents": "Send `expected_version` to the update tool; a stale one is the same `record_changed` error inside `structuredContent`."
+  }
+}

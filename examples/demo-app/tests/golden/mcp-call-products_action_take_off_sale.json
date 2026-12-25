@@ -1,0 +1,26 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    },
+    {
+      "text": "Open in panel: http://localhost/admin/resources/products/records/900",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "download": null,
+    "message": "1 off sale.",
+    "open": null,
+    "panel_url": "http://localhost/admin/resources/products/records/900",
+    "result": {
+      "changed": 1
+    },
+    "status": "completed",
+    "tone": "positive",
+    "view": null,
+    "visit": null
+  }
+}

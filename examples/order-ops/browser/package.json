@@ -1,0 +1,18 @@
+{
+  "name": "order-ops-browser",
+  "private": true,
+  "description": "The showcase's browser job: the built app in Chromium, current and frozen extensions, CSP, recovery and a negative control; and the demo's schema and banner reads past the HTTP cache its forms' refusals and its assistant.",
+  "type": "module",
+  "scripts": {
+    "native": "node native.mjs",
+    "http-cache": "node http-cache.mjs",
+    "forms": "node forms.mjs",
+    "assistant": "node assistant.mjs",
+    "check": "node --test app-env.test.mjs evidence.test.mjs && node check.mjs",
+    "walkthrough": "node check.mjs --walkthrough"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.65.2"
+  }
+}

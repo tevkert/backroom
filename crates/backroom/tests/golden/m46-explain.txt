@@ -1,0 +1,102 @@
+tickets as human [ops] on api (hypothetical)
+
+Operations
+  list          allowed
+  get           allowed
+  create        denied   policy: no rule matches `Create` for human [ops]
+      + store: the store creates records
+      + required_fields: every required field is writable or filled by the server
+     >- policy: no rule matches `Create` for human [ops]
+      - access_hook: `access` returned `Deny` for `Create`
+  update        denied   access_hook: `access` returned `Deny` for `Update` (the policy decided `Allow`)
+      + store: the store updates records
+      + field: readable
+      + field: writable on update
+      + policy: `allow` for roles [ops] matches `Update`
+     >- access_hook: `access` returned `Deny` for `Update` (the policy decided `Allow`)
+  delete        denied   policy: no rule matches `Delete` for human [ops]
+      + store: the store deletes records
+     >- policy: no rule matches `Delete` for human [ops]
+      - access_hook: `access` returned `Deny` for `Delete`
+  duplicate     denied   policy: no rule matches `Create` for human [ops]
+      + store: the store creates records
+      + required_fields: every required field is writable or filled by the server
+     >- policy: no rule matches `Create` for human [ops]
+      - access_hook: `access` returned `Deny` for `Create`
+  export        allowed
+  restore       denied   policy: no rule matches `Restore` for human [ops]
+     >- policy: no rule matches `Restore` for human [ops]
+      - access_hook: `access` returned `Deny` for `Restore`
+  force_delete  denied   policy: no rule matches `ForceDelete` for human [ops]
+     >- policy: no rule matches `ForceDelete` for human [ops]
+      - access_hook: `access` returned `Deny` for `ForceDelete`
+
+Fields (read / create / update)
+  title       allowed / allowed / allowed
+  status      allowed / allowed / allowed
+  team        allowed / allowed / allowed
+  note        allowed / denied / allowed   create: field: hidden on create
+    create
+      + field: readable
+     >- field: hidden on create
+  pin         denied / allowed / allowed   read: field: write-only
+    read
+     >- field: write-only
+  id          allowed / denied / denied    create: field: read-only; update: field: read-only
+    create
+     >- field: read-only
+    update
+     >- field: read-only
+  author_id   allowed / allowed / allowed
+  deleted_at  allowed / denied / denied    create: field: read-only; update: field: read-only
+    create
+     >- field: read-only
+    update
+     >- field: read-only
+
+Actions
+  close          advertised allowed; run conditional  can_run: `can_run` decides per record (reads status) [revision 1]
+    run
+      + roles: `close`'s roles admit the actor
+      + policy: `allow` for roles [ops] matches `Action(close)`
+      + access_hook: `access` returned `Allow` for `Action(close)`
+      + policy: `allow` for roles [ops] matches `Get`
+      + access_hook: `access` returned `Allow` for `Get`
+     >? can_run: `can_run` decides per record (reads status)
+      + approval: runs without approval
+      + queue: runs in the request
+  refund         advertised denied; run denied        roles: `refund`'s roles don't admit the actor [revision 1]
+    advertised
+     >- roles: `refund`'s roles don't admit the actor
+    run
+     >- roles: `refund`'s roles don't admit the actor
+  rebuild        advertised denied; run denied        roles: `rebuild`'s roles don't admit the actor [revision 1]
+    advertised
+     >- roles: `rebuild`'s roles don't admit the actor
+    run
+     >- roles: `rebuild`'s roles don't admit the actor
+  reveal_key     advertised denied; run denied        roles: `reveal_key`'s roles don't admit the actor [revision 1]
+    advertised
+     >- roles: `reveal_key`'s roles don't admit the actor
+    run
+     >- roles: `reveal_key`'s roles don't admit the actor
+  escalate       advertised denied; run denied        roles: `escalate`'s roles don't admit the actor [revision 1]
+    advertised
+     >- roles: `escalate`'s roles don't admit the actor
+    run
+     >- roles: `escalate`'s roles don't admit the actor
+  @restore       advertised denied; run denied        policy: no rule matches `Restore` for human [ops] [revision 1]
+    advertised
+     >- policy: no rule matches `Restore` for human [ops]
+      - access_hook: `access` returned `Deny` for `Restore`
+    run
+     >- policy: no rule matches `Restore` for human [ops]
+      - access_hook: `access` returned `Deny` for `Restore`
+  @force_delete  advertised denied; run denied        policy: no rule matches `ForceDelete` for human [ops] [revision 1]
+    advertised
+     >- policy: no rule matches `ForceDelete` for human [ops]
+      - access_hook: `access` returned `Deny` for `ForceDelete`
+    run
+     >- policy: no rule matches `ForceDelete` for human [ops]
+      - access_hook: `access` returned `Deny` for `ForceDelete`
+

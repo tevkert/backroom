@@ -1,0 +1,102 @@
+{
+  "name": "nulls",
+  "about": "`null` clears a nullable field; a write without the key leaves it as it was. A reply key the schema doesn't require may be absent, but it is never `null` unless its type allows it.",
+  "mounts": [
+    "bearer"
+  ],
+  "setup": [
+    "a record"
+  ],
+  "steps": [
+    {
+      "label": "set",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "json": {
+          "{nullable_field}": "{note}"
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/data/{nullable_field}",
+          "is": "{note}"
+        }
+      ]
+    },
+    {
+      "label": "keep",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "json": {
+          "{field}": "{value}"
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/data/{nullable_field}",
+          "is": "{note}"
+        },
+        {
+          "at": "/data/{field}",
+          "is": "{value}"
+        }
+      ]
+    },
+    {
+      "label": "clear",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "json": {
+          "{nullable_field}": null
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/data/{nullable_field}",
+          "is": null
+        }
+      ]
+    },
+    {
+      "label": "read",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}/records/{id}"
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/data/{nullable_field}",
+          "is": null
+        },
+        {
+          "at": "/data/{field}",
+          "is": "{value}"
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Sends `null` for a cleared field and leaves untouched fields out of a write.",
+    "cli": "Sends the JSON it is given.",
+    "agents": "Send `null` to clear; leave a key out to keep it."
+  },
+  "unchecked": [
+    "spa",
+    "cli"
+  ]
+}

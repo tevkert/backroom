@@ -1,0 +1,11 @@
+error: give one of `can_run` and `can_run_if`
+  --> tests/ui/action_can_run_if.rs:24:5
+   |
+24 |     can_run_if(titled, Article::title)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: a standalone action has no records for `can_run_if`
+  --> tests/ui/action_can_run_if.rs:31:68
+   |
+31 | #[backroom::action(read_only, roles("admin"), standalone(Article), can_run_if(titled, Article::title))]
+   |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

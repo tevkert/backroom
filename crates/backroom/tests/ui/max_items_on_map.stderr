@@ -1,0 +1,13 @@
+error[E0599]: the method `max_items` exists for struct `FieldPatch<'_, Article, laravel::db::Json<BTreeMap<std::string::String, std::string::String>>>`, but its trait bounds were not satisfied
+  --> tests/ui/max_items_on_map.rs:17:38
+   |
+17 |         f.field(Article::attributes).max_items(3);
+   |                                      ^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+  ::: $CARGO/laravel-rust-database-$VERSION/src/db/json.rs
+   |
+   | pub struct Json<T>(pub T);
+   | ------------------ doesn't satisfy `_: ItemsColumn`
+   |
+   = note: the following trait bounds were not satisfied:
+           `laravel::db::Json<BTreeMap<std::string::String, std::string::String>>: ItemsColumn`

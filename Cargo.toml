@@ -1,0 +1,52 @@
+[workspace]
+resolver = "3"
+members = ["crates/backroom", "crates/backroom-macros", "crates/backroom-cli", "crates/backroom-cli-brand-fixture", "crates/backroom-test-support", "crates/backroom-contract", "examples/demo-app", "examples/order-ops", "crates/backroom-docs"]
+# Its own workspace: a downstream app on the public API only.
+exclude = ["fixtures/downstream-app"]
+
+[workspace.package]
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+repository = "https://github.com/tevkert/backroom"
+
+[workspace.dependencies]
+laravel-rust = { version = "=0.5.0", default-features = false }
+rmcp = { version = "3.12.0", default-features = false, features = ["server", "transport-streamable-http-server", "schemars"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+schemars = { version = "1.2.3", features = ["derive", "preserve_order"] }
+jiff = { version = "1.0", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+futures = "0.3"
+sha2 = "0.10"
+hex = "0.4"
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "2"
+tracing = "0.1"
+tokio = { version = "1", features = ["rt", "macros", "sync"] }
+# CLDR plural forms for the text the server translates (ICU4X, already in the tree).
+icu_plurals = "2.4"
+icu_locale_core = "2.4"
+# The numbers Laravel accepts after `=` in a plural form.
+fixed_decimal = "0.7"
+
+# Line numbers in backtraces for our crates, no debug info for dependencies: much smaller and faster
+# builds (nobody steps through dependencies in a debugger here).
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# Optimize proc-macros and build scripts so expanding `#[laravel::test]`, `#[derive(Admin)]`,
+# `schemars`, and `serde` across 1,400+ tests runs at full speed (cached by sccache).
+[profile.dev.build-override]
+opt-level = 3
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

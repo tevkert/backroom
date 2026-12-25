@@ -1,0 +1,17 @@
+error: there's no `#[input]` parameter `levle`
+  --> tests/ui/action_input_ergonomics.rs:20:54
+   |
+20 | #[backroom::action(mutating, roles("admin"), options(levle = levels))]
+   |                                                      ^^^^^
+
+error: `long_text` goes on a `String` or `Option<String>` input; use `LongText` for anything else
+  --> tests/ui/action_input_ergonomics.rs:28:57
+   |
+28 | async fn long_number(targets: Targets<Article>, #[input(long_text)] count: i64) -> backroom::Result<ActionResponse> {
+   |                                                         ^^^^^^^^^
+
+error: a standalone action has no record to prefill its input from
+  --> tests/ui/action_input_ergonomics.rs:34:67
+   |
+34 | #[backroom::action(mutating, roles("admin"), standalone(Article), prefill = suggest)]
+   |                                                                   ^^^^^^^^^^^^^^^^^

@@ -1,0 +1,338 @@
+backroom_action_keys
+  action_name varchar(128) not null utf8mb4_0900_ai_ci
+  actor_id varchar(128) not null utf8mb4_0900_bin
+  actor_kind varchar(16) not null utf8mb4_0900_ai_ci
+  claim_id varchar(64) null utf8mb4_0900_bin
+  created_at datetime(6) not null
+  created_record_id text null utf8mb4_0900_ai_ci
+  finished_at datetime(6) null
+  idempotency_key varchar(128) not null utf8mb4_0900_bin
+  on_behalf_of varchar(128) null utf8mb4_0900_bin
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  receipt varchar(80) not null utf8mb4_0900_ai_ci
+  request_hash varchar(64) not null utf8mb4_0900_ai_ci
+  resource_slug varchar(128) not null utf8mb4_0900_ai_ci
+  reveal_label varchar(80) null utf8mb4_0900_ai_ci
+  state varchar(16) null utf8mb4_0900_ai_ci
+  tenant varchar(64) null utf8mb4_0900_bin
+  primary (panel, actor_kind, actor_id, resource_slug, action_name, idempotency_key)
+backroom_actor_tenants
+  actor_id varchar(128) not null utf8mb4_0900_bin
+  actor_kind varchar(16) not null utf8mb4_0900_bin
+  created_at datetime(6) not null
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  tenant varchar(64) null utf8mb4_0900_bin
+  primary (panel, actor_kind, actor_id)
+backroom_approvals
+  action_name varchar(128) not null utf8mb4_0900_ai_ci
+  approved_by_id varchar(128) null utf8mb4_0900_bin
+  approver_roles json not null
+  confirm_by_id varchar(128) null utf8mb4_0900_bin
+  contract_json text null utf8mb4_0900_ai_ci
+  created_at datetime(6) not null
+  decided_at datetime(6) null
+  decision_reason text null utf8mb4_0900_ai_ci
+  diff_preview json null
+  expires_at datetime(6) not null
+  id varchar(64) not null utf8mb4_0900_ai_ci
+  idempotency_key varchar(128) not null utf8mb4_0900_bin
+  input json not null
+  locale text null utf8mb4_0900_ai_ci
+  on_behalf_of varchar(128) null utf8mb4_0900_bin
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  request_hash varchar(64) not null utf8mb4_0900_ai_ci
+  request_reason text null utf8mb4_0900_ai_ci
+  requested_by_id varchar(128) not null utf8mb4_0900_bin
+  requested_by_kind varchar(16) not null utf8mb4_0900_ai_ci
+  requested_roles json not null
+  requested_token_id varchar(64) null utf8mb4_0900_ai_ci
+  resource_slug varchar(128) not null utf8mb4_0900_ai_ci
+  result json null
+  run_id varchar(64) null utf8mb4_0900_ai_ci
+  side_effect varchar(16) not null utf8mb4_0900_ai_ci
+  status varchar(16) not null utf8mb4_0900_ai_ci
+  surface varchar(16) null utf8mb4_0900_ai_ci
+  target_etag varchar(64) not null utf8mb4_0900_ai_ci
+  target_hashes_json longtext null utf8mb4_0900_ai_ci
+  target_ids json not null
+  target_query text null utf8mb4_0900_ai_ci
+  tenant varchar(64) null utf8mb4_0900_bin
+  trace_id varchar(64) null utf8mb4_0900_ai_ci
+  index idx_backroom_approvals_confirm_by_status (confirm_by_id, status)
+  index idx_backroom_approvals_newest (created_at, id)
+  index idx_backroom_approvals_on_behalf_of_status (on_behalf_of, status)
+  index idx_backroom_approvals_status_exp (status, expires_at)
+  index idx_backroom_approvals_tenant_status (tenant, status)
+  primary (id)
+  unique uq_backroom_approvals_panel_resource_key (panel, requested_by_kind, requested_by_id, resource_slug, action_name, idempotency_key)
+backroom_artifacts
+  action_name varchar(128) not null utf8mb4_0900_ai_ci
+  created_at datetime(6) not null
+  expires_at datetime(6) not null
+  id varchar(64) not null utf8mb4_0900_bin
+  impersonation_id varchar(64) null utf8mb4_0900_bin
+  panel varchar(128) not null utf8mb4_0900_bin
+  requested_by_id varchar(128) not null utf8mb4_0900_bin
+  requested_by_kind varchar(16) not null utf8mb4_0900_ai_ci
+  resource_slug varchar(128) not null utf8mb4_0900_ai_ci
+  side_effect varchar(16) not null utf8mb4_0900_ai_ci
+  target_ids_json text not null utf8mb4_0900_ai_ci
+  tenant varchar(64) null utf8mb4_0900_bin
+  index idx_backroom_artifacts_expires (expires_at)
+  primary (id)
+backroom_audit_logs
+  access_mode varchar(16) null utf8mb4_0900_ai_ci
+  action_name varchar(128) null utf8mb4_0900_ai_ci
+  actor_id varchar(128) not null utf8mb4_0900_bin
+  actor_kind varchar(16) not null utf8mb4_0900_ai_ci
+  after json null
+  approved_by_id varchar(128) null utf8mb4_0900_ai_ci
+  before json null
+  created_at datetime(6) not null
+  event varchar(64) not null utf8mb4_0900_ai_ci
+  id varchar(64) not null utf8mb4_0900_ai_ci
+  impersonator_id varchar(128) null utf8mb4_0900_bin
+  on_behalf_of varchar(128) null utf8mb4_0900_bin
+  outcome varchar(24) not null utf8mb4_0900_ai_ci
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  record_id varchar(128) null utf8mb4_0900_bin
+  requested_by_id varchar(128) null utf8mb4_0900_ai_ci
+  requested_by_kind varchar(16) null utf8mb4_0900_ai_ci
+  resource_slug varchar(128) null utf8mb4_0900_ai_ci
+  subject_id varchar(128) null utf8mb4_0900_bin
+  subject_title varchar(255) null utf8mb4_0900_ai_ci
+  surface varchar(16) not null utf8mb4_0900_ai_ci
+  token_id varchar(64) null utf8mb4_0900_ai_ci
+  trace_id varchar(64) not null utf8mb4_0900_ai_ci
+  index idx_backroom_audit_logs_actor_newest (actor_id, created_at, id)
+  index idx_backroom_audit_logs_impersonator (impersonator_id)
+  index idx_backroom_audit_logs_newest (created_at, id)
+  index idx_backroom_audit_logs_on_behalf_of (on_behalf_of)
+  index idx_backroom_audit_logs_resource_newest (resource_slug, created_at, id)
+  index idx_backroom_audit_resource (resource_slug, record_id)
+  index idx_backroom_audit_subject (resource_slug, subject_id)
+  primary (id)
+backroom_impersonations
+  end_reason varchar(32) null utf8mb4_0900_ai_ci
+  ended_at datetime(6) null
+  expires_at datetime(6) not null
+  id varchar(64) not null utf8mb4_0900_bin
+  impersonator_id varchar(128) not null utf8mb4_0900_bin
+  live_key varchar(200) null utf8mb4_0900_bin
+  login_id varchar(128) not null utf8mb4_0900_bin
+  panel varchar(128) not null utf8mb4_0900_bin
+  session_hash varchar(64) not null utf8mb4_0900_bin
+  source_panel varchar(128) null utf8mb4_0900_ai_ci
+  started_at datetime(6) not null
+  target_id varchar(128) not null utf8mb4_0900_bin
+  target_key varchar(128) not null utf8mb4_0900_bin
+  target_tenant varchar(64) null utf8mb4_0900_bin
+  tenant varchar(64) null utf8mb4_0900_bin
+  writes tinyint(1) not null default 0
+  index idx_backroom_impersonations_expiry (expires_at)
+  index idx_backroom_impersonations_session (session_hash)
+  primary (id)
+  unique uq_backroom_impersonations_live (live_key)
+backroom_notification_reads
+  actor_id varchar(128) not null utf8mb4_0900_bin
+  actor_kind varchar(16) not null utf8mb4_0900_ai_ci
+  batch varchar(64) null utf8mb4_0900_ai_ci
+  notification_id varchar(64) not null utf8mb4_0900_ai_ci
+  read_at datetime(6) not null
+  primary (actor_kind, actor_id, notification_id)
+backroom_notification_recipients
+  created_at datetime(6) not null
+  kind varchar(8) not null utf8mb4_0900_bin
+  notification_id varchar(64) not null utf8mb4_0900_ai_ci
+  value varchar(128) not null utf8mb4_0900_bin
+  primary (kind, value, created_at, notification_id)
+backroom_notifications
+  approval_id varchar(64) null utf8mb4_0900_bin
+  body text null utf8mb4_0900_ai_ci
+  body_i18n text null utf8mb4_0900_ai_ci
+  created_at datetime(6) not null
+  dedupe_key varchar(64) null utf8mb4_0900_bin
+  id varchar(64) not null utf8mb4_0900_ai_ci
+  link_json text null utf8mb4_0900_ai_ci
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  run_id varchar(64) null utf8mb4_0900_ai_ci
+  sender_id varchar(128) null utf8mb4_0900_bin
+  sender_kind varchar(16) null utf8mb4_0900_ai_ci
+  tenant varchar(64) null utf8mb4_0900_bin
+  title varchar(200) not null utf8mb4_0900_ai_ci
+  title_i18n text null utf8mb4_0900_ai_ci
+  tone varchar(16) not null utf8mb4_0900_ai_ci
+  trace_id varchar(64) not null utf8mb4_0900_ai_ci
+  index idx_backroom_notifications_approval (approval_id)
+  index idx_backroom_notifications_run (run_id)
+  primary (id)
+  unique uq_backroom_notifications_dedupe (dedupe_key)
+backroom_oauth_clients
+  auth_method varchar(32) not null utf8mb4_0900_ai_ci
+  created_at datetime(6) not null
+  id varchar(64) not null utf8mb4_0900_bin
+  last_used_at datetime(6) null
+  name varchar(128) not null utf8mb4_0900_ai_ci
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  redirect_uris_json text not null utf8mb4_0900_ai_ci
+  secret_hash varchar(64) null utf8mb4_0900_bin
+  source varchar(64) null utf8mb4_0900_ai_ci
+  index idx_backroom_oauth_clients_used (last_used_at)
+  primary (id)
+backroom_oauth_flows
+  access_mode varchar(16) null utf8mb4_0900_ai_ci
+  client_id varchar(64) null utf8mb4_0900_bin
+  code_challenge varchar(64) null utf8mb4_0900_bin
+  consumed_at datetime(6) null
+  created_at datetime(6) not null
+  expires_at datetime(6) not null
+  id varchar(64) not null utf8mb4_0900_bin
+  kind varchar(16) not null utf8mb4_0900_ai_ci
+  label varchar(100) null utf8mb4_0900_ai_ci
+  owner_id varchar(128) null utf8mb4_0900_bin
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  redirect_uri text null utf8mb4_0900_ai_ci
+  resource varchar(16) null utf8mb4_0900_ai_ci
+  secret_hash varchar(64) not null utf8mb4_0900_bin
+  target_json text null utf8mb4_0900_ai_ci
+  token_id varchar(64) null utf8mb4_0900_bin
+  ttl_seconds bigint null
+  index idx_backroom_oauth_flows_client (client_id)
+  index idx_backroom_oauth_flows_expiry (expires_at)
+  primary (id)
+  unique uq_backroom_oauth_flows_secret (secret_hash)
+backroom_quotas
+  actor_id varchar(128) not null utf8mb4_0900_bin
+  actor_kind varchar(16) not null utf8mb4_0900_ai_ci
+  count bigint not null
+  name varchar(32) not null utf8mb4_0900_ai_ci
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  window_start bigint not null
+  primary (panel, actor_kind, actor_id, name, window_start)
+backroom_runs
+  action_name varchar(128) not null utf8mb4_0900_ai_ci
+  approval_id varchar(64) null utf8mb4_0900_ai_ci
+  approved_at datetime(6) null
+  approved_by_id varchar(128) null utf8mb4_0900_bin
+  approved_by_kind varchar(16) null utf8mb4_0900_ai_ci
+  approved_target_etag varchar(64) null utf8mb4_0900_ai_ci
+  approver_roles_json text null utf8mb4_0900_ai_ci
+  attempt int not null default 0
+  cancel_requested_at datetime(6) null
+  cancel_requested_by_id varchar(128) null utf8mb4_0900_bin
+  cancel_requested_by_kind varchar(16) null utf8mb4_0900_ai_ci
+  contract_json text null utf8mb4_0900_ai_ci
+  dispatch_seq int not null default 1
+  dispatched_at datetime(6) not null
+  error_json text null utf8mb4_0900_ai_ci
+  finished_at datetime(6) null
+  grant_kind varchar(16) not null default none utf8mb4_0900_ai_ci
+  heartbeat_at datetime(6) null
+  id varchar(64) not null utf8mb4_0900_ai_ci
+  idempotency_key varchar(128) not null utf8mb4_0900_bin
+  input_json text not null utf8mb4_0900_ai_ci
+  locale text null utf8mb4_0900_ai_ci
+  matched_count int null
+  note varchar(200) null utf8mb4_0900_ai_ci
+  on_behalf_of varchar(128) null utf8mb4_0900_bin
+  outcomes_json text null utf8mb4_0900_ai_ci
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  progress_done int not null default 0
+  progress_failed int not null default 0
+  progress_skipped int not null default 0
+  progress_total int null
+  queue_connection varchar(64) null utf8mb4_0900_ai_ci
+  queue_name varchar(64) null utf8mb4_0900_ai_ci
+  queued_at datetime(6) not null
+  request_hash varchar(64) not null utf8mb4_0900_ai_ci
+  requested_by_id varchar(128) not null utf8mb4_0900_bin
+  requested_by_kind varchar(16) not null utf8mb4_0900_ai_ci
+  requested_roles_json text not null utf8mb4_0900_ai_ci
+  requested_token_id varchar(64) null utf8mb4_0900_ai_ci
+  resource_slug varchar(128) not null utf8mb4_0900_ai_ci
+  result_json text null utf8mb4_0900_ai_ci
+  side_effect varchar(16) not null utf8mb4_0900_ai_ci
+  start_by datetime(6) not null
+  started_at datetime(6) null
+  status varchar(16) not null utf8mb4_0900_ai_ci
+  surface varchar(16) not null utf8mb4_0900_ai_ci
+  target_hashes_json longtext null utf8mb4_0900_ai_ci
+  target_ids_json text not null utf8mb4_0900_ai_ci
+  target_query_json text null utf8mb4_0900_ai_ci
+  tenant varchar(64) null utf8mb4_0900_bin
+  timeout_seconds int not null
+  trace_id varchar(64) not null utf8mb4_0900_ai_ci
+  index idx_backroom_runs_approval (approval_id)
+  index idx_backroom_runs_newest (queued_at, id)
+  index idx_backroom_runs_on_behalf_of (on_behalf_of)
+  index idx_backroom_runs_requester (requested_by_kind, requested_by_id, status)
+  index idx_backroom_runs_status (status, dispatched_at)
+  index idx_backroom_runs_tenant_status (tenant, status)
+  primary (id)
+  unique uq_backroom_runs_panel_request (panel, requested_by_kind, requested_by_id, resource_slug, action_name, idempotency_key)
+backroom_tokens
+  access_mode varchar(16) not null default full utf8mb4_0900_ai_ci
+  actor_id varchar(128) not null utf8mb4_0900_bin
+  actor_kind varchar(16) not null utf8mb4_0900_ai_ci
+  claims_json text null utf8mb4_0900_ai_ci
+  created_at datetime(6) not null
+  created_by_id varchar(128) not null utf8mb4_0900_ai_ci
+  expires_at datetime(6) null
+  id varchar(64) not null utf8mb4_0900_ai_ci
+  last_used_at datetime(6) null
+  name varchar(128) not null utf8mb4_0900_ai_ci
+  oauth_client_id varchar(64) null utf8mb4_0900_bin
+  oauth_resource varchar(16) null utf8mb4_0900_ai_ci
+  on_behalf_of varchar(128) null utf8mb4_0900_bin
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  read_only tinyint(1) not null default 0
+  revoked_at datetime(6) null
+  roles json not null
+  token_hash varchar(64) not null utf8mb4_0900_bin
+  token_prefix varchar(16) not null utf8mb4_0900_ai_ci
+  tripped_at datetime(6) null
+  tripped_mode varchar(16) null utf8mb4_0900_ai_ci
+  tripped_reason varchar(128) null utf8mb4_0900_ai_ci
+  tripped_trace varchar(64) null utf8mb4_0900_ai_ci
+  index idx_backroom_tokens_oauth_client (oauth_client_id)
+  index idx_backroom_tokens_on_behalf_of (on_behalf_of)
+  primary (id)
+  unique backroom_tokens_token_hash_unique (token_hash)
+backroom_uploads
+  actor_id varchar(128) not null utf8mb4_0900_bin
+  actor_kind varchar(16) not null utf8mb4_0900_ai_ci
+  attached_at datetime(6) null
+  claim int not null default 0
+  claimed_at datetime(6) null
+  client_name varchar(255) not null utf8mb4_0900_ai_ci
+  content_type varchar(127) not null utf8mb4_0900_ai_ci
+  created_at datetime(6) not null
+  deadline datetime(6) not null
+  destination varchar(32) not null utf8mb4_0900_bin
+  disk varchar(64) not null utf8mb4_0900_bin
+  id varchar(64) not null utf8mb4_0900_ai_ci
+  impersonation_id varchar(64) null utf8mb4_0900_bin
+  object_hash varchar(64) not null utf8mb4_0900_bin
+  object_key varchar(1024) not null utf8mb4_0900_bin
+  panel varchar(128) not null default main utf8mb4_0900_bin
+  parent varchar(255) not null utf8mb4_0900_bin
+  purge_after datetime(6) null
+  purpose varchar(16) not null default field utf8mb4_0900_bin
+  record_key varchar(128) null utf8mb4_0900_bin
+  resource varchar(128) not null utf8mb4_0900_ai_ci
+  size bigint not null
+  status varchar(16) not null utf8mb4_0900_ai_ci
+  target varchar(128) not null utf8mb4_0900_ai_ci
+  tenant varchar(64) null utf8mb4_0900_bin
+  token_hash varchar(64) not null utf8mb4_0900_bin
+  tombstone tinyint(1) not null default 0
+  index idx_backroom_uploads_artifacts_due (purpose, status, deadline)
+  index idx_backroom_uploads_due (disk, destination, status, deadline)
+  index idx_backroom_uploads_inputs_due (purpose, status, purge_after)
+  index idx_backroom_uploads_prefix (status, resource, target, parent)
+  index idx_backroom_uploads_purpose (record_key, purpose, status)
+  index idx_backroom_uploads_record (resource, target, record_key)
+  index idx_backroom_uploads_tombstones (tombstone, claimed_at)
+  primary (id)
+  unique uq_backroom_uploads_object (object_hash)
+  unique uq_backroom_uploads_token (token_hash)

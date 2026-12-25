@@ -1,0 +1,5 @@
+number,product_id,customer_email,quantity,total_cents,placed_on
+IMP-1001,1,ines@example.com,2,0,2026-12-01
+IMP-1002,2,omar@example.com,1,0,2026-12-02
+IMP-1003,3,ines@example.com,3,0,2026-12-03
+IMP-1004,1,omar@example.com,120,0,2026-12-04

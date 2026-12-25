@@ -1,0 +1,240 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "number": "OP-1015",
+      "customer": "Delta Hardware",
+      "warehouse": "rtm",
+      "status": "cancelled",
+      "placed_on": "2026-12-01",
+      "total_cents": 69800
+    },
+    {
+      "id": 2,
+      "number": "OP-1014",
+      "customer": "Canal Street Cafe",
+      "warehouse": "utr",
+      "status": "cancelled",
+      "placed_on": "2026-11-30",
+      "total_cents": 18900
+    },
+    {
+      "id": 3,
+      "number": "OP-1013",
+      "customer": "Tulip Florists",
+      "warehouse": "ams",
+      "status": "dispatched",
+      "placed_on": "2026-11-26",
+      "total_cents": 11920
+    },
+    {
+      "id": 4,
+      "number": "OP-1012",
+      "customer": "Harbor Supplies",
+      "warehouse": "rtm",
+      "status": "dispatched",
+      "placed_on": "2026-11-25",
+      "total_cents": 22200
+    },
+    {
+      "id": 5,
+      "number": "OP-1011",
+      "customer": "Northwind Traders",
+      "warehouse": "rtm",
+      "status": "dispatched",
+      "placed_on": "2026-11-24",
+      "total_cents": 25800
+    },
+    {
+      "id": 6,
+      "number": "OP-1010",
+      "customer": "Bicycle Works",
+      "warehouse": "ams",
+      "status": "confirmed",
+      "placed_on": "2026-11-23",
+      "total_cents": 9600
+    },
+    {
+      "id": 7,
+      "number": "OP-1009",
+      "customer": "Lighthouse Books",
+      "warehouse": "utr",
+      "status": "pending",
+      "placed_on": "2026-11-20",
+      "total_cents": 16000
+    },
+    {
+      "id": 8,
+      "number": "OP-1008",
+      "customer": "Dune Outfitters",
+      "warehouse": "ams",
+      "status": "pending",
+      "placed_on": "2026-11-18",
+      "total_cents": 32980
+    },
+    {
+      "id": 9,
+      "number": "OP-1007",
+      "customer": "Windmill Bakery",
+      "warehouse": "utr",
+      "status": "confirmed",
+      "placed_on": "2026-11-16",
+      "total_cents": 12900
+    },
+    {
+      "id": 10,
+      "number": "OP-1006",
+      "customer": "Delta Hardware",
+      "warehouse": "rtm",
+      "status": "confirmed",
+      "placed_on": "2026-11-13",
+      "total_cents": 39800
+    },
+    {
+      "id": 11,
+      "number": "OP-1005",
+      "customer": "Tulip Florists",
+      "warehouse": "ams",
+      "status": "confirmed",
+      "placed_on": "2026-11-11",
+      "total_cents": 4800
+    },
+    {
+      "id": 12,
+      "number": "OP-1004",
+      "customer": "Polder Logistics",
+      "warehouse": "rtm",
+      "status": "confirmed",
+      "placed_on": "2026-11-09",
+      "total_cents": 34900
+    },
+    {
+      "id": 13,
+      "number": "OP-1003",
+      "customer": "Canal Street Cafe",
+      "warehouse": "utr",
+      "status": "pending",
+      "placed_on": "2026-11-06",
+      "total_cents": 4470
+    },
+    {
+      "id": 14,
+      "number": "OP-1002",
+      "customer": "Harbor Supplies",
+      "warehouse": "rtm",
+      "status": "pending",
+      "placed_on": "2026-11-04",
+      "total_cents": 32000
+    },
+    {
+      "id": 15,
+      "number": "OP-1001",
+      "customer": "Northwind Traders",
+      "warehouse": "ams",
+      "status": "pending",
+      "placed_on": "2026-11-02",
+      "total_cents": 7400
+    }
+  ],
+  "page": 1,
+  "per_page": 25,
+  "total": null,
+  "has_more": false,
+  "has_more_exact": true,
+  "total_exact": false,
+  "row_actions": {
+    "15": {
+      "cancel": null,
+      "confirm": null,
+      "dispatch": "Not while Status is Pending."
+    },
+    "6": {
+      "cancel": null,
+      "confirm": "Not while Status is Confirmed.",
+      "dispatch": null
+    },
+    "5": {
+      "cancel": "Not while Status is Dispatched.",
+      "confirm": "Not while Status is Dispatched.",
+      "dispatch": "Not while Status is Dispatched."
+    },
+    "4": {
+      "cancel": "Not while Status is Dispatched.",
+      "confirm": "Not while Status is Dispatched.",
+      "dispatch": "Not while Status is Dispatched."
+    },
+    "3": {
+      "cancel": "Not while Status is Dispatched.",
+      "confirm": "Not while Status is Dispatched.",
+      "dispatch": "Not while Status is Dispatched."
+    },
+    "2": {
+      "cancel": "Not while Status is Cancelled.",
+      "confirm": "Not while Status is Cancelled.",
+      "dispatch": "Not while Status is Cancelled."
+    },
+    "1": {
+      "cancel": "Not while Status is Cancelled.",
+      "confirm": "Not while Status is Cancelled.",
+      "dispatch": "Not while Status is Cancelled."
+    },
+    "14": {
+      "cancel": null,
+      "confirm": null,
+      "dispatch": "Not while Status is Pending."
+    },
+    "13": {
+      "cancel": null,
+      "confirm": null,
+      "dispatch": "Not while Status is Pending."
+    },
+    "12": {
+      "cancel": null,
+      "confirm": "Not while Status is Confirmed.",
+      "dispatch": null
+    },
+    "11": {
+      "cancel": null,
+      "confirm": "Not while Status is Confirmed.",
+      "dispatch": null
+    },
+    "10": {
+      "cancel": null,
+      "confirm": "Not while Status is Confirmed.",
+      "dispatch": null
+    },
+    "9": {
+      "cancel": null,
+      "confirm": "Not while Status is Confirmed.",
+      "dispatch": null
+    },
+    "8": {
+      "cancel": null,
+      "confirm": null,
+      "dispatch": "Not while Status is Pending."
+    },
+    "7": {
+      "cancel": null,
+      "confirm": null,
+      "dispatch": "Not while Status is Pending."
+    }
+  },
+  "labels": {},
+  "versions": {
+    "15": "v1",
+    "6": "v2",
+    "5": "v3",
+    "4": "v4",
+    "3": "v5",
+    "2": "v6",
+    "1": "v7",
+    "14": "v8",
+    "13": "v9",
+    "12": "v10",
+    "11": "v11",
+    "10": "v12",
+    "9": "v13",
+    "8": "v14",
+    "7": "v15"
+  }
+}

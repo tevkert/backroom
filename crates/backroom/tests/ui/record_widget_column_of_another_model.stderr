@@ -1,0 +1,16 @@
+error[E0308]: mismatched types
+  --> tests/ui/record_widget_column_of_another_model.rs:18:27
+   |
+18 | #[backroom::widget(record(Comment::body), roles("admin"))]
+   | --------------------------^^^^^^^^^^^^^-------------------
+   | |                         |
+   | |                         expected `Column<Article, _>`, found `Column<Comment, String>`
+   | arguments to this function are incorrect
+   |
+   = note: expected struct `Column<Article, _>`
+              found struct `Column<Comment, std::string::String>`
+note: function defined here
+  --> src/record_widget.rs
+   |
+   | pub const fn column<M, T>(column: Column<M, T>) -> &'static str {
+   |              ^^^^^^

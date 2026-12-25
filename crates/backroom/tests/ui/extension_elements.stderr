@@ -1,0 +1,53 @@
+error: element `picker` needs a `-`, as every custom element name does
+  --> tests/ui/extension_elements.rs:17:46
+   |
+17 | #[backroom::widget(roles("admin"), element = "picker")]
+   |                                              ^^^^^^^^
+
+error: element `font-face` is a name HTML reserves
+  --> tests/ui/extension_elements.rs:23:46
+   |
+23 | #[backroom::widget(roles("admin"), element = "font-face")]
+   |                                              ^^^^^^^^^^^
+
+error: an element is a tag string: `element = "geo-picker"`
+  --> tests/ui/extension_elements.rs:29:46
+   |
+29 | #[backroom::widget(roles("admin"), element = geo_picker)]
+   |                                              ^^^^^^^^^^
+
+error: element `Geo-Picker` must start with a lowercase letter
+  --> tests/ui/extension_elements.rs:35:66
+   |
+35 | #[backroom::action(mutating, roles("admin"), elements(location = "Geo-Picker"))]
+   |                                                                  ^^^^^^^^^^^^
+
+error: element `geo_picker` may use only lowercase letters, digits and `-`
+  --> tests/ui/extension_elements.rs:43:61
+   |
+43 | async fn sugar(targets: Targets<Article>, #[input(element = "geo_picker")] location: String) -> backroom::Result<ActionResponse> {
+   |                                                             ^^^^^^^^^^^^
+
+error: `location` is named twice in `elements`
+  --> tests/ui/extension_elements.rs:49:80
+   |
+49 | #[backroom::action(mutating, roles("admin"), elements(location = "geo-picker", location = "geo-map"))]
+   |                                                                                ^^^^^^^^
+
+error: `location` names its element twice: in `elements(..)` and in `#[input(element = ..)]`
+  --> tests/ui/extension_elements.rs:57:72
+   |
+57 | async fn both(targets: Targets<Article>, #[input(element = "geo-map")] location: String) -> backroom::Result<ActionResponse> {
+   |                                                                        ^^^^^^^^
+
+error: `elements` names properties of the action's input, and this action takes no input (`NoInput`): add an input struct or `#[input]` parameters
+  --> tests/ui/extension_elements.rs:63:46
+   |
+63 | #[backroom::action(mutating, roles("admin"), elements(location = "geo-picker"))]
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: there's no `#[input]` parameter `place`
+  --> tests/ui/extension_elements.rs:70:55
+   |
+70 | #[backroom::action(mutating, roles("admin"), elements(place = "geo-picker"))]
+   |                                                       ^^^^^

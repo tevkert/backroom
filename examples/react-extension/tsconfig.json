@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "skipLibCheck": false,
+    "paths": {
+      "/vendor/backroom/kit/v1/kit.js": ["./_kit/kit.d.ts"],
+      "#types/*": ["../demo-app/extensions/_types/main/*"]
+    }
+  },
+  "include": ["src", "test"]
+}

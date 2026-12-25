@@ -1,0 +1,42 @@
+{
+  "vendored": ["src/fonts"],
+  "components": [
+    {"name": "@tanstack/charts", "version": "1.5.0", "license": "MIT", "sha256": "133c11d885e1601d8568ef0e7a48f6f0a146080d65da2595f7efdd7d27320fbb"},
+    {"name": "@tanstack/react-store", "version": "0.11.4", "license": "MIT", "sha256": "d71ca6db0f8bd8b31d8426ec6e7410457eac2ed6832138e6f5ea8566b248ef28"},
+    {"name": "@tanstack/react-table", "version": "9.3.1", "license": "MIT", "sha256": "805138dc29bbbe47d6260cadefc1ed084fa734848125adf900a882bf71fd422a"},
+    {"name": "@tanstack/store", "version": "0.11.3", "license": "MIT", "sha256": "d71ca6db0f8bd8b31d8426ec6e7410457eac2ed6832138e6f5ea8566b248ef28"},
+    {"name": "@tanstack/table-core", "version": "9.3.1", "license": "MIT", "sha256": "805138dc29bbbe47d6260cadefc1ed084fa734848125adf900a882bf71fd422a"},
+    {"name": "class-variance-authority", "version": "0.7.1", "license": "Apache-2.0", "sha256": "be61dfc96bbff04feb039bddcab80efae9b5640d45ac2e17a82ef2f5e674785a"},
+    {"name": "clsx", "version": "2.1.1", "license": "MIT", "sha256": "3d5b63706380c8c746b862cba2ff5eb9fefd7fc81fbfac2964006c3f319573d2"},
+    {"name": "d3-array", "version": "3.2.4", "license": "ISC", "sha256": "f57e3a2cabf2b43ab2fc942a8e9f4b38366ab0d1f859c6439b1fb69e80d9af73"},
+    {"name": "d3-path", "version": "3.1.1", "license": "ISC", "sha256": "2ddaa14e7b1beb245e97239218d2d1ea989a8e5a85a0d5fe73d490eac1b85806"},
+    {"name": "d3-scale", "version": "4.0.2", "license": "ISC", "sha256": "6019bf3451952141c4561a8a814c965b71166df316a8c7f3f435f090b3c329c1"},
+    {"name": "d3-shape", "version": "3.2.0", "license": "ISC", "sha256": "4f4f9997e3d96636b08171484bf3e2b5a8a46745e2b0dd4d4f86b0e5cfa632e8"},
+    {"name": "Inter", "version": "4.1.1", "license": "OFL-1.1", "sha256": "b2a76fa669933f567c4ee6612f6bd33b9507934641785a1bd67c2d4aa1c07e05", "text": "src/fonts/OFL.txt"},
+    {"name": "internmap", "version": "2.0.3", "license": "ISC", "sha256": "f4bb8f655fdb4d119878a0eea6dfcb871da509d83baa7426794f7c70b9bb9d46"},
+    {"name": "lucide-react", "version": "1.73.0", "license": "ISC", "sha256": "ee35498e6684b30c9efaae009415884772f4450b3f6a3ae49103cd550a2c8ceb"},
+    {"name": "react", "version": "19.3.1", "license": "MIT", "sha256": "cf9b17822d1fcd4ff32ccbe14183386fb3adf6f2ff92dc184130823f7fc28173"},
+    {"name": "react-dom", "version": "19.3.1", "license": "MIT", "sha256": "cf9b17822d1fcd4ff32ccbe14183386fb3adf6f2ff92dc184130823f7fc28173"},
+    {"name": "rolldown", "version": "1.3.4", "license": "MIT", "sha256": "6829c067ab6f191c68bcf9d36eab558ebdffb525a8770d3449a53ced6dc91be4"},
+    {"name": "scheduler", "version": "0.28.0", "license": "MIT", "sha256": "cf9b17822d1fcd4ff32ccbe14183386fb3adf6f2ff92dc184130823f7fc28173"},
+    {"name": "tailwind-merge", "version": "3.7.3", "license": "MIT", "sha256": "b25c1d68b3530dcc000a7bfa7780656ecab42a5d217a9c04301e022d88560344"},
+    {"name": "tailwindcss", "version": "4.3.5", "license": "MIT", "sha256": "fdd854c84f367147ac4376837dee5002b0d2db39e8effed810ebc48f9bb70318"},
+    {"name": "use-sync-external-store", "version": "1.7.0", "license": "MIT", "sha256": "cf9b17822d1fcd4ff32ccbe14183386fb3adf6f2ff92dc184130823f7fc28173"},
+    {"name": "vite", "version": "8.4.1", "license": "MIT", "sha256": "2adaba77251a1b1f9def19c3a79e91bda053f61678c32f847123e8fcf11e1ac8"}
+  ],
+  "assets": {
+    "inter-cyrillic.woff2": {"component": "Inter", "source": "src/fonts/inter-cyrillic.woff2", "sha256": "81aa4d7aa850e7373ba88b04803db5792db9a9d0f2125458819166d8d94c7a8c"},
+    "inter-latin.woff2": {"component": "Inter", "source": "src/fonts/inter-latin.woff2", "sha256": "4b1e94a7d9716c6b760fd324aab13174416bb4816ab527b61ed1ed2c38953667"}
+  },
+  "build": {
+    "files": {
+      "package-lock.json": "bf8690d7098f4eb66eca9fc88e444d4a51b5570e33f11af69bf6e06f50459b38",
+      "package.json": "6236b465feb7b3dc1a3e643e8f048107256b07d9937fc1d790ebf8a676c5e09c",
+      "scripts/kit.mjs": "2b615b1e963ffdd45ba4c28b023ddf6397cc96d9b47570db442aa8ee5109fc65",
+      "tsconfig.json": "5695ceae2eab6bad35f5cc04f0d1c758fe7f1bcb3f1d69369a5f9b262af9cb02",
+      "tsconfig.kit.json": "0a949c14ffb085721a27ecca4668ed3a95a0b367ddefb193519562c323464d35",
+      "vite.config.ts": "3deeaf501be54a5528d563caee31b6151a5796f91ae16d702122252c25721f75"
+    },
+    "absent": ["vite.config.*", "postcss.config.*", ".postcssrc", ".postcssrc.*", "tailwind.config.*", "babel.config.*", ".babelrc", ".babelrc.*", ".browserslistrc", "browserslist", "package.json#postcss", "package.json#browserslist", "package.json#babel"]
+  }
+}

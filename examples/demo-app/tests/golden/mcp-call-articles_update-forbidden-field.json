@@ -1,0 +1,35 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": true,
+  "structuredContent": {
+    "error": {
+      "code": "forbidden",
+      "field_keys": {
+        "status": [
+          {
+            "key": "refusal.field",
+            "params": {}
+          }
+        ]
+      },
+      "fields": {
+        "status": [
+          "You can't change this field."
+        ]
+      },
+      "key": "refusal.change_field",
+      "message": "You can't change Status.",
+      "params": {
+        "field": {
+          "app": "Status"
+        }
+      },
+      "trace_id": "<trace_id-0>"
+    }
+  }
+}

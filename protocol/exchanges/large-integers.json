@@ -1,0 +1,75 @@
+{
+  "name": "large-integers",
+  "about": "An integer above 2^53 travels as exact JSON digits both ways: written as `9007199254740993`, it is read back as the integer `9007199254740993` (not a string), not rounded to `9007199254740992`. The downstream scenario's `parcels.barcode` does the same through a resource of its own.",
+  "mounts": [
+    "bearer"
+  ],
+  "setup": [
+    "a record with an integer field"
+  ],
+  "steps": [
+    {
+      "label": "write",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{integer_resource}/records/{id}",
+        "json": {
+          "{integer_field}": 9007199254740993
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/data/{integer_field}",
+          "type": "integer"
+        },
+        {
+          "at": "/data/{integer_field}",
+          "is": 9007199254740993
+        },
+        {
+          "at": "/data/{integer_field}",
+          "not": 9007199254740992
+        }
+      ]
+    },
+    {
+      "label": "read",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{integer_resource}/records/{id}"
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/data/{integer_field}",
+          "type": "integer"
+        },
+        {
+          "at": "/data/{integer_field}",
+          "is": 9007199254740993
+        }
+      ]
+    },
+    {
+      "label": "scenario",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{integer_resource}/records/{id}"
+      },
+      "reply": {
+        "status": 200
+      },
+      "scenario": "parcels.barcode.read"
+    }
+  ],
+  "clients": {
+    "spa": "Parses the digits into an exact integer and sends them back unchanged.",
+    "cli": "Prints the digits it received.",
+    "agents": "Keep the digits; a client that parses JSON numbers as doubles rounds them."
+  }
+}

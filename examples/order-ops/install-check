@@ -1,0 +1,359 @@
+#!/usr/bin/env bash
+# Follows the showcase's install commands, each set in its own fresh copy of a commit (HEAD
+# unless one is given), so whatever they need that a checkout doesn't carry (a directory, a
+# file, a step the text leaves out) fails here instead of on an evaluator's machine:
+#
+# - README.md's "Run it" block as written, the SPA build included, then the server it starts:
+#   Ada signs in, the admin page's `app.js` is the one that copy built, and the database and the
+#   two delivery notes are in the copy's own storage;
+# - exercise/README.md's "Running it" block. Its first command builds the same SPA from the same
+#   commit, so the second copy takes the first copy's build instead of building it again.
+#
+#   examples/order-ops/install-check [<ref>]
+#   examples/order-ops/install-check --self-test [<ref>]
+#
+# The "Run it" block ends with `cargo run`, which serves on the README's port; here it serves on
+# a free one.
+#
+# The commands reset a database, so nothing of the caller's may choose it:
+#
+# - They run with only the variables a build needs (the path, the home, cargo, rustup and npm
+#   settings, proxies and locale): the app reads its environment ahead of `.env`.
+# - A block's `cargo run …` builds the app once and then runs the built binary itself, never
+#   through `cargo run`, so a Cargo `[env]` table (in any parent directory's `.cargo/config.toml`,
+#   forced or not) never reaches it.
+# - Before every app command a guard refuses a database variable in the app's environment. It
+#   parses no URL: the app's `.env` must name the database on exactly one line, byte for byte the
+#   one `.env.example` ships, hold no `$` (nothing is expanded), and be the only dotenv file
+#   besides `.env.example`; `storage/` and the database file must be a real directory and a
+#   regular file, with no link on the way.
+# - To prove all this on every run, the script exports `DATABASE_URL` and `DB_*` itself,
+#   pointing at a sentinel database it creates, and fails if the sentinel's bytes change.
+#
+# `--self-test` runs the "Run it" block more ways, each against the sentinel: under a parent
+# `.cargo/config.toml` whose `[env]` sets `DATABASE_URL`, plainly and with `force = true` (both
+# pass, the sentinel untouched); and with a copy that points the app at the sentinel through a
+# `..` path, a percent-encoded one, a dotenv `${…}` expansion, a tab after `export`, a symlinked
+# `storage/` holding a hard link to it, or a `.env.local` (the guard refuses each before the app
+# runs, and the sentinel's bytes stay the same).
+set -euo pipefail
+
+ref=HEAD
+self_test=0
+for arg in "$@"; do
+  case "$arg" in
+    --self-test) self_test=1 ;;
+    -*) echo "install-check: unknown flag $arg" >&2; exit 2 ;;
+    *) ref=$arg ;;
+  esac
+done
+
+here=$(cd "$(dirname "$0")" && pwd)
+repo=$(git -C "$here" rev-parse --show-toplevel)
+target=${CARGO_TARGET_DIR:-$repo/target}
+scratch=${BACKROOM_SCRATCH:-${TMPDIR:-/tmp}}
+mkdir -p "$scratch"
+
+if [ "$self_test" = 1 ]; then
+  # Each case runs this script on the README's block alone, in a directory of its own whose
+  # `.cargo/config.toml` (when the case has one) sits above the copy.
+  cases=$(mktemp -d "$scratch/order-ops-install-self-test-XXXXXX")
+  trap 'rm -rf "$cases"' EXIT
+  cases_run=0
+  for case in env forced climb percent expand tab symlink envfile; do
+    out="$cases/$case.log"
+    echo "install-check self-test: $case"
+    if INSTALL_CHECK_CASE=$case INSTALL_CHECK_ONLY_RUN_IT=1 BACKROOM_SCRATCH="$cases" "$0" "$ref" >"$out" 2>&1; then
+      status=0
+    else
+      status=$?
+    fi
+    case "$case" in
+      env | forced)
+        [ "$status" = 0 ] || { tail -n 30 "$out" >&2; echo "install-check self-test: $case failed" >&2; exit 1; }
+        grep -q 'the Cargo \[env\] table above the copy sets DATABASE_URL' "$out" ||
+          { tail -n 30 "$out" >&2; echo "install-check self-test: $case planted no Cargo [env] table" >&2; exit 1; } ;;
+      *)
+        case "$case" in
+          climb | percent) refusal="isn't exactly DATABASE_URL=sqlite://storage/order-ops.sqlite?mode=rwc" ;;
+          expand) refusal='holds a $; nothing in .env may be expanded' ;;
+          tab) refusal='names the database on 2 lines' ;;
+          symlink) refusal='/storage is a symlink' ;;
+          envfile) refusal='holds .env.local; only .env and .env.example may be there' ;;
+        esac
+        [ "$status" != 0 ] || { tail -n 30 "$out" >&2; echo "install-check self-test: $case passed the guard" >&2; exit 1; }
+        grep -qF -- "$refusal" "$out" ||
+          { tail -n 30 "$out" >&2; echo "install-check self-test: $case failed for another reason" >&2; exit 1; } ;;
+    esac
+    grep -q 'the sentinel database .* changed' "$out" &&
+      { tail -n 30 "$out" >&2; echo "install-check self-test: $case reached the sentinel" >&2; exit 1; }
+    echo "  ok"
+    cases_run=$((cases_run + 1))
+  done
+  echo "install-check self-test: ok ($cases_run cases)"
+  exit 0
+fi
+
+work=$(mktemp -d "$scratch/order-ops-install-XXXXXX")
+work=$(cd "$work" && pwd -P)
+server=
+cleanup() {
+  if [ -n "$server" ]; then kill "$server" 2>/dev/null || true; fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+fail() {
+  echo "install-check: $*" >&2
+  exit 1
+}
+
+SPA='(cd ui && npm ci && npm run build)'
+
+# ── The sentinel ─────────────────────────────────────────────────────────────────────────────
+sentinel="$work/sentinel.sqlite"
+python3 -c 'import sqlite3, sys; db = sqlite3.connect(sys.argv[1]); db.execute("create table sentinel (note text)"); db.execute("insert into sentinel values (?)", ("install-check must never touch this",)); db.commit()' "$sentinel"
+sentinel_sum=$(cksum <"$sentinel")
+export DATABASE_URL="sqlite://$sentinel?mode=rwc" DB_CONNECTION=sqlite DB_DATABASE="$sentinel" \
+  DB_WRITE_URL="sqlite://$sentinel?mode=rwc"
+sentinel_unchanged() {
+  [ -f "$sentinel" ] && [ "$(cksum <"$sentinel")" = "$sentinel_sum" ] ||
+    fail "the sentinel database the caller's DATABASE_URL names changed: a command reached it"
+}
+
+# A self-test case: a Cargo `[env]` table above every copy that names the sentinel.
+case "${INSTALL_CHECK_CASE:-}" in
+  env | forced)
+    mkdir -p "$work/.cargo"
+    if [ "$INSTALL_CHECK_CASE" = forced ]; then
+      printf '[env]\nDATABASE_URL = { value = "sqlite://%s?mode=rwc", force = true }\nDB_WRITE_URL = { value = "sqlite://%s?mode=rwc", force = true }\n' "$sentinel" "$sentinel" >"$work/.cargo/config.toml"
+    else
+      printf '[env]\nDATABASE_URL = "sqlite://%s?mode=rwc"\nDB_WRITE_URL = "sqlite://%s?mode=rwc"\n' "$sentinel" "$sentinel" >"$work/.cargo/config.toml"
+    fi
+    echo "install-check: the Cargo [env] table above the copy sets DATABASE_URL and DB_WRITE_URL to the sentinel" ;;
+esac
+
+# The variables a command keeps, as NAME=value words for `env -i`.
+clean_env=()
+while IFS= read -r name; do
+  case "$name" in
+    PATH | HOME | USER | LOGNAME | SHELL | TERM | TMPDIR | LANG | LC_* | \
+      CARGO_HOME | RUSTUP_HOME | RUSTUP_TOOLCHAIN | RUSTC | RUSTC_WRAPPER | RUSTFLAGS | RUSTDOCFLAGS | SCCACHE_* | \
+      NPM_CONFIG_* | npm_config_* | NODE_EXTRA_CA_CERTS | SSL_CERT_FILE | SSL_CERT_DIR | \
+      HTTP_PROXY | HTTPS_PROXY | NO_PROXY | http_proxy | https_proxy | no_proxy)
+      clean_env+=("$name=${!name}") ;;
+  esac
+done < <(compgen -e)
+
+# Run from the app's directory before every app command: the database the app will use is the
+# file `.env.example` names, in the copy's own `storage/`, and nothing else can choose one. It
+# reads no URL and no dotenv syntax: the line that names the database must be exactly the one
+# `.env.example` ships, so nothing the app's own parsing would decode, expand or skip can name
+# another file.
+cat >"$work/guard.py" <<'PY'
+import os
+import re
+import stat
+import sys
+
+copy = os.path.realpath(sys.argv[1])
+app = os.path.join(copy, "examples", "order-ops")
+storage = os.path.join(app, "storage")
+database = os.path.join(storage, "order-ops.sqlite")
+DATABASE_LINE = b"DATABASE_URL=sqlite://storage/order-ops.sqlite?mode=rwc"
+# `key:generate` writes a random key, which may spell "db" by chance: only this exact shape is
+# let through without counting as a line about the database.
+APP_KEY_LINE = re.compile(rb"APP_KEY=base64:[A-Za-z0-9+/]{43}=")
+ABOUT_DATABASE = re.compile(rb"DB|DATABASE", re.IGNORECASE)
+
+
+def fail(message):
+    print(f"install-check: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+for key in os.environ:
+    if re.search(r"DB|DATABASE", key, re.IGNORECASE):
+        fail(f"{key} reached the app's environment")
+if os.path.realpath(os.getcwd()) != app:
+    fail(f"the app would run in {os.getcwd()}, not in the copy's examples/order-ops")
+
+# storage/ is a real directory where it should be, and nothing on the way to the database file
+# (or the files SQLite keeps beside it) is a link.
+path = copy
+for part in ("examples", "order-ops", "storage"):
+    path = os.path.join(path, part)
+    if os.path.islink(path):
+        fail(f"{path} is a symlink")
+if not os.path.isdir(storage) or os.path.realpath(storage) != storage:
+    fail(f"storage/ isn't a real directory at {storage}")
+for name in ("order-ops.sqlite", "order-ops.sqlite-wal", "order-ops.sqlite-shm", "order-ops.sqlite-journal"):
+    try:
+        found = os.lstat(os.path.join(storage, name))
+    except FileNotFoundError:
+        continue
+    if not stat.S_ISREG(found.st_mode):
+        fail(f"storage/{name} isn't a regular file")
+    if found.st_nlink != 1:
+        fail(f"storage/{name} has {found.st_nlink} links: another name reaches the same file")
+
+# Only .env and .env.example: no other dotenv file the app could be told to read instead.
+others = sorted(name for name in os.listdir(app) if name.startswith(".env") and name not in (".env", ".env.example"))
+if others:
+    fail(f"the app's directory holds {', '.join(others)}; only .env and .env.example may be there")
+dotenv = os.path.join(app, ".env")
+if os.path.islink(dotenv) or not os.path.isfile(dotenv):
+    fail(".env isn't a regular file")
+with open(dotenv, "rb") as file:
+    lines = file.read().split(b"\n")
+about = []
+for number, line in enumerate(lines, 1):
+    if b"$" in line:
+        fail(f".env line {number} holds a $; nothing in .env may be expanded")
+    if APP_KEY_LINE.fullmatch(line):
+        continue
+    if ABOUT_DATABASE.search(line):
+        about.append((number, line))
+if len(about) != 1:
+    fail(f".env names the database on {len(about)} lines ({', '.join(str(number) for number, _ in about)}), not exactly one")
+number, line = about[0]
+if line != DATABASE_LINE:
+    fail(f".env line {number} isn't exactly {DATABASE_LINE.decode()}: {line!r}")
+PY
+
+# Defined in every block's shell: `cargo run …` builds the app once, checks the guard, then runs
+# the built binary. Any other cargo command runs as written.
+CARGO_RUN='cargo() {
+  if [ "${1:-}" != run ]; then command cargo "$@"; return; fi
+  shift
+  case "${1:-}" in
+    --) shift ;;
+    "") ;;
+    *) echo "install-check: a block runs the app as \`cargo run\` or \`cargo run -- …\`, not \`cargo run $*\`" >&2; return 1 ;;
+  esac
+  if [ ! -e "$COPY/.install-check-built" ]; then
+    command cargo build -q -p backroom-order-ops --bin order-ops --target-dir "$TARGET" || return 1
+    touch "$COPY/.install-check-built"
+  fi
+  python3 "$GUARD" "$COPY" || return 1
+  "$TARGET/debug/order-ops" "$@"
+}'
+
+# A fresh copy of $ref under the work directory; its path in $copy.
+fresh_copy() {
+  copy=$(mktemp -d "$work/copy-XXXXXX")
+  git -C "$repo" archive --format=tar "$ref" | tar -x -C "$copy"
+  # A self-test case: the copy points the app at the sentinel, `$work/sentinel.sqlite`, four
+  # directories above `storage/`.
+  local app="$copy/examples/order-ops"
+  case "${INSTALL_CHECK_CASE:-}" in
+    climb)
+      sed -i.orig 's|^DATABASE_URL=.*|DATABASE_URL=sqlite://storage/../../../../sentinel.sqlite?mode=rwc|' "$app/.env.example" ;;
+    percent)
+      sed -i.orig 's|^DATABASE_URL=.*|DATABASE_URL=sqlite://storage/%2e%2e/%2e%2e/%2e%2e/%2e%2e/sentinel.sqlite?mode=rwc|' "$app/.env.example" ;;
+    expand)
+      sed -i.orig '/^DATABASE_URL=/d' "$app/.env.example"
+      printf '%s\n' 'UP=../../../..' 'DATABASE_URL=sqlite://storage/${UP}/sentinel.sqlite?mode=rwc' >>"$app/.env.example" ;;
+    tab)
+      printf 'export\tDB_WRITE_URL=sqlite://%s?mode=rwc\n' "$sentinel" >>"$app/.env.example" ;;
+    symlink)
+      mv "$app/storage" "$copy/elsewhere"
+      ln -s "$copy/elsewhere" "$app/storage"
+      ln "$sentinel" "$copy/elsewhere/order-ops.sqlite" ;;
+    envfile)
+      printf 'DATABASE_URL=sqlite://%s?mode=rwc\n' "$sentinel" >"$app/.env.local" ;;
+    *) return 0 ;;
+  esac
+  rm -f "$app/.env.example.orig"
+  echo "install-check: this copy's app is pointed at the sentinel ($INSTALL_CHECK_CASE)"
+}
+
+# The commands of the first shell block under the heading `$2` in file `$1`, without comments.
+block() {
+  [ -f "$1" ] || fail "$ref has no ${1#"$copy"/}"
+  awk -v heading="$2" '
+    /^#+ / { section = ($0 == heading) }
+    section && /^ *```shell$/ { inside = 1; next }
+    section && inside && /^ *```$/ { exit }
+    section && inside { sub(/^ +/, ""); sub(/[ \t]+#.*$/, ""); if ($0 != "") print }
+  ' "$1"
+}
+
+# Runs `$1` (newline-separated commands) from the copy's root in the clean environment. `$3` is a
+# copy whose SPA build to take instead of running the first command (it must be the SPA build).
+run_steps() {
+  local steps=$1 log=$2 spa_from=${3:-}
+  if [ -n "$spa_from" ]; then
+    [ "$(printf '%s\n' "$steps" | head -n 1)" = "$SPA" ] ||
+      fail "the block doesn't start with the SPA build: $(printf '%s\n' "$steps" | head -n 1)"
+    for dir in dist dist-compressed; do
+      cp -R "$spa_from/crates/backroom/$dir/." "$copy/crates/backroom/$dir/"
+    done
+    steps=$(printf '%s\n' "$steps" | sed '1d')
+  fi
+  printf '%s\n' "$steps" | sed 's/^/  $ /'
+  if ! (cd "$copy" && env -i "${clean_env[@]}" COPY="$copy" TARGET="$target" GUARD="$work/guard.py" \
+    bash -euo pipefail -c "$CARGO_RUN"$'\n'"$steps") >>"$log" 2>&1; then
+    tail -n 40 "$log" >&2
+    sentinel_unchanged
+    fail "a command failed (above)"
+  fi
+  sentinel_unchanged
+}
+
+# ── README.md: run it ────────────────────────────────────────────────────────────────────────
+fresh_copy
+first=$copy
+echo "install-check: README.md \"Run it\" on a fresh copy of $ref"
+commands=$(block "$copy/examples/order-ops/README.md" '## Run it')
+[ -n "$commands" ] || fail "README.md has no shell block under \"## Run it\""
+[ "$(printf '%s\n' "$commands" | head -n 1)" = "$SPA" ] ||
+  fail "the \"Run it\" block doesn't start with the SPA build: $(printf '%s\n' "$commands" | head -n 1)"
+[ "$(printf '%s\n' "$commands" | tail -n 1)" = "cargo run" ] || fail "the \"Run it\" block doesn't end with \`cargo run\`"
+run_steps "$(printf '%s\n' "$commands" | sed '$d')" "$copy/install.log"
+
+app="$copy/examples/order-ops"
+port=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+(cd "$app" && env -i "${clean_env[@]}" python3 "$work/guard.py" "$copy") || fail "the server's database didn't pass the guard"
+(cd "$app" && exec env -i "${clean_env[@]}" "$target/debug/order-ops" serve --host 127.0.0.1 --port "$port") >"$copy/serve.log" 2>&1 &
+server=$!
+base="http://127.0.0.1:$port"
+up=0
+for _ in $(seq 1 600); do
+  if curl -fsS -o /dev/null "$base/login" 2>/dev/null; then up=1; break; fi
+  kill -0 "$server" 2>/dev/null || { tail -n 40 "$copy/serve.log" >&2; fail "the server exited"; }
+  sleep 0.5
+done
+[ "$up" = 1 ] || fail "the server never answered /login"
+
+# Ada signs in, and the admin page's script is the SPA this copy built.
+jar="$copy/cookies"
+token=$(curl -fsS -c "$jar" -b "$jar" "$base/login" | grep -oE 'name="_token" value="[^"]+"' | head -n 1 | sed 's/.*value="//; s/"$//')
+[ -n "$token" ] || fail "the sign-in page has no form token"
+signed_in=$(curl -sS -c "$jar" -b "$jar" -o /dev/null -w '%{http_code} %{redirect_url}' \
+  --data-urlencode "_token=$token" --data-urlencode email=ada@example.com --data-urlencode password=password "$base/login")
+[ "$signed_in" = "302 $base/admin" ] || fail "Ada's sign-in answered $signed_in, not a redirect to /admin"
+script=$(curl -fsS -b "$jar" "$base/admin" | grep -oE 'src="/vendor/backroom/app/app\.js[^"]*"' | head -n 1 | sed 's/^src="//; s/"$//')
+[ -n "$script" ] || fail "the admin page loads no /vendor/backroom/app/app.js"
+curl -fsS -b "$jar" -o "$copy/served-app.js" "$base$script" || fail "$script didn't load"
+cmp -s "$copy/served-app.js" "$copy/crates/backroom/dist/app/app.js" ||
+  fail "the served $script isn't the app.js this copy built"
+kill "$server" 2>/dev/null || true
+server=
+[ -f "$app/storage/order-ops.sqlite" ] || fail "no database at storage/order-ops.sqlite"
+notes=$(find "$app/storage/app/private/backroom/delivery-notes" -type f 2>/dev/null | wc -l | tr -d ' ')
+[ "$notes" = 2 ] || fail "expected the 2 delivery notes under storage/app/private/backroom/delivery-notes, found $notes"
+echo "  ok: Ada signed in and got this copy's app.js; the database and the 2 delivery notes are in storage/"
+
+# ── exercise/README.md: running it ───────────────────────────────────────────────────────────
+if [ "${INSTALL_CHECK_ONLY_RUN_IT:-}" != 1 ]; then
+  fresh_copy
+  echo "install-check: exercise/README.md \"Running it\" on a fresh copy of $ref (its SPA from the first copy)"
+  commands=$(block "$copy/examples/order-ops/exercise/README.md" '## Running it')
+  [ -n "$commands" ] || fail "exercise/README.md has no shell block under \"## Running it\""
+  run_steps "$commands" "$copy/install.log" "$first"
+  echo "  ok"
+fi
+
+sentinel_unchanged
+echo "install-check: ok (the sentinel database the environment named is unchanged)"

@@ -1,0 +1,331 @@
+#!/usr/bin/env bash
+# What this checkout changes for apps and clients of <baseline-ref>, in four sections:
+#   scripts/compat [--strict] [<baseline-ref>]
+#
+# Responses      the reply bundle (ui/src/api/contract.schema.json) at both refs;
+# Requests       the baseline fixture app's recorded client requests (scripts/upgrade-test's
+#                SQLite generation), replayed against this checkout's fixture app;
+# Rust API       cargo-semver-checks when installed, else the public item list
+#                (scripts/public-api.py) at both refs, plus the baseline's fixture app compiled
+#                against this checkout;
+# Extension ABI  the committed kit declarations (ui/test/fixtures/kit/*.d.ts) at both refs.
+#
+# A report by default (exit 0). --strict exits 1 on any break, or when a section couldn't run
+# (cargo-semver-checks missing included, or a tool a section needs: git, python3, flock).
+# Against the committed baseline, the breaks fixtures/downstream-app/COMPAT_ACCEPTED lists (each
+# with its entry in docs/upgrade.md) are counted apart; a listed one that no longer occurs fails too,
+# so the list can't go stale.
+# Scratch goes to $BACKROOM_SCRATCH/backroom-compat (default /tmp), one run at a time (a second
+# waits for its lock); the baseline checkout is scripts/upgrade-test's.
+set -euo pipefail
+shopt -s lastpipe
+root=$(cd "$(dirname "$0")/.." && pwd)
+fixture=$root/fixtures/downstream-app
+scratch_root=${BACKROOM_SCRATCH:-/tmp}
+scratch=$scratch_root/backroom-compat
+
+usage() {
+  echo "usage: scripts/compat [--strict] [<baseline-ref>]" >&2
+  exit 2
+}
+
+have() { command -v "$1" >/dev/null 2>&1; }
+missing() { # <tool>...: the ones not installed, as "`a`, `b`"
+  local tool out=()
+  for tool in "$@"; do
+    have "$tool" || out+=("\`$tool\`")
+  done
+  (IFS=,; echo "${out[*]}" | sed 's/,/, /g')
+}
+
+strict=0
+ref=""
+for arg in "$@"; do
+  case $arg in
+    --strict) strict=1 ;;
+    -h|--help) usage ;;
+    -*) usage ;;
+    *)
+      [[ -n $ref ]] && usage
+      ref=$arg
+      ;;
+  esac
+done
+# The comparison's own tests come first, before any baseline is looked up, so they run (and a
+# comparison that would miss a break is reported) even where the baseline isn't available.
+mkdir -p "$scratch_root"
+selftest_log=$(mktemp "$scratch_root/backroom-test-compat.XXXXXX")
+trap 'rm -f "$selftest_log"' EXIT
+selftest=ok
+if ! command -v python3 >/dev/null 2>&1; then
+  selftest=missing
+elif ! python3 -I "$root/scripts/test-compat.py" >"$selftest_log" 2>&1; then
+  selftest=failed
+  echo "compat: the comparison's own tests fail (python3 scripts/test-compat.py); the responses section won't run" >&2
+fi
+accepted=()    # the breaks since the committed baseline that are meant
+if [[ -z $ref ]]; then
+  [[ -f $fixture/COMPAT_BASELINE ]] || usage
+  if [[ -f $fixture/COMPAT_ACCEPTED ]]; then
+    # A comment is `# ` and text: a request's break starts with its number (`#3 ..`).
+    mapfile -t accepted < <(grep -vE '^(# |[[:space:]]*$)' "$fixture/COMPAT_ACCEPTED")
+  fi
+  ref=$(cat "$fixture/COMPAT_BASELINE")
+  [[ $ref =~ ^[0-9a-f]{40}$ ]] || usage
+fi
+if ! have git; then
+  echo "== compat: \`git\` isn't installed: nothing could run"
+  echo "== Summary: 0 breaks, not run: responses, requests, rust api, abi."
+  (( strict )) && exit 1
+  exit 0
+fi
+sha=$(git -C "$root" rev-parse --verify --quiet "$ref^{commit}") || {
+  echo "compat: \`$ref\` isn't a commit here (CI needs fetch-depth: 0)" >&2
+  exit 2
+}
+echo "== Compatibility baseline: $sha"
+short=${sha:0:8}
+head=$(git -C "$root" rev-parse --short=8 HEAD)$(git -C "$root" diff --quiet HEAD || echo '+dirty')
+mkdir -p "$scratch"
+# One run at a time: the sections reuse their scratch (and its build caches) between runs.
+if have flock; then
+  exec 7>"$scratch_root/backroom-compat.lock"
+  flock -n 7 || { echo "compat: waiting for another run to finish" >&2; flock 7; }
+fi
+
+breaks=()      # "<count> (<section>)" per section with breaks
+met=()         # the accepted breaks that occurred
+unrun=()       # sections that couldn't run
+reviews=0
+
+# Counts a section's findings from its lines on stdin, echoing them.
+tally() { # <section>
+  local section=$1 lines count entry
+  lines=$(cat)
+  for entry in "${accepted[@]+"${accepted[@]}"}"; do
+    if grep -qxF "BREAK  $entry" <<<"$lines"; then
+      met+=("$entry")
+      lines=$(awk -v entry="$entry" '$0 == "BREAK  " entry { $0 = "meant  " entry } { print }' <<<"$lines")
+    fi
+  done
+  if [[ -n $lines ]]; then
+    printf '%s\n' "$lines"
+  fi
+  count=$(grep -c '^BREAK' <<<"$lines" || true)
+  (( count > 0 )) && breaks+=("$count ($section)")
+  reviews=$(( reviews + $(grep -c '^review' <<<"$lines" || true) ))
+  return 0
+}
+
+# --- Responses
+echo "== Responses (ui/src/api/contract.schema.json, $short..$head)"
+if ! have python3; then
+  echo "skip   \`python3\` isn't installed"
+  unrun+=(responses)
+elif [[ $selftest != ok ]]; then
+  # A comparison that misses a break would report a clean run.
+  echo "skip   the comparison's own tests fail (python3 scripts/test-compat.py):"
+  grep -v '^test-compat:' "$selftest_log" | sed 's/^/       /'
+  unrun+=(responses)
+elif git -C "$root" cat-file -e "$sha:ui/src/api/contract.schema.json" 2>/dev/null; then
+  git -C "$root" show "$sha:ui/src/api/contract.schema.json" >"$scratch/responses.json"
+  python3 -I "$root/scripts/compat.py" responses "$scratch/responses.json" "$root/ui/src/api/contract.schema.json" |
+    { out=$(cat); [[ -n $out ]] && printf '%s\n' "$out" || echo "info   no change"; } >"$scratch/responses.txt"
+  tally responses <"$scratch/responses.txt"
+else
+  echo "skip   no reply bundle at the baseline"
+  unrun+=(responses)
+fi
+
+# --- Requests
+state=${BACKROOM_SCRATCH:-${TMPDIR:-/tmp}}/backroom-upgrade/$sha/sqlite
+if [[ -n $(missing python3 flock cargo) ]]; then
+  echo "== Requests"
+  echo "skip   $(missing python3 flock cargo) isn't installed"
+  unrun+=(requests)
+elif ! git -C "$root" cat-file -e "$sha:fixtures/downstream-app/tests/state.rs" 2>/dev/null; then
+  echo "== Requests (no fixture app at the baseline $short)"
+  echo "skip   nothing recorded"
+  unrun+=(requests)
+else
+  # A generation cut short isn't marked complete, and upgrade-test makes it again.
+  if [[ ! -f $state/complete ]]; then
+    UPGRADE_GENERATE_ONLY=1 "$root/scripts/upgrade-test" "$sha" sqlite >"$scratch/generate.log" 2>&1 || true
+  fi
+  if [[ ! -f $state/complete || ! -f $state/requests/events.json ]]; then
+    echo "== Requests (baseline client $short)"
+    echo "skip   the baseline didn't record its requests (see $scratch/generate.log)"
+    unrun+=(requests)
+  else
+    # How many events the baseline recorded, and how many facts they carry (none before facts were
+    # recorded: such a recording is only checked for request compatibility).
+    read -r events facts < <(python3 -I -c '
+import json, sys
+events = json.load(open(sys.argv[1]))
+print(len(events), sum(len(event.get("facts") or []) for event in events))' "$state/requests/events.json")
+    echo "== Requests ($events events, $facts facts, baseline client $short)"
+    rm -f "$state/replay.txt"
+    CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$fixture/target} UPGRADE_STATE="$state" \
+      cargo test --locked --quiet --manifest-path "$fixture/Cargo.toml" --test state replay \
+      -- --ignored --exact --nocapture --test-threads 1 >"$scratch/replay.log" 2>&1 || true
+    if [[ -f $state/replay.txt ]]; then
+      ok=$(grep -c '^ok' "$state/replay.txt" || true)
+      { grep -v '^ok' "$state/replay.txt" || true; } | tally requests
+      echo "ok     $ok/$events"
+    else
+      echo "skip   the replay didn't run (see $scratch/replay.log)"
+      tail -20 "$scratch/replay.log" | sed 's/^/       /'
+      unrun+=(requests)
+    fi
+  fi
+fi
+
+# --- Rust API
+rust_api() {
+# The baseline's sources, as upgrade-test checks them out (shared, under its lock).
+baseline=$scratch_root/backroom-baseline/$sha
+mkdir -p "$scratch_root/backroom-baseline"
+if ! (
+  flock 9
+  "$root/scripts/baseline-worktree" "$root" "$baseline" "$sha"
+) 9>"$scratch_root/backroom-baseline.lock" >"$scratch/baseline.log" 2>&1; then
+  echo "== Rust API"
+  echo "skip   the baseline checkout failed (see $scratch/baseline.log)"
+  sed 's/^/       /' "$scratch/baseline.log"
+  unrun+=("rust api")
+  return
+fi
+features=database-sqlite,database-postgres,database-mysql,testing
+if cargo semver-checks --version >/dev/null 2>&1; then
+  echo "== Rust API (cargo-semver-checks, $short..$head)"
+  for package in backroom backroom-macros backroom-cli; do
+    # `backroom-cli`'s Rust API is its library's `Brand`: a baseline from before the library
+    # has none to compare.
+    if [[ $package == backroom-cli && ! -f $baseline/crates/backroom-cli/src/lib.rs ]]; then
+      echo "info   backroom-cli: the baseline ($short) has no library to compare"
+      continue
+    fi
+    args=(-p "$package" --baseline-root "$baseline")
+    [[ $package == backroom ]] && args+=(--features "$features")
+    if out=$(cd "$root" && cargo semver-checks check-release "${args[@]}" 2>&1); then
+      echo "info   $package: no semver break found"
+    else
+      printf '%s\n' "$out" | sed 's/^/       /'
+      echo "BREAK  $package: see cargo-semver-checks above"
+    fi
+  done | tally "rust api"
+else
+  echo "== Rust API (cargo-semver-checks not installed (cargo install cargo-semver-checks --locked): falling back to the public item list; unclassified changes)"
+  (( strict )) && unrun+=("rust api: semver-checks required")
+  api() { # <tree> <out>
+    (cd "$1" && CARGO_TARGET_DIR=$scratch/rustdoc RUSTC_BOOTSTRAP=1 cargo rustdoc --locked --quiet -p backroom --all-features \
+      -- -Zunstable-options --output-format json --document-hidden-items) >"$scratch/rustdoc.log" 2>&1 &&
+      python3 -I "$root/scripts/public-api.py" "$scratch/rustdoc/doc/backroom.json" >"$2"
+  }
+  if api "$baseline" "$scratch/api-baseline.txt" && api "$root" "$scratch/api-candidate.txt"; then
+    python3 -I "$root/scripts/compat.py" api "$scratch/api-baseline.txt" "$scratch/api-candidate.txt" |
+      { out=$(cat); [[ -n $out ]] && printf '%s\n' "$out" || echo "info   no change"; } | tally "rust api"
+  else
+    echo "skip   the public item list didn't build (see $scratch/rustdoc.log)"
+    unrun+=("rust api")
+  fi
+fi
+# The baseline's fixture app against this checkout's crates: its tests and generator included.
+if [[ -d $baseline/fixtures/downstream-app ]]; then
+  # A fixture tied to a different framework cannot link this checkout's types.
+  # Only skip this compile when both exact pins can be independently verified.
+  if ! pins=$(python3 -I - "$baseline" "$root" <<'PYTHON'
+import pathlib, re, sys, tomllib
+
+def pin(root):
+    root = pathlib.Path(root)
+    workspace = tomllib.loads((root / "Cargo.toml").read_text())
+    fixture = tomllib.loads((root / "fixtures/downstream-app/Cargo.toml").read_text())
+    value = workspace["workspace"]["dependencies"]["laravel-rust"]["version"]
+    if (fixture["dependencies"]["laravel-rust"]["version"] != value
+            or not re.fullmatch(r"=[0-9]+[.][0-9]+[.][0-9]+", value)):
+        raise ValueError("inconsistent or non-exact laravel-rust pin")
+    return value[1:]
+
+print(pin(sys.argv[1]), pin(sys.argv[2]))
+PYTHON
+  ); then
+    echo "skip   unable to verify exact upstream pins (requires Python 3.11+)"
+    unrun+=("rust api: fixture pins")
+    return
+  fi
+  read -r old new <<<"$pins"
+  if [[ $old != "$new" ]]; then
+    echo "skip (upstream pin $old→$new)"
+    return
+  fi
+  rm -rf "$scratch/fixture"
+  cp -R "$baseline/fixtures/downstream-app" "$scratch/fixture"
+  rm -rf "$scratch/fixture/target"
+  sed -i.bak "s#path = \"\\.\\./\\.\\./crates/#path = \"$root/crates/#g" "$scratch/fixture/Cargo.toml"
+  if CARGO_TARGET_DIR=$scratch/fixture-target cargo check --quiet --all-targets \
+    --manifest-path "$scratch/fixture/Cargo.toml" >"$scratch/fixture.log" 2>&1; then
+    echo "info   the baseline's fixture app compiles against $head"
+  else
+    {
+      echo "BREAK  the baseline's fixture app doesn't compile against this checkout"
+      grep -m1 -A12 '^error' "$scratch/fixture.log" | sed 's/^/       /'
+    } | tally "rust api"
+  fi
+else
+  echo "skip   no fixture app at the baseline"
+  unrun+=("rust api: fixture")
+fi
+}
+if [[ -n $(missing python3 flock cargo) ]]; then
+  echo "== Rust API"
+  echo "skip   $(missing python3 flock cargo) isn't installed"
+  unrun+=("rust api")
+else
+  rust_api
+fi
+
+# --- Extension ABI
+echo "== Extension ABI (ui/test/fixtures/kit, $short..$head)"
+if ! git -C "$root" cat-file -e "$sha:ui/test/fixtures/kit/abi.d.ts" 2>/dev/null; then
+  echo "info   no extension ABI at the baseline"
+else
+  for name in abi.d.ts kit.d.ts testing.d.ts; do
+    path=ui/test/fixtures/kit/$name
+    if ! git -C "$root" cat-file -e "$sha:$path" 2>/dev/null; then
+      echo "info   $name: no golden at the baseline"
+      continue
+    fi
+    git -C "$root" show "$sha:$path" >"$scratch/$name"
+    git diff --no-index --unified=0 "$scratch/$name" "$root/$path" | grep -E '^[-+][^-+]' |
+      sed -E "s#^-(.*)#review $name - \\1#; s#^\\+(.*)#info   $name + \\1#" || true
+  done | { out=$(cat); [[ -n $out ]] && printf '%s\n' "$out" || echo "info   no change"; } | tally abi
+fi
+
+# --- Summary
+total=0
+for entry in "${breaks[@]+"${breaks[@]}"}"; do
+  total=$(( total + ${entry%% *} ))
+done
+summary="$total break$([[ $total == 1 ]] || echo s)"
+(( ${#breaks[@]} > 0 )) && summary+=" ($(IFS=,; echo "${breaks[*]}" | sed 's/,/, /g'))"
+stale=()
+for entry in "${accepted[@]+"${accepted[@]}"}"; do
+  printf '%s\n' "${met[@]+"${met[@]}"}" | grep -qxF "$entry" || stale+=("$entry")
+done
+(( ${#met[@]} > 0 )) && summary+=", ${#met[@]} accepted"
+if (( ${#stale[@]} > 0 && ${#unrun[@]} == 0 )); then
+  echo "COMPAT_ACCEPTED lists breaks that don't occur; remove them:"
+  printf '  %s\n' "${stale[@]}"
+  summary+=", ${#stale[@]} accepted that don't occur"
+else
+  stale=()
+fi
+(( reviews > 0 )) && summary+=", $reviews to review"
+(( ${#unrun[@]} > 0 )) && summary+=", not run: $(IFS=,; echo "${unrun[*]}" | sed 's/,/, /g')"
+if (( strict )); then
+  echo "== Summary: $summary."
+  (( total == 0 && ${#unrun[@]} == 0 && ${#stale[@]} == 0 )) || exit 1
+else
+  echo "== Summary: $summary. Report only (use --strict to fail)."
+fi

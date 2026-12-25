@@ -1,0 +1,16 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "approval_id": "<approval_id-0>",
+    "approver_roles": [],
+    "confirm_by": "user:1",
+    "expires_at": "<time>",
+    "status": "pending_approval"
+  }
+}

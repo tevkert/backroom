@@ -1,0 +1,66 @@
+{
+  "name": "csrf-mismatch",
+  "about": "A cross-site session write whose CSRF token doesn't match the session's is refused by the framework: `403` with `X-CSRF-Error: token-mismatch` and the framework's `{\"message\": …}` body, not a backroom error. A browser sends `Sec-Fetch-Site`; a same-origin request isn't checked.",
+  "mounts": [
+    "session"
+  ],
+  "setup": [
+    "a record"
+  ],
+  "steps": [
+    {
+      "label": "stale-token",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "headers": {
+          "X-CSRF-TOKEN": "{stale_csrf}",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "json": {
+          "{field}": "{value}"
+        }
+      },
+      "reply": {
+        "status": 403,
+        "headers": {
+          "x-csrf-error": "token-mismatch"
+        }
+      },
+      "facts": [
+        {
+          "at": "/message",
+          "type": "string"
+        },
+        {
+          "at": "/error",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "label": "unchanged",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}/records/{id}"
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/data/{field}",
+          "not": "{value}"
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Treats it as an expired page: it offers a reload, and neither denies the request nor shows the read-only notice.",
+    "cli": "Uses the bearer mount, which has no CSRF check.",
+    "agents": "Use the bearer mount or MCP, which have no CSRF check."
+  },
+  "unchecked": [
+    "cli"
+  ]
+}

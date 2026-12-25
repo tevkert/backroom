@@ -1,0 +1,20 @@
+error[E0271]: type mismatch resolving `<chars as RecordWidget>::Model == Article`
+  --> tests/ui/record_widget_of_another_model.rs:27:18
+   |
+27 |         o.widget(chars);
+   |           ------ ^^^^^ type mismatch resolving `<chars as RecordWidget>::Model == Article`
+   |           |
+   |           required by a bound introduced by this call
+   |
+note: expected this to be `Article`
+  --> tests/ui/record_widget_of_another_model.rs:20:54
+   |
+20 | async fn chars(_: &AdminContext, comment: Picked<'_, Comment>, _: WidgetQuery) -> backroom::Result<ValueCard> {
+   |                                                      ^^^^^^^
+note: required by a bound in `backroom::Options::<M>::widget`
+  --> src/model_resource/config.rs
+   |
+   | impl<M: 'static> Options<M> {
+...
+   |     pub fn widget<W: crate::record_widget::RecordWidget<Model = M>>(&mut self, widget: W) -> &mut Self {
+   |                                                         ^^^^^^^^^ required by this bound in `Options::<M>::widget`

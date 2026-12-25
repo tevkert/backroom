@@ -1,0 +1,93 @@
+{
+  "lists": [
+    {
+      "name": "no query",
+      "request": {},
+      "path": "/admin/resources/articles",
+      "api": []
+    },
+    {
+      "name": "view, search, sort and conditions, in the SPA's order",
+      "request": {
+        "view": "recent",
+        "search": "late mug",
+        "sort": "-title",
+        "conditions": [
+          { "field": "status", "op": "eq", "value": "published", "explicit_op": true },
+          { "field": "title", "op": "contains", "value": "a&b=c", "explicit_op": true }
+        ]
+      },
+      "path": "/admin/resources/articles?view=recent&q=late+mug&sort=-title&filter[status][eq]=published&filter[title][contains]=a%26b%3Dc",
+      "api": [
+        ["view", "recent"],
+        ["q", "late mug"],
+        ["sort", "-title"],
+        ["filter[status][eq]", "published"],
+        ["filter[title][contains]", "a&b=c"]
+      ]
+    },
+    {
+      "name": "an in list keeps a comma inside an element",
+      "request": {
+        "conditions": [{ "field": "status", "op": "in", "value": ["draft", "a,b"], "explicit_op": true }]
+      },
+      "path": "/admin/resources/articles?filter[status][in]=draft%2Ca%5C%2Cb",
+      "api": [["filter[status][in]", "draft,a\\,b"]]
+    },
+    {
+      "name": "a number and a boolean read as their text",
+      "request": {
+        "conditions": [
+          { "field": "id", "op": "gt", "value": 5, "explicit_op": true },
+          { "field": "published_at", "op": "null", "value": false, "explicit_op": true }
+        ]
+      },
+      "path": "/admin/resources/articles?filter[id][gt]=5&filter[published_at][null]=false",
+      "api": [
+        ["filter[id][gt]", "5"],
+        ["filter[published_at][null]", "false"]
+      ]
+    },
+    {
+      "name": "a named filter's value stays bare",
+      "request": { "inputs": [["in_warehouse", "east side"]] },
+      "path": "/admin/resources/articles?filter[in_warehouse]=east+side",
+      "api": [["filter[in_warehouse]", "east side"]]
+    },
+    {
+      "name": "a field named without operators filters nothing",
+      "request": { "conditions": [{ "field": "status", "op": null, "value": null, "explicit_op": false }] },
+      "path": "/admin/resources/articles",
+      "api": []
+    },
+    {
+      "name": "the Deleted view",
+      "request": { "trashed": "only" },
+      "path": "/admin/resources/articles?trashed=only",
+      "api": null
+    },
+    {
+      "name": "trash included has no list of its own",
+      "request": { "trashed": "with" },
+      "path": null
+    },
+    {
+      "name": "an object value has no form in the URL",
+      "request": { "conditions": [{ "field": "status", "op": "eq", "value": { "a": 1 }, "explicit_op": true }] },
+      "path": null
+    },
+    {
+      "name": "a named filter's list has no form in the URL",
+      "request": { "inputs": [["in_hubs", ["north", "south"]]] },
+      "path": null
+    }
+  ],
+  "records": [
+    {"slug": "articles", "id": "7", "api": "/resources/articles/records/7", "spa": "/resources/articles/records/7", "edit": "/resources/articles/records/7/edit"},
+    {"slug": "articles", "id": "a/b c", "api": "/resources/articles/records/a%2Fb%20c", "spa": "/resources/articles/records/a%2Fb%20c", "edit": "/resources/articles/records/a%2Fb%20c/edit"},
+    {"slug": "articles", "id": "count", "api": "/resources/articles/records/count", "spa": "/resources/articles/records/count", "edit": "/resources/articles/records/count/edit"},
+    {"slug": "articles", "id": "records", "api": "/resources/articles/records/records", "spa": "/resources/articles/records/records", "edit": "/resources/articles/records/records/edit"},
+    {"slug": "articles", "id": "new", "api": "/resources/articles/records/new", "spa": "/resources/articles/records/new", "edit": "/resources/articles/records/new/edit"},
+    {"slug": "articles", "id": "edit", "api": "/resources/articles/records/edit", "spa": "/resources/articles/records/edit", "edit": "/resources/articles/records/edit/edit"}
+  ]
+}

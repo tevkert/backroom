@@ -1,0 +1,29 @@
+error: an `instant` action runs on one click with nothing to read or fill in first, so it can't be `destructive`: remove one of them
+  --> tests/ui/action_instant.rs:20:49
+   |
+20 | #[backroom::action(destructive, roles("admin"), instant)]
+   |                                                 ^^^^^^^
+
+error: an `instant` action runs on one click with nothing to read or fill in first, so it can't be `confirm`: remove one of them
+  --> tests/ui/action_instant.rs:26:46
+   |
+26 | #[backroom::action(mutating, roles("admin"), instant, confirm = "Sure?")]
+   |                                              ^^^^^^^
+
+error: an `instant` action runs on one click with nothing to read or fill in first, so it can't be `preview(..)`: remove one of them
+  --> tests/ui/action_instant.rs:32:46
+   |
+32 | #[backroom::action(mutating, roles("admin"), instant, preview(plan, Article::title))]
+   |                                              ^^^^^^^
+
+error: an `instant` action runs on one click with nothing to read or fill in first, so it can't be `reveals`: remove one of them
+  --> tests/ui/action_instant.rs:38:46
+   |
+38 | #[backroom::action(mutating, roles("admin"), instant, reveals)]
+   |                                              ^^^^^^^
+
+error: an `instant` action runs on one click with nothing to read or fill in first, so it can't be `prefill`: remove one of them
+  --> tests/ui/action_instant.rs:44:46
+   |
+44 | #[backroom::action(mutating, roles("admin"), instant, prefill = suggest)]
+   |                                              ^^^^^^^

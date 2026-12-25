@@ -1,0 +1,2392 @@
+{
+  "panel": {
+    "id": "main",
+    "name": "Order Operations",
+    "brand": "Order Operations",
+    "allow_self_approval": false,
+    "limits": {
+      "max_targets": 100,
+      "max_per_page": 100,
+      "search_max_limit": 10,
+      "per_resource": [
+        "totals.cap",
+        "export_limit"
+      ]
+    },
+    "timezone": "UTC",
+    "menu_order": [],
+    "has_approvals": true,
+    "has_banner": false,
+    "group_keys": {}
+  },
+  "actor": {
+    "id": "user:1",
+    "display_name": "Ada",
+    "kind": "human",
+    "roles": [
+      "admin"
+    ],
+    "read_only": false,
+    "access_mode": "full",
+    "on_behalf_of": null,
+    "is_admin": true,
+    "can_read_audit": true,
+    "can_manage_tokens": true,
+    "bot_roles": [],
+    "personal_tokens": null,
+    "oauth": false,
+    "has_oauth_tokens": false,
+    "token": null,
+    "can_impersonate": true,
+    "impersonated_by": null,
+    "impersonation": null
+  },
+  "identity": "identity",
+  "tenancy": null,
+  "resources": [
+    {
+      "default_sort": "-created_at",
+      "per_page_options": [
+        25,
+        50,
+        100
+      ],
+      "group": null,
+      "in_navigation": false,
+      "global_search": true,
+      "preview_changes": true,
+      "subtitle_field": null,
+      "abilities": {
+        "get": true,
+        "create": false,
+        "update": false,
+        "delete": false,
+        "soft_delete": false,
+        "duplicate": false,
+        "explore": {
+          "measures": [
+            "count",
+            "count_distinct:product_id",
+            "sum:quantity",
+            "avg:quantity",
+            "min:quantity",
+            "max:quantity",
+            "count_distinct:quantity",
+            "sum:position",
+            "avg:position",
+            "min:position",
+            "max:position",
+            "count_distinct:position",
+            "count_distinct:id",
+            "count_distinct:order_id",
+            "count_distinct:created_at",
+            "count_distinct:updated_at"
+          ],
+          "dimensions": [
+            {
+              "field": "created_at",
+              "kind": "date",
+              "hourly": true
+            },
+            {
+              "field": "updated_at",
+              "kind": "date",
+              "hourly": true
+            }
+          ],
+          "units": [
+            "hour",
+            "day",
+            "week",
+            "month"
+          ],
+          "ranges": [
+            "today",
+            "7d",
+            "30d",
+            "90d",
+            "180d",
+            "365d",
+            "mtd",
+            "qtd",
+            "ytd",
+            "all"
+          ]
+        }
+      },
+      "related": [],
+      "depends_on": [
+        "orders",
+        "products"
+      ],
+      "metrics": [],
+      "slug": "order-lines",
+      "label": "Order line",
+      "plural_label": "Order lines",
+      "id_field": "id",
+      "icon": null,
+      "title_field": "product_id",
+      "capabilities": {
+        "read_only": false,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "sortable": true,
+        "filterable": true,
+        "searchable": true,
+        "paginate": true,
+        "count": true,
+        "aggregate": true,
+        "list_keys": true
+      },
+      "create_idempotency": true,
+      "fields": [
+        {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "title": "Product",
+          "x-admin": {
+            "kind": "relation",
+            "filterable": true,
+            "show_in_list": true,
+            "relation": {
+              "target_resource": "products",
+              "display_field": "name"
+            },
+            "name": "product_id",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true,
+            "relation_kind": "belongs_to",
+            "filter_operators": [
+              "eq",
+              "in",
+              "null"
+            ],
+            "option_purposes": [
+              "display"
+            ]
+          }
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "title": "Quantity",
+          "x-admin": {
+            "kind": "integer",
+            "sortable": true,
+            "name": "quantity",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true
+          }
+        },
+        {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "title": "Position",
+          "x-admin": {
+            "kind": "integer",
+            "sortable": true,
+            "hide_on_detail": true,
+            "name": "position",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true
+          }
+        },
+        {
+          "type": "integer",
+          "title": "Id",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "searchable": true,
+            "show_in_list": true,
+            "search_mode": "auto",
+            "name": "id",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "title": "Order",
+          "x-admin": {
+            "kind": "relation",
+            "filterable": true,
+            "show_in_list": true,
+            "relation": {
+              "target_resource": "orders",
+              "display_field": "number"
+            },
+            "name": "order_id",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true,
+            "relation_kind": "belongs_to",
+            "filter_operators": [
+              "eq",
+              "in",
+              "null"
+            ],
+            "option_purposes": [
+              "display"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "created_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Updated at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "updated_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        }
+      ],
+      "actions": [],
+      "layout": {
+        "tabs": [],
+        "panels": [],
+        "wide": false
+      },
+      "record_widgets": [],
+      "record_links": [],
+      "list_widgets": [],
+      "list_query": null,
+      "list_columns": null,
+      "row_buttons": [],
+      "row_button_look": "text",
+      "totals": {
+        "mode": "up_to",
+        "cap": 100000
+      },
+      "export_limit": null,
+      "scope_dynamic": true,
+      "filters": [],
+      "quick_filters": [
+        "created_at",
+        "product_id"
+      ],
+      "views": [],
+      "badge": null,
+      "home": ""
+    },
+    {
+      "evaluation": {
+        "create": {
+          "evaluates_on": [
+            "product_id",
+            "quantity",
+            "lines"
+          ],
+          "choices": [],
+          "derived": [
+            {
+              "name": "estimated_total",
+              "label": "Estimated total including lines",
+              "depends_on": [
+                "product_id",
+                "quantity",
+                "lines"
+              ]
+            }
+          ]
+        },
+        "update": {
+          "evaluates_on": [
+            "product_id",
+            "quantity",
+            "placed_on",
+            "lines"
+          ],
+          "choices": [],
+          "derived": [
+            {
+              "name": "estimated_total",
+              "label": "Estimated total including lines",
+              "depends_on": [
+                "product_id",
+                "quantity",
+                "placed_on",
+                "lines"
+              ]
+            }
+          ]
+        }
+      },
+      "default_sort": "-placed_on",
+      "per_page_options": [
+        25,
+        50
+      ],
+      "group": null,
+      "in_navigation": true,
+      "global_search": true,
+      "preview_changes": true,
+      "subtitle_field": "status",
+      "abilities": {
+        "get": true,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "soft_delete": false,
+        "duplicate": false,
+        "explore": {
+          "measures": [
+            "count",
+            "sum:seq",
+            "avg:seq",
+            "min:seq",
+            "max:seq",
+            "count_distinct:seq",
+            "count_distinct:number",
+            "count_distinct:status",
+            "count_distinct:product_id",
+            "sum:quantity",
+            "avg:quantity",
+            "min:quantity",
+            "max:quantity",
+            "count_distinct:quantity",
+            "count_distinct:warehouse",
+            "count_distinct:customer",
+            "count_distinct:reference",
+            "sum:total_cents",
+            "avg:total_cents",
+            "min:total_cents",
+            "max:total_cents",
+            "count_distinct:total_cents",
+            "count_distinct:placed_on",
+            "count_distinct:notes",
+            "count_distinct:id",
+            "count_distinct:created_at",
+            "count_distinct:updated_at"
+          ],
+          "dimensions": [
+            {
+              "field": "number",
+              "kind": "text",
+              "split": true
+            },
+            {
+              "field": "status",
+              "kind": "enum",
+              "split": true
+            },
+            {
+              "field": "warehouse",
+              "kind": "text",
+              "split": true
+            },
+            {
+              "field": "placed_on",
+              "kind": "date"
+            },
+            {
+              "field": "created_at",
+              "kind": "date",
+              "hourly": true
+            },
+            {
+              "field": "updated_at",
+              "kind": "date",
+              "hourly": true
+            }
+          ],
+          "units": [
+            "hour",
+            "day",
+            "week",
+            "month"
+          ],
+          "ranges": [
+            "today",
+            "7d",
+            "30d",
+            "90d",
+            "180d",
+            "365d",
+            "mtd",
+            "qtd",
+            "ytd",
+            "all"
+          ]
+        }
+      },
+      "related": [],
+      "depends_on": [
+        "products"
+      ],
+      "metrics": [],
+      "slug": "orders",
+      "label": "Order",
+      "plural_label": "Orders",
+      "id_field": "id",
+      "icon": "package",
+      "title_field": "number",
+      "capabilities": {
+        "read_only": false,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "sortable": true,
+        "filterable": true,
+        "searchable": true,
+        "paginate": true,
+        "count": true,
+        "aggregate": true,
+        "list_keys": true
+      },
+      "create_idempotency": true,
+      "fields": [
+        {
+          "type": "integer",
+          "title": "Seq",
+          "description": "The order's number as an integer: the next order takes the highest plus one.",
+          "default": 0,
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "hide_on_detail": true,
+            "hide_on_create": true,
+            "hide_on_update": true,
+            "help": "The order's number as an integer: the next order takes the highest plus one.",
+            "name": "seq",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "string",
+          "title": "Order",
+          "description": "`OP-{seq}`, as people say it.",
+          "default": "",
+          "x-admin": {
+            "kind": "string",
+            "read_only": true,
+            "filterable": true,
+            "searchable": true,
+            "show_in_list": true,
+            "search_mode": "auto",
+            "help": "`OP-{seq}`, as people say it.",
+            "name": "number",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "eq",
+              "ne",
+              "contains",
+              "in",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "enum": [
+            "pending",
+            "confirmed",
+            "dispatched",
+            "cancelled"
+          ],
+          "title": "Status",
+          "description": "Set automatically.",
+          "x-admin": {
+            "kind": "enum",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "display": {
+              "type": "badge",
+              "tones": [
+                [
+                  "pending",
+                  "info"
+                ],
+                [
+                  "confirmed",
+                  "warning"
+                ],
+                [
+                  "dispatched",
+                  "positive"
+                ],
+                [
+                  "cancelled",
+                  "neutral"
+                ]
+              ]
+            },
+            "server_value": "set_on_create",
+            "name": "status",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "eq",
+              "ne",
+              "in",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "title": "Product",
+          "x-admin": {
+            "kind": "relation",
+            "filterable": true,
+            "relation": {
+              "target_resource": "products",
+              "display_field": "name"
+            },
+            "name": "product_id",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true,
+            "relation_kind": "belongs_to",
+            "filter_operators": [
+              "eq",
+              "in",
+              "null"
+            ],
+            "option_purposes": [
+              "display"
+            ]
+          }
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "title": "Quantity",
+          "x-admin": {
+            "kind": "integer",
+            "sortable": true,
+            "name": "quantity",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true
+          }
+        },
+        {
+          "type": "string",
+          "title": "Warehouse",
+          "x-admin": {
+            "kind": "string",
+            "filterable": true,
+            "show_in_list": true,
+            "options": "dynamic",
+            "name": "warehouse",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Warehouse"
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Warehouse"
+            },
+            "filter_operators": [
+              "eq",
+              "ne",
+              "contains",
+              "in",
+              "null"
+            ],
+            "option_purposes": [
+              "display"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "maxLength": 120,
+          "title": "Customer",
+          "x-admin": {
+            "kind": "string",
+            "searchable": true,
+            "show_in_list": true,
+            "search_mode": "auto",
+            "name": "customer",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "title": "Customer"
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "title": "Customer"
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60,
+          "title": "Reference",
+          "x-admin": {
+            "kind": "string",
+            "name": "reference",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true
+          }
+        },
+        {
+          "type": "integer",
+          "title": "Total",
+          "description": "Amount in EUR minor units (such as cents).",
+          "default": 0,
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "show_in_list": true,
+            "display": {
+              "type": "currency",
+              "code": "EUR",
+              "minor_units": true
+            },
+            "name": "total_cents",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "string",
+          "format": "date",
+          "title": "Placed on",
+          "description": "Set automatically.",
+          "x-admin": {
+            "kind": "date",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "server_value": "set_on_create",
+            "name": "placed_on",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "eq",
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "size": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "version": "f1",
+            "url": "/files/properties"
+          },
+          "required": [
+            "name",
+            "type",
+            "version"
+          ],
+          "title": "Delivery note",
+          "description": "The signed delivery note, a private file (its storage key).",
+          "x-admin": {
+            "kind": "file",
+            "help": "The signed delivery note, a private file (its storage key).",
+            "file": {
+              "image": false,
+              "accept": [
+                "image/png",
+                "image/jpeg",
+                "image/gif",
+                "image/webp",
+                "application/pdf"
+              ],
+              "extensions": [
+                "png",
+                "jpg",
+                "gif",
+                "webp",
+                "pdf"
+              ],
+              "max_size": 10485760,
+              "public": false
+            },
+            "name": "delivery_note",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "upload": {
+                  "type": "string",
+                  "pattern": "^upl_[A-Za-z0-9_-]{43}$"
+                }
+              },
+              "required": [
+                "upload"
+              ],
+              "additionalProperties": false,
+              "title": "Delivery note",
+              "description": "The signed delivery note, a private file (its storage key)."
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "upload": {
+                  "type": "string",
+                  "pattern": "^upl_[A-Za-z0-9_-]{43}$"
+                }
+              },
+              "required": [
+                "upload"
+              ],
+              "additionalProperties": false,
+              "title": "Delivery note",
+              "description": "The signed delivery note, a private file (its storage key)."
+            }
+          }
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "title": "Notes",
+          "description": "Markdown.",
+          "x-admin": {
+            "kind": "text",
+            "display": {
+              "type": "markdown"
+            },
+            "name": "notes",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true
+          }
+        },
+        {
+          "type": "integer",
+          "title": "Id",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "name": "id",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "name": "created_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Updated at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "name": "updated_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rows"
+          ],
+          "properties": {
+            "rows": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "title": "Id"
+                  },
+                  "product_id": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ],
+                    "title": "Product",
+                    "x-admin": {
+                      "kind": "relation",
+                      "filterable": true,
+                      "show_in_list": true,
+                      "relation": {
+                        "target_resource": "products",
+                        "display_field": "name"
+                      },
+                      "name": "product_id",
+                      "required": true,
+                      "writable": true,
+                      "writable_on_create": true,
+                      "writable_on_update": true,
+                      "relation_kind": "belongs_to",
+                      "filter_operators": [
+                        "eq",
+                        "in",
+                        "null"
+                      ]
+                    }
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "title": "Quantity",
+                    "x-admin": {
+                      "kind": "integer",
+                      "sortable": true,
+                      "name": "quantity",
+                      "required": true,
+                      "writable": true,
+                      "writable_on_create": true,
+                      "writable_on_update": true
+                    }
+                  }
+                }
+              }
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "title": "More products",
+          "x-admin": {
+            "kind": "inline_related",
+            "name": "lines",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true,
+            "inline": {
+              "resource": "order-lines",
+              "key": "id",
+              "max_items": 20,
+              "can_create": true,
+              "can_update": true,
+              "can_delete": true,
+              "reorderable": true,
+              "foreign_key": "order_id",
+              "order_by": "position"
+            },
+            "create_schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rows"
+              ],
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "product_id": {
+                        "type": [
+                          "integer",
+                          "string"
+                        ],
+                        "title": "Product"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 50,
+                        "title": "Quantity"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "update_schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rows"
+              ],
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "title": "Id"
+                      },
+                      "product_id": {
+                        "type": [
+                          "integer",
+                          "string"
+                        ],
+                        "title": "Product"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 50,
+                        "title": "Quantity"
+                      }
+                    }
+                  }
+                },
+                "version": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actions": [
+        {
+          "name": "confirm",
+          "label": "Confirm",
+          "description": "Confirms a pending order.",
+          "side_effect": "mutating",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoInput",
+            "description": "The input of an action that takes no parameters.",
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "target": "single",
+          "placement": [
+            "row",
+            "detail"
+          ],
+          "confirm_text": null,
+          "confirm_button": "Confirm",
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": false,
+          "approval": null,
+          "confirmation": false,
+          "queued": null,
+          "preview": true,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "name": "dispatch",
+          "label": "Dispatch",
+          "description": "Dispatches a confirmed order, once a supervisor approves. A supervisor never approves their own request, so supervisors don't ask for it.",
+          "side_effect": "mutating",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoInput",
+            "description": "The input of an action that takes no parameters.",
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "target": "single",
+          "placement": [
+            "row",
+            "detail"
+          ],
+          "confirm_text": null,
+          "confirm_button": "Dispatch",
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": false,
+          "approval": {
+            "by": [
+              "supervisor"
+            ],
+            "ttl_seconds": 86400
+          },
+          "confirmation": false,
+          "queued": null,
+          "preview": true,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        },
+        {
+          "name": "cancel",
+          "label": "Cancel",
+          "description": "Cancels an order that hasn't left. It can't be undone, so an agent in `Standard` mode asks the person it acts for first.",
+          "side_effect": "destructive",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "NoInput",
+            "description": "The input of an action that takes no parameters.",
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "target": "single",
+          "placement": [
+            "row",
+            "detail"
+          ],
+          "confirm_text": "Cancel this order? It can't be reopened.",
+          "confirm_button": "Cancel order",
+          "primary": false,
+          "instant": false,
+          "sheet": false,
+          "icon": null,
+          "hide_when_refused": false,
+          "builtin": false,
+          "approval": null,
+          "confirmation": false,
+          "queued": null,
+          "preview": true,
+          "max_targets": 100,
+          "reveals": false,
+          "prefill": false,
+          "freshness": "optional",
+          "on_refusal": "fail_all"
+        }
+      ],
+      "transitions": [
+        {
+          "column": "status",
+          "edges": [
+            {
+              "action": "confirm",
+              "from": [
+                "pending"
+              ],
+              "to": "confirmed"
+            },
+            {
+              "action": "dispatch",
+              "from": [
+                "confirmed"
+              ],
+              "to": "dispatched"
+            },
+            {
+              "action": "cancel",
+              "from": [
+                "pending",
+                "confirmed"
+              ],
+              "to": "cancelled"
+            }
+          ]
+        }
+      ],
+      "layout": {
+        "tabs": [],
+        "panels": [],
+        "wide": false
+      },
+      "screens": {
+        "index": {
+          "tag": "ops-board",
+          "label": "Board",
+          "fields": [
+            "number",
+            "status",
+            "customer",
+            "placed_on",
+            "total_cents",
+            "warehouse"
+          ]
+        },
+        "detail": {
+          "tag": "ops-review",
+          "label": "Review"
+        },
+        "create": {
+          "tag": "ops-compose",
+          "label": "Order",
+          "fields": [
+            "product_id",
+            "quantity",
+            "warehouse"
+          ]
+        },
+        "edit": {
+          "tag": "ops-compose",
+          "fields": [
+            "product_id",
+            "quantity",
+            "warehouse"
+          ]
+        }
+      },
+      "record_widgets": [],
+      "record_links": [],
+      "list_widgets": [],
+      "list_query": null,
+      "list_columns": [
+        "number",
+        "status",
+        "customer",
+        "warehouse",
+        "placed_on",
+        "total_cents"
+      ],
+      "row_buttons": [],
+      "row_button_look": "text",
+      "totals": {
+        "mode": "up_to",
+        "cap": 100000
+      },
+      "export_limit": null,
+      "scope_dynamic": false,
+      "filters": [],
+      "quick_filters": [
+        "status",
+        "placed_on"
+      ],
+      "group_by": [
+        {
+          "field": "status",
+          "units": []
+        },
+        {
+          "field": "placed_on",
+          "units": [
+            "day",
+            "week",
+            "month"
+          ]
+        }
+      ],
+      "views": [
+        {
+          "name": "to_dispatch",
+          "label": "Mine to dispatch",
+          "help": null,
+          "badge": null,
+          "count": true
+        },
+        {
+          "name": "waiting",
+          "label": "Waiting",
+          "help": null,
+          "badge": null,
+          "count": true
+        }
+      ],
+      "badge": null,
+      "home": ""
+    },
+    {
+      "default_sort": "sku",
+      "per_page_options": [
+        25,
+        50,
+        100
+      ],
+      "group": null,
+      "in_navigation": true,
+      "global_search": true,
+      "preview_changes": true,
+      "subtitle_field": null,
+      "abilities": {
+        "get": true,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "soft_delete": false,
+        "duplicate": false,
+        "explore": {
+          "measures": [
+            "count",
+            "count_distinct:sku",
+            "count_distinct:name",
+            "sum:price",
+            "avg:price",
+            "min:price",
+            "max:price",
+            "count_distinct:price",
+            "sum:sale_price",
+            "avg:sale_price",
+            "min:sale_price",
+            "max:sale_price",
+            "count_distinct:sale_price",
+            "count_distinct:sale_ends_on",
+            "sum:stock",
+            "avg:stock",
+            "min:stock",
+            "max:stock",
+            "count_distinct:stock",
+            "count_distinct:id",
+            "count_distinct:created_at",
+            "count_distinct:updated_at"
+          ],
+          "dimensions": [
+            {
+              "field": "sku",
+              "kind": "text",
+              "split": true
+            },
+            {
+              "field": "sale_ends_on",
+              "kind": "date"
+            },
+            {
+              "field": "created_at",
+              "kind": "date",
+              "hourly": true
+            },
+            {
+              "field": "updated_at",
+              "kind": "date",
+              "hourly": true
+            }
+          ],
+          "units": [
+            "hour",
+            "day",
+            "week",
+            "month"
+          ],
+          "ranges": [
+            "today",
+            "7d",
+            "30d",
+            "90d",
+            "180d",
+            "365d",
+            "mtd",
+            "qtd",
+            "ytd",
+            "all"
+          ]
+        }
+      },
+      "related": [],
+      "depends_on": [],
+      "metrics": [],
+      "slug": "products",
+      "label": "Product",
+      "plural_label": "Products",
+      "id_field": "id",
+      "icon": "box",
+      "title_field": "name",
+      "capabilities": {
+        "read_only": false,
+        "create": true,
+        "update": true,
+        "delete": true,
+        "sortable": true,
+        "filterable": true,
+        "searchable": true,
+        "paginate": true,
+        "count": true,
+        "aggregate": true,
+        "list_keys": true
+      },
+      "create_idempotency": true,
+      "fields": [
+        {
+          "type": "string",
+          "title": "SKU",
+          "x-admin": {
+            "kind": "string",
+            "sortable": true,
+            "filterable": true,
+            "searchable": true,
+            "search_mode": "auto",
+            "name": "sku",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "SKU"
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "SKU"
+            },
+            "filter_operators": [
+              "eq",
+              "ne",
+              "contains",
+              "in",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "title": "Name",
+          "x-admin": {
+            "kind": "string",
+            "sortable": true,
+            "searchable": true,
+            "show_in_list": true,
+            "search_mode": "auto",
+            "name": "name",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Name"
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Name"
+            }
+          }
+        },
+        {
+          "type": "string",
+          "format": "decimal",
+          "title": "Price",
+          "description": "Amount in EUR. A decimal of at least 0.",
+          "x-admin": {
+            "kind": "decimal",
+            "sortable": true,
+            "display": {
+              "type": "currency",
+              "code": "EUR",
+              "minor_units": false
+            },
+            "panel": "pricing",
+            "minimum": "0",
+            "name": "price",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true
+          }
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "decimal",
+          "title": "Sale price",
+          "description": "Amount in EUR. A decimal of at least 0.",
+          "x-admin": {
+            "kind": "decimal",
+            "sortable": true,
+            "display": {
+              "type": "currency",
+              "code": "EUR",
+              "minor_units": false
+            },
+            "panel": "pricing",
+            "minimum": "0",
+            "name": "sale_price",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true
+          }
+        },
+        {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "title": "Sale ends on",
+          "description": "The last day the sale price holds.",
+          "x-admin": {
+            "kind": "date",
+            "sortable": true,
+            "filterable": true,
+            "panel": "pricing",
+            "help": "The last day the sale price holds.",
+            "name": "sale_ends_on",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true,
+            "filter_operators": [
+              "eq",
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "title": "Stock",
+          "x-admin": {
+            "kind": "integer",
+            "sortable": true,
+            "panel": "Inventory",
+            "name": "stock",
+            "required": false,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true
+          }
+        },
+        {
+          "type": "integer",
+          "title": "Id",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "show_in_list": true,
+            "name": "id",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "created_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Updated at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "updated_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        }
+      ],
+      "actions": [],
+      "layout": {
+        "tabs": [],
+        "panels": [
+          {
+            "name": "pricing",
+            "tab": null,
+            "columns": 2,
+            "aside": false,
+            "collapsed": false,
+            "description": null,
+            "group": true,
+            "row": {
+              "key": "row-1",
+              "stack": 0,
+              "weight": 2
+            },
+            "form_element": "ops-pricing"
+          },
+          {
+            "name": "Inventory",
+            "tab": null,
+            "columns": 1,
+            "aside": false,
+            "collapsed": false,
+            "description": null,
+            "row": {
+              "key": "row-1",
+              "stack": 1,
+              "weight": 1
+            }
+          }
+        ],
+        "wide": true
+      },
+      "record_widgets": [],
+      "record_links": [],
+      "list_widgets": [],
+      "list_query": null,
+      "list_columns": null,
+      "row_buttons": [],
+      "row_button_look": "text",
+      "totals": {
+        "mode": "up_to",
+        "cap": 100000
+      },
+      "export_limit": null,
+      "scope_dynamic": false,
+      "filters": [],
+      "quick_filters": [
+        "created_at"
+      ],
+      "views": [],
+      "badge": null,
+      "home": ""
+    },
+    {
+      "default_sort": "-created_at",
+      "per_page_options": [
+        25,
+        50,
+        100
+      ],
+      "group": null,
+      "in_navigation": false,
+      "global_search": true,
+      "preview_changes": true,
+      "subtitle_field": null,
+      "abilities": {
+        "get": true,
+        "create": false,
+        "update": true,
+        "delete": true,
+        "soft_delete": false,
+        "duplicate": false,
+        "explore": {
+          "measures": [
+            "count",
+            "count_distinct:name",
+            "count_distinct:email",
+            "count_distinct:role",
+            "count_distinct:id",
+            "count_distinct:created_at",
+            "count_distinct:updated_at"
+          ],
+          "dimensions": [
+            {
+              "field": "role",
+              "kind": "enum",
+              "split": true
+            },
+            {
+              "field": "created_at",
+              "kind": "date",
+              "hourly": true
+            },
+            {
+              "field": "updated_at",
+              "kind": "date",
+              "hourly": true
+            }
+          ],
+          "units": [
+            "hour",
+            "day",
+            "week",
+            "month"
+          ],
+          "ranges": [
+            "today",
+            "7d",
+            "30d",
+            "90d",
+            "180d",
+            "365d",
+            "mtd",
+            "qtd",
+            "ytd",
+            "all"
+          ]
+        }
+      },
+      "related": [],
+      "depends_on": [],
+      "metrics": [],
+      "slug": "users",
+      "label": "User",
+      "plural_label": "Users",
+      "id_field": "id",
+      "icon": null,
+      "title_field": "name",
+      "capabilities": {
+        "read_only": false,
+        "create": false,
+        "update": true,
+        "delete": true,
+        "sortable": true,
+        "filterable": true,
+        "searchable": true,
+        "paginate": true,
+        "count": true,
+        "aggregate": true,
+        "list_keys": true
+      },
+      "fields": [
+        {
+          "type": "string",
+          "title": "Name",
+          "x-admin": {
+            "kind": "string",
+            "sortable": true,
+            "searchable": true,
+            "show_in_list": true,
+            "search_mode": "auto",
+            "name": "name",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Name"
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Name"
+            }
+          }
+        },
+        {
+          "type": "string",
+          "title": "Email",
+          "x-admin": {
+            "kind": "string",
+            "searchable": true,
+            "display": {
+              "type": "email"
+            },
+            "search_mode": "auto",
+            "name": "email",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "create_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Email"
+            },
+            "writable_on_update": true,
+            "update_schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Email"
+            }
+          }
+        },
+        {
+          "type": "string",
+          "enum": [
+            "admin",
+            "sales",
+            "dispatcher",
+            "supervisor"
+          ],
+          "title": "Role",
+          "x-admin": {
+            "kind": "enum",
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "role",
+            "required": true,
+            "writable": true,
+            "writable_on_create": true,
+            "writable_on_update": true,
+            "filter_operators": [
+              "eq",
+              "ne",
+              "in",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "integer",
+          "title": "Id",
+          "x-admin": {
+            "kind": "integer",
+            "read_only": true,
+            "sortable": true,
+            "searchable": true,
+            "show_in_list": true,
+            "search_mode": "auto",
+            "name": "id",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "created_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "string",
+          "format": "date-time",
+          "title": "Updated at",
+          "x-admin": {
+            "kind": "timestamp",
+            "read_only": true,
+            "sortable": true,
+            "filterable": true,
+            "show_in_list": true,
+            "name": "updated_at",
+            "required": false,
+            "writable": false,
+            "writable_on_create": false,
+            "writable_on_update": false,
+            "filter_operators": [
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "within",
+              "null"
+            ]
+          }
+        }
+      ],
+      "actions": [],
+      "layout": {
+        "tabs": [],
+        "panels": [],
+        "wide": false
+      },
+      "record_widgets": [],
+      "record_links": [],
+      "list_widgets": [],
+      "list_query": null,
+      "list_columns": null,
+      "row_buttons": [],
+      "row_button_look": "text",
+      "totals": {
+        "mode": "up_to",
+        "cap": 100000
+      },
+      "export_limit": null,
+      "scope_dynamic": false,
+      "filters": [],
+      "quick_filters": [
+        "role",
+        "created_at"
+      ],
+      "views": [],
+      "badge": null,
+      "home": "",
+      "view_as": {
+        "read_only": true
+      }
+    }
+  ],
+  "widgets": [],
+  "dashboard": {
+    "columns": 4,
+    "flow": "dense",
+    "poll": null,
+    "filters": [],
+    "items": [
+      {
+        "id": "governance:waiting",
+        "kind": "governance",
+        "tile": "waiting",
+        "title": "Waiting for you",
+        "span": 1,
+        "rows": 1,
+        "poll": null
+      },
+      {
+        "id": "governance:agent_actions",
+        "kind": "governance",
+        "tile": "agent_actions",
+        "title": "Agent actions (24 h)",
+        "span": 1,
+        "rows": 1,
+        "poll": null
+      },
+      {
+        "id": "governance:refused",
+        "kind": "governance",
+        "tile": "refused",
+        "title": "Refused (24 h)",
+        "span": 1,
+        "rows": 1,
+        "poll": null
+      },
+      {
+        "id": "governance:active_tokens",
+        "kind": "governance",
+        "tile": "active_tokens",
+        "title": "Active tokens",
+        "span": 1,
+        "rows": 1,
+        "poll": null
+      }
+    ]
+  },
+  "nav": [],
+  "pages": [],
+  "endpoints": [
+    {
+      "methods": "GET",
+      "path": "/schema",
+      "does": "This document, for the caller."
+    },
+    {
+      "methods": "GET",
+      "path": "/schema/index",
+      "does": "The names of the resources, pages, actions, views and metrics the caller may use: start here."
+    },
+    {
+      "methods": "GET",
+      "path": "/schema/resources/{slug}",
+      "does": "One entry of this document's `resources`."
+    },
+    {
+      "methods": "GET",
+      "path": "/schema/pages/{page}",
+      "does": "One entry of this document's `pages`."
+    },
+    {
+      "methods": "GET",
+      "path": "/search?q={query}",
+      "does": "Global search across the resources the caller may list."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}",
+      "does": "One page of records (query: filter, sort, q, view, fields, page or cursor (a reply's `next_cursor`), per_page, count, and `trashed` where the resource's `list_query` offers it)."
+    },
+    {
+      "methods": "POST",
+      "path": "/resources/{slug}",
+      "does": "Create a record (201); the body is the field values. An `Idempotency-Key` header makes a retry answer the record its first request created (`Backroom-Replayed: true`)."
+    },
+    {
+      "methods": "POST",
+      "path": "/resources/{slug}/evaluate",
+      "does": "Evaluate a partial create draft without writing."
+    },
+    {
+      "methods": "POST",
+      "path": "/resources/{slug}/records/{id}/evaluate",
+      "does": "Evaluate a partial edit draft without writing."
+    },
+    {
+      "methods": "POST",
+      "path": "/resources/{slug}/dry-run",
+      "does": "A create's checks; nothing is written."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/records/{id}",
+      "does": "One record, with `version` (also its `ETag`). A record in trash is `404` here: list it with `trashed=only`."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/records/{id}/duplicate",
+      "does": "A copy's proposed values (`data`); create it with `POST /resources/{slug}`."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/records/{id}/relations/{relation}",
+      "does": "One page of a record's many relation (query: page, per_page, q, sort, fields)."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/records/{id}/tabs/{tab}",
+      "does": "A record's related tab (the resource's `related[].tab`)."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/records/{id}/widgets",
+      "does": "A record's widgets (query: names, range); `/widgets/{widget}` reads one."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/records/{id}/widgets/{widget}?format={json|csv}",
+      "does": "One record widget; `format=csv` downloads a table that has `export_csv`."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/records/{id}/files/{field}",
+      "does": "A file field's content."
+    },
+    {
+      "methods": "PATCH",
+      "path": "/resources/{slug}/records/{id}",
+      "does": "Change the fields sent (optional `If-Match: \"<version>\"`)."
+    },
+    {
+      "methods": "PATCH",
+      "path": "/resources/{slug}/reorder",
+      "does": "Move one record of a hand-ordered list: `{\"id\", \"after\"}` or `{\"id\", \"before\"}`, with the moved record's `If-Match: \"<version>\"`."
+    },
+    {
+      "methods": "DELETE",
+      "path": "/resources/{slug}/records/{id}",
+      "does": "Delete a record (body: optional `reason`, for a delete its owner confirms)."
+    },
+    {
+      "methods": "PATCH, DELETE",
+      "path": "/resources/{slug}/records/{id}/dry-run",
+      "does": "An update's or a delete's checks (see `conventions.dry_runs`)."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/options?field={field}&purpose={display|create|set|attach|write}&id={id}&with[{parent}]={value}&q={query}",
+      "does": "A relation field's options. A field's `x-admin.option_purposes` lists the `purpose` values it takes; `write` (a picker's purpose) is `set` with `id`, else `create`; `with` gives a scoped picker's parent values."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/filters/{name}/options",
+      "does": "A named filter's options."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/count",
+      "does": "The count of a list query."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/aggregate",
+      "does": "One aggregate over the list's records (query: measure, by, over, range, top, and the list's filter, q, view and trashed; `format=csv` downloads a chart's table). `abilities.explore` lists what the actor may ask; `429` carries `Retry-After`."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/views",
+      "does": "The count of each view (query: the list's filter, q and trashed)."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/import-template",
+      "does": "CSV import header for an allowed mode."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/export",
+      "does": "The list as a file (query as the list's)."
+    },
+    {
+      "methods": "POST",
+      "path": "/resources/{slug}/actions/{action}",
+      "does": "Run an action: `{\"target_ids\": [..], \"input\": {..}}`; a page's actions use the slug `page.{page}`."
+    },
+    {
+      "methods": "POST",
+      "path": "/resources/{slug}/actions/{action}/dry-run",
+      "does": "What an action would do now; nothing runs."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/actions/{action}/options/{input}",
+      "does": "An action input's options."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/actions/{action}/prefill/{id}",
+      "does": "The input values an action suggests for one record."
+    },
+    {
+      "methods": "GET",
+      "path": "/widgets",
+      "does": "The dashboard's items (query: filter[{name}] for its board filters)."
+    },
+    {
+      "methods": "GET",
+      "path": "/widgets/{id}?format={json|csv}",
+      "does": "One dashboard item; `format=csv` downloads a table item that has `export_csv` (`text/csv`)."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/list-widgets",
+      "does": "The widgets above a resource's list (query: ids, range, and the list's own); `/list-widgets/{id}` reads one."
+    },
+    {
+      "methods": "GET",
+      "path": "/resources/{slug}/list-widgets/{id}",
+      "does": "A widget above a resource's list."
+    },
+    {
+      "methods": "GET",
+      "path": "/pages/{page}/items",
+      "does": "A page's board items (query: filter[{name}] for its board filters); an item in one of the page's tabs carries that `tab`."
+    },
+    {
+      "methods": "GET",
+      "path": "/pages/{page}/filters/{name}/options",
+      "does": "A page board filter's options."
+    },
+    {
+      "methods": "GET",
+      "path": "/filters/{name}/options",
+      "does": "A dashboard board filter's options (query: q, limit)."
+    },
+    {
+      "methods": "GET",
+      "path": "/pages/{page}/items/{item}?format={json|csv}",
+      "does": "One page item; `format=csv` downloads a table item that has `export_csv` (`text/csv`)."
+    },
+    {
+      "methods": "GET, PATCH",
+      "path": "/pages/{page}/sections/{section}",
+      "does": "A page's record section; `PATCH` needs `If-Match: \"<version>\"`."
+    },
+    {
+      "methods": "GET",
+      "path": "/pages/{page}/sections/{section}/files/{field}",
+      "does": "A page section's file field content."
+    },
+    {
+      "methods": "GET",
+      "path": "/metrics/{slug}",
+      "does": "A resource's metrics."
+    },
+    {
+      "methods": "GET",
+      "path": "/metrics/{slug}/{metric}?range={range}",
+      "does": "One metric (board filters apply only through `/widgets` and `/pages/{page}/items`)."
+    },
+    {
+      "methods": "GET",
+      "path": "/approvals?status={status}",
+      "does": "Approval requests the caller may see."
+    },
+    {
+      "methods": "GET",
+      "path": "/approvals/waiting",
+      "does": "The requests waiting for the caller's decision."
+    },
+    {
+      "methods": "GET",
+      "path": "/approvals/{id}",
+      "does": "One approval request."
+    },
+    {
+      "methods": "POST",
+      "path": "/approvals/{id}/approve",
+      "does": "Approve (body: optional `reason`)."
+    },
+    {
+      "methods": "POST",
+      "path": "/approvals/{id}/reject",
+      "does": "Reject (body: optional `reason`)."
+    },
+    {
+      "methods": "POST",
+      "path": "/approvals/{id}/withdraw",
+      "does": "Take back your own pending request, or one an agent made for you."
+    },
+    {
+      "methods": "GET",
+      "path": "/approvals/{id}/inputs/{file_id}",
+      "does": "A pending request's input file (its `download_url`)."
+    },
+    {
+      "methods": "GET",
+      "path": "/approvals/{id}/artifact",
+      "does": "An approved run's file."
+    },
+    {
+      "methods": "GET",
+      "path": "/runs/{id}/artifact",
+      "does": "A finished run's file."
+    },
+    {
+      "methods": "GET",
+      "path": "/artifacts/{id}",
+      "does": "A file an action returned at once."
+    },
+    {
+      "methods": "GET",
+      "path": "/runs?scope={mine|visible}&status={status}",
+      "does": "Background runs, newest first."
+    },
+    {
+      "methods": "GET",
+      "path": "/runs/{id}",
+      "does": "One run (`Retry-After` while it is queued or running)."
+    },
+    {
+      "methods": "POST",
+      "path": "/runs/{id}/cancel",
+      "does": "Cancel a queued or running run."
+    },
+    {
+      "methods": "GET",
+      "path": "/inbox",
+      "does": "Counts of waiting approvals, unread notifications and active runs."
+    },
+    {
+      "methods": "POST",
+      "path": "/notifications",
+      "does": "Send a notice as an agent or service, where the panel allows it: `{\"to_roles\": [..], \"title\", \"body\", \"tone\", \"link\"}`."
+    },
+    {
+      "methods": "GET",
+      "path": "/audit",
+      "does": "The audit log (for callers who may read it)."
+    },
+    {
+      "methods": "POST",
+      "path": "/tokens/{id}/clear-trip",
+      "does": "Clears a tripped token's circuit breaker and its spent budgets. Only a person may: an administrator, or the person the token acts for."
+    },
+    {
+      "methods": "GET",
+      "path": "/guardrails",
+      "does": "The caller's guardrails: whether its token is tripped, and its budgets as used now."
+    },
+    {
+      "methods": "POST",
+      "path": "/uploads",
+      "does": "Upload a file (multipart, in order: `resource`, `field`, `file`) for an action input or a file field."
+    }
+  ],
+  "conventions": {
+    "base": "Every path above is under the API's base path: the part of this document's URL before `/schema`.",
+    "discovery": "This document can be read in parts: `GET /schema/index` lists by name every resource, page, action, view and metric you may use, `GET /schema/resources/{slug}` is one entry of `resources` and `GET /schema/pages/{page}` one of `pages`. Start with the index and read only the parts you need; only this whole document carries `endpoints` and these `conventions`.",
+    "ids": "A record's key is its `id` (the resource's `id_field`), never a title, SKU or number: find a key with `q` or a filter first. Action `target_ids` take strings or integers.",
+    "list": {
+      "filter[{field}][{op}]={value}": "A column filter on a field marked `filterable`; `filter[{field}]={value}` means `eq`. Operators: eq, ne, gt, gte, lt, lte, contains, in (comma-separated), null (true|false), within (a date or timestamp in a period on the panel's clock: `today`, `yesterday`, `{n}d` for the last 1–730 days, `mtd`, `qtd`, `ytd` or `last_month`), as the field's type allows; each filterable field lists its own in `x-admin.filter_operators`.",
+      "filter[{name}]={value}": "A named filter from the resource's `filters`.",
+      "sort": "`sort={field}` ascending, `sort=-{field}` descending (fields marked `sortable`).",
+      "q": "Free-text search over the searchable fields.",
+      "view": "A saved view from `views`; none applies unless it is named.",
+      "page": "1-based page number.",
+      "cursor": "The `next_cursor` of the previous page, to read the page after it (never with `page`). A list reply sends `next_cursor` when another page follows and it can be continued that way.",
+      "per_page": "Rows per page (at most 100).",
+      "fields": "A comma-separated subset of fields to return.",
+      "trashed": "`with` adds records in trash, `only` lists just those; offered on a resource whose `list_query.trashed` is set (it keeps deleted records and you may see them). Restore one with the `@restore` action."
+    },
+    "abilities": "A resource's `abilities` are what you may do with its records now (your roles and your token's `access_mode` included); its `capabilities` are what its storage supports for anyone. A field's `writable_on_create` / `writable_on_update` follow `abilities`. A `standard` token's permanent deletes and destructive actions wait for the person it acts for.",
+    "concurrency": "A record or a page section answers `version` and the same value as an `ETag`. Send it back as `If-Match: \"<version>\"`: optional on records, required on page sections. A stale one is `409 record_changed` with `error.current_version`.",
+    "writes": "`PATCH` changes only the fields it sends. A many field takes `{\"add\": [..], \"remove\": [..]}` of keys.",
+    "actions": "`POST /resources/{slug}/actions/{action}` with `{\"target_ids\": [..], \"input\": {..}}` (`target_ids` only for actions on records; page actions, including those in a page's tabs, use the slug `page.{page}`). When an action's `freshness` is `optional` or `required`, send `\"expected_versions\": {\"<id>\": \"<version>\"}` from a recent read (stale targets refuse with `409 stale_context`). `200` completed; `202` with `run_id`, `Location` and `Retry-After` when queued (poll `GET /runs/{id}`), or with `approval_id` when it waits for approval.",
+    "approvals": "A request that waits for a person answers `202 {\"status\": \"pending_approval\", \"approval_id\", \"expires_at\", \"confirm_by\", \"approver_roles\"}`: `confirm_by` names the one person who confirms it (a `standard` token's owner), otherwise anyone holding one of `approver_roles` decides. Follow it with `GET /approvals/{id}`; agents never decide.",
+    "dry_runs": "A dry run answers `200 {\"status\": \"dry_run\", ..}` with what the real call would do, or the error it would give now (`403`, `404`, `409 record_changed` with `error.current_version`, `422`). A record dry run's `refused` names a refusal the real call would still meet although every check passed, with `refusal_message`: `confirmation_unsupported`, a `standard` token's write that would delete inline rows for good, which can't wait for the person it acts for (ask them to make the change). `confirmation: true`: the real call waits for that person.",
+    "runs": "Starting an action answers a flat receipt (`{\"status\": \"queued\", \"run_id\", \"queued_at\", ..}`), but `GET /runs/{id}` wraps the run in `data` (`{\"data\": {\"id\", \"status\", \"progress\", ..}, \"actors\": {..}}`): poll `data.status`, not a top-level `status`. A run ends as `succeeded`, `failed`, `cancelled`, `denied` or `stale`. A `succeeded` run can still have per-record failures: check `data.progress.failed` and `data.outcomes.failed` (for an import's commit, `data.progress.skipped` counts the rejected rows and `data.progress.failed` only those that failed in the write itself: check both, or read `data.result.data.rejected` and `data.result.data.failed`).",
+    "uploads": "`POST /uploads` as multipart with the text parts `resource` (a slug, or `page.{page}`) and `field` (`@{action}.{input}` for an action input; with `curl`, send `@…` text parts via `--form-string`), then the file part `file`. Send the `{\"upload\": \"upl_…\"}` it answers as the input's value. Downloaded files and artifacts always answer `application/octet-stream` with `Content-Disposition: attachment` (except inline images).",
+    "board_filters": "Dashboard and page items take `filter[{name}]={value}`: a multi-select joins values with commas, a dates filter takes one of its `presets`, `{n}d`, or `YYYY-MM-DD..YYYY-MM-DD`.",
+    "items": "A dashboard or page item has `kind` `widget` or `metric` (`metric:{slug}:{name}`). A table item whose data has `export_csv: true` downloads as CSV with `?format=csv` on its own route (the default is `json`); the CSV's last line is the table's totals when it has some (with an empty first cell when that column has no total label).",
+    "errors": "Errors are `{\"error\": {\"code\", \"message\", \"key\", \"params\", \"fields\", \"trace_id\"}}`. A record, page or action the caller may not see is `404 not_found`, the same as one that doesn't exist. A filter or sort on a field the caller can't use that way is `403 forbidden` (as for a hidden field); its message says when a filtered field is readable but not `filterable`. A body holding more than 100,000 JSON values (object keys don't count) is `413 too_large` with `params.max`: send large data as a file."
+  }
+}

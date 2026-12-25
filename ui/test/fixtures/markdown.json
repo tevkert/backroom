@@ -1,0 +1,43 @@
+{
+  "about": "The Markdown renderer's fixture (ui/src/lib/markdown.ts), read by the jsdom tests on both entry points (the form's Preview and the detail page). `html` is the rendered `.md` element's innerHTML. Every case is also checked for elements that load or run anything, `src` / `srcset` / `style` / `on*` attributes, and hrefs outside http(s) and mailto.",
+  "cases": [
+    { "name": "paragraphs join their lines", "source": "one\ntwo\n\nthree", "html": "<p>one two</p><p>three</p>" },
+    { "name": "headings", "source": "# One\n###### Six ##", "html": "<h1>One</h1><h6>Six</h6>" },
+    { "name": "emphasis and code", "source": "**bold** __bold__ *em* _em_ `a*b`", "html": "<p><strong>bold</strong> <strong>bold</strong> <em>em</em> <em>em</em> <code>a*b</code></p>" },
+    { "name": "intraword underscores stay text", "source": "snake_case_name", "html": "<p>snake_case_name</p>" },
+    { "name": "nested emphasis", "source": "**a *b* c**", "html": "<p><strong>a <em>b</em> c</strong></p>" },
+    { "name": "backslash escapes", "source": "\\*not em\\* \\[x\\]", "html": "<p>*not em* [x]</p>" },
+    { "name": "an unclosed delimiter is text", "source": "a * b ** c ` d", "html": "<p>a * b ** c ` d</p>" },
+    { "name": "fenced code keeps its text", "source": "```\n<b>x</b>\n  **y**\n```", "html": "<pre><code>&lt;b&gt;x&lt;/b&gt;\n  **y**</code></pre>" },
+    { "name": "block quotes", "source": "> quoted\n> > deeper", "html": "<blockquote><p>quoted</p><blockquote><p>deeper</p></blockquote></blockquote>" },
+    { "name": "lists with continuation lines", "source": "- one\n  more\n* two\n\n3. three\n4) four", "html": "<ul><li>one more</li><li>two</li></ul><ol start=\"3\"><li>three</li><li>four</li></ol>" },
+    { "name": "thematic breaks", "source": "a\n\n***\n- - -", "html": "<p>a</p><hr><hr>" },
+    { "name": "links", "source": "[site](https://example.com/a?b=1) [mail](mailto:a@example.com) [plain](http://example.com)", "html": "<p><a href=\"https://example.com/a?b=1\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">site</a> <a href=\"mailto:a@example.com\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">mail</a> <a href=\"http://example.com\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">plain</a></p>" },
+    { "name": "an image is a link labelled with its alt text", "source": "![a chart](https://img.example.com/c.png)", "html": "<p><a href=\"https://img.example.com/c.png\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">a chart</a></p>" },
+    { "name": "raw HTML is text", "source": "<img src=x onerror=alert(1)> <script>alert(1)</script>", "html": "<p>&lt;img src=x onerror=alert(1)&gt; &lt;script&gt;alert(1)&lt;/script&gt;</p>" },
+    { "name": "javascript: in mixed case", "source": "[x](JaVaScRiPt:alert(1))", "html": "<p><span>x</span>)</p>" },
+    { "name": "javascript: split by a tab", "source": "[x](java\tscript:alert(1))", "html": "<p><span>x</span>)</p>" },
+    { "name": "a protocol-relative URL", "source": "[x](//evil.example.com)", "html": "<p><span>x</span></p>" },
+    { "name": "data: and vbscript:", "source": "[a](data:text/html,hi) [b](vbscript:msgbox)", "html": "<p><span>a</span> <span>b</span></p>" },
+    { "name": "entity spellings are never decoded", "source": "[x](&#106;avascript:alert(1)) [y](&#x68;ttps://example.com)", "html": "<p><span>x</span>) <span>y</span></p>" },
+    { "name": "an escaped scheme is unescaped first, and still refused", "source": "[x](javascript\\:alert(1))", "html": "<p><span>x</span>)</p>" },
+    { "name": "an unsafe image is its alt text", "source": "![alt](javascript:alert(1))", "html": "<p><span>alt</span>)</p>" },
+    { "name": "a code span and an image link at depth 4 render", "source": "**a __b *c `code` ![alt](https://example.com/x.png) c* b__ a**", "html": "<p><strong>a <strong>b <em>c <code>code</code> <a href=\"https://example.com/x.png\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">alt</a> c</em> b</strong> a</strong></p>" },
+    { "name": "a pipe table", "source": "| Product | In stock |\n|---|---|\n| **Mug** | 3 |\n| Tote | 12 |", "html": "<div class=\"my-2 overflow-x-auto\"><table class=\"w-full border-collapse text-xs wrap-normal tabular-nums\"><thead class=\"bg-table-head text-muted-foreground\"><tr><th class=\"border px-2 py-1 text-left\">Product</th><th class=\"border px-2 py-1 text-left\">In stock</th></tr></thead><tbody><tr><td class=\"border px-2 py-1 text-left\"><strong>Mug</strong></td><td class=\"border px-2 py-1 text-left\">3</td></tr><tr><td class=\"border px-2 py-1 text-left\">Tote</td><td class=\"border px-2 py-1 text-left\">12</td></tr></tbody></table></div>" },
+    { "name": "a table's columns align as marked, with or without outer pipes", "source": "a | b | c\n:-- | :-: | --:\n1 | 2 | 3", "html": "<div class=\"my-2 overflow-x-auto\"><table class=\"w-full border-collapse text-xs wrap-normal tabular-nums\"><thead class=\"bg-table-head text-muted-foreground\"><tr><th class=\"border px-2 py-1 text-left\">a</th><th class=\"border px-2 py-1 text-center\">b</th><th class=\"border px-2 py-1 text-right\">c</th></tr></thead><tbody><tr><td class=\"border px-2 py-1 text-left\">1</td><td class=\"border px-2 py-1 text-center\">2</td><td class=\"border px-2 py-1 text-right\">3</td></tr></tbody></table></div>" },
+    { "name": "a table may follow a line of text, and ends at a line without a pipe", "source": "Low stock:\n| a |\n| --- |\n| 1 |\nThat is all.", "html": "<p>Low stock:</p><div class=\"my-2 overflow-x-auto\"><table class=\"w-full border-collapse text-xs wrap-normal tabular-nums\"><thead class=\"bg-table-head text-muted-foreground\"><tr><th class=\"border px-2 py-1 text-left\">a</th></tr></thead><tbody><tr><td class=\"border px-2 py-1 text-left\">1</td></tr></tbody></table></div><p>That is all.</p>" },
+    { "name": "a row is as wide as the header, and an escaped pipe stays in its cell", "source": "| a | b |\n|---|---|\n| 1 |\n| `x\\|y` | 2 | 3 |", "html": "<div class=\"my-2 overflow-x-auto\"><table class=\"w-full border-collapse text-xs wrap-normal tabular-nums\"><thead class=\"bg-table-head text-muted-foreground\"><tr><th class=\"border px-2 py-1 text-left\">a</th><th class=\"border px-2 py-1 text-left\">b</th></tr></thead><tbody><tr><td class=\"border px-2 py-1 text-left\">1</td><td class=\"border px-2 py-1 text-left\"></td></tr><tr><td class=\"border px-2 py-1 text-left\"><code>x|y</code></td><td class=\"border px-2 py-1 text-left\">2</td></tr></tbody></table></div>" },
+    { "name": "raw HTML and an unsafe link in a cell are text", "source": "| a |\n|---|\n| <img src=x> [x](javascript:void) |", "html": "<div class=\"my-2 overflow-x-auto\"><table class=\"w-full border-collapse text-xs wrap-normal tabular-nums\"><thead class=\"bg-table-head text-muted-foreground\"><tr><th class=\"border px-2 py-1 text-left\">a</th></tr></thead><tbody><tr><td class=\"border px-2 py-1 text-left\">&lt;img src=x&gt; <span>x</span></td></tr></tbody></table></div>" },
+    { "name": "pipes without as many marks under them are text", "source": "a | b\nc | d\n\n| a | b |\n|---|", "html": "<p>a | b c | d</p><p>| a | b | |---|</p>" }
+  ],
+  "limits": [
+    { "name": "over 100,000 characters", "repeat": "word ", "times": 20001 },
+    { "name": "a line over 10,000 characters", "repeat": "x", "times": 10001 },
+    { "name": "block quotes deeper than 4", "source": "> > > > > deep" },
+    { "name": "inline elements deeper than 4", "source": "**a __b *c _d [e](https://example.com) d_ c* b__ a**" },
+    { "name": "over 5,000 elements", "repeat": "- *a*\n", "times": 2600 },
+    { "name": "a table over 5,000 elements", "repeat": "| a | b | c | d | e | f |\n|---|---|---|---|---|---|\n", "times": 1000 },
+    { "name": "a code span deeper than 4", "source": "**a __b *c _d `code` d_ c* b__ a**" },
+    { "name": "an image link deeper than 4", "source": "**a __b *c _d ![alt](https://example.com/x.png) d_ c* b__ a**" }
+  ]
+}

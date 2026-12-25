@@ -1,0 +1,1877 @@
+{
+  "format": 1,
+  "about": "The downstream fixture app's client script: each request as a template, the outcome it must have, the facts its reply must hold, and the host steps between them.",
+  "actors": {
+    "admin": {
+      "kind": "human",
+      "user": 1,
+      "roles": [
+        "admin"
+      ]
+    },
+    "approver": {
+      "kind": "human",
+      "user": 3,
+      "roles": [
+        "admin"
+      ]
+    },
+    "agent": {
+      "kind": "agent",
+      "name": "dispatcher",
+      "roles": [
+        "ops"
+      ]
+    },
+    "delegate": {
+      "kind": "delegated",
+      "for": 2,
+      "roles": [
+        "ops"
+      ],
+      "mode": "standard"
+    }
+  },
+  "people": [
+    {
+      "id": 1,
+      "role": "admin"
+    },
+    {
+      "id": 2,
+      "role": "ops"
+    },
+    {
+      "id": 3,
+      "role": "admin"
+    }
+  ],
+  "bases": {
+    "api": "{api}",
+    "mcp": "{mcp}"
+  },
+  "host": {
+    "deliver": "run the queued run captured under this name; a run that already ended is left alone",
+    "travel": "move the panel's clock"
+  },
+  "events": [
+    {
+      "kind": "http",
+      "label": "schema",
+      "method": "GET",
+      "path": "{api}/schema",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/resources",
+          "has": [
+            "shipments",
+            "notes",
+            "tags",
+            "parcels"
+          ],
+          "by": "slug"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "tags.create",
+      "method": "POST",
+      "path": "{api}/resources/tags",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {
+          "name": "fragile"
+        }
+      },
+      "captures": {
+        "tag": "/data/id"
+      },
+      "expect": {
+        "status": 201,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/name",
+          "is": "fragile"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "tags.agent",
+      "method": "GET",
+      "path": "{api}/resources/tags",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data",
+          "has": [
+            "{tag}"
+          ],
+          "by": "id"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.seed.1",
+      "method": "POST",
+      "path": "{api}/resources/parcels",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {
+          "code": "P-1",
+          "status": "pending",
+          "depot": "north",
+          "barcode": 9007199254740993,
+          "cost_note": "Glass"
+        }
+      },
+      "captures": {
+        "p1": "/data/id"
+      },
+      "expect": {
+        "status": 201,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/code",
+          "is": "P-1"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.seed.2",
+      "method": "POST",
+      "path": "{api}/resources/parcels",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {
+          "code": "P-2",
+          "status": "delivered",
+          "depot": "north",
+          "barcode": null,
+          "cost_note": "Paper"
+        }
+      },
+      "captures": {
+        "p2": "/data/id"
+      },
+      "expect": {
+        "status": 201,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/code",
+          "is": "P-2"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.seed.3",
+      "method": "POST",
+      "path": "{api}/resources/parcels",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {
+          "code": "P-3",
+          "status": "pending",
+          "depot": "south",
+          "barcode": null,
+          "cost_note": "Steel"
+        }
+      },
+      "captures": {
+        "p3": "/data/id"
+      },
+      "expect": {
+        "status": 201,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/code",
+          "is": "P-3"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "shipments.create.r1",
+      "method": "POST",
+      "path": "{api}/resources/shipments",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {
+          "reference": "R-1",
+          "status": "pending"
+        }
+      },
+      "captures": {
+        "s1": "/data/id"
+      },
+      "expect": {
+        "status": 201,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/reference",
+          "is": "R-1"
+        },
+        {
+          "at": "/data/status",
+          "is": "pending"
+        },
+        {
+          "at": "/data/deliveries",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "shipments.create.r2",
+      "method": "POST",
+      "path": "{api}/resources/shipments",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "reference": "R-2",
+          "status": "pending"
+        }
+      },
+      "captures": {
+        "s2": "/data/id"
+      },
+      "expect": {
+        "status": 201,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/reference",
+          "is": "R-2"
+        },
+        {
+          "at": "/data/status",
+          "is": "pending"
+        },
+        {
+          "at": "/data/deliveries",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "shipments.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s1}",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {
+        "v1": "/version"
+      },
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/reference",
+          "is": "R-1"
+        },
+        {
+          "header": "etag",
+          "present": true
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "shipments.patch",
+      "method": "PATCH",
+      "path": "{api}/resources/shipments/records/{s1}",
+      "headers": {
+        "Authorization": "Bearer {token:agent}",
+        "If-Match": "{v1}"
+      },
+      "body": {
+        "json": {
+          "status": "delivered"
+        }
+      },
+      "captures": {
+        "v2": "/version"
+      },
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "delivered"
+        },
+        {
+          "at": "/version",
+          "not": "{v1}"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "shipments.stale",
+      "method": "PATCH",
+      "path": "{api}/resources/shipments/records/{s1}",
+      "headers": {
+        "Authorization": "Bearer {token:agent}",
+        "If-Match": "{v1}"
+      },
+      "body": {
+        "json": {
+          "status": "pending"
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 409,
+        "code": "record_changed",
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/error/current_version",
+          "is": "{v2}"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "shipments.stale.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s1}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "delivered"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "shipments.sorted",
+      "method": "GET",
+      "path": "{api}/resources/shipments?sort=-id",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data",
+          "ordered_ids": [
+            "{s2}",
+            "{s1}"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "notes.create",
+      "method": "POST",
+      "path": "{api}/resources/notes",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "body": "Call first."
+        }
+      },
+      "captures": {
+        "note": "/data/id"
+      },
+      "expect": {
+        "status": 201,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/id",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "notes.update",
+      "method": "PATCH",
+      "path": "{api}/resources/notes/records/{note}",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "body": "Call twice."
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/body",
+          "is": "Call twice."
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "notes.read",
+      "method": "GET",
+      "path": "{api}/resources/notes/records/{note}",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/id",
+          "is": "{note}"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "notes.read.admin",
+      "method": "GET",
+      "path": "{api}/resources/notes/records/{note}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/body",
+          "is": "Call twice."
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "manifest.export",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/export_manifest",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {}
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "completed"
+        },
+        {
+          "at": "/run_id",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "routes.rebuild",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/rebuild_routes",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "target_ids": [
+            "{s1}"
+          ]
+        }
+      },
+      "captures": {
+        "run:routes": "/run_id"
+      },
+      "expect": {
+        "status": 202,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "queued"
+        },
+        {
+          "at": "/run_id",
+          "type": "string"
+        },
+        {
+          "at": "/approval_id",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "kind": "deliver",
+      "run": "{run:routes}"
+    },
+    {
+      "kind": "http",
+      "label": "routes.run",
+      "method": "GET",
+      "path": "{api}/runs/{run:routes}",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "succeeded"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "routes.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s1}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/route_version",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "shipments.dry",
+      "method": "PATCH",
+      "path": "{api}/resources/shipments/records/{s1}/dry-run",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "status": "pending"
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "dry_run"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "actions.dry",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/mark_delivered/dry-run",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "target_ids": [
+            "{s1}"
+          ]
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "dry_run"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "dry.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s1}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "delivered"
+        },
+        {
+          "at": "/data/deliveries",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "dry.approvals",
+      "method": "GET",
+      "path": "{api}/approvals?status=pending",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data",
+          "count": {
+            "where": {
+              "action_name": "mark_delivered"
+            },
+            "is": 0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "deliver.request",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/mark_delivered",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "target_ids": [
+            "{s2}"
+          ]
+        }
+      },
+      "captures": {
+        "approval": "/approval_id"
+      },
+      "expect": {
+        "status": 202,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "pending_approval"
+        },
+        {
+          "at": "/approver_roles",
+          "has": [
+            "admin"
+          ]
+        },
+        {
+          "at": "/run_id",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "deliver.pending.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s2}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "pending"
+        },
+        {
+          "at": "/data/deliveries",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "deliver.approve",
+      "method": "POST",
+      "path": "{api}/approvals/{approval}/approve",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {}
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "executed"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "deliver.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s2}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "delivered"
+        },
+        {
+          "at": "/data/deliveries",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "deliver.approve.again",
+      "method": "POST",
+      "path": "{api}/approvals/{approval}/approve",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {}
+      },
+      "captures": {},
+      "expect": {
+        "status": 409,
+        "code": "conflict",
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/error/key",
+          "is": "error.approval_decided"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "deliver.again.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s2}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/deliveries",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "tags.attach",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/@attach.tags",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {
+          "target_ids": [
+            "{s1}"
+          ],
+          "input": {
+            "ids": [
+              "{tag}"
+            ]
+          }
+        }
+      },
+      "captures": {
+        "approval:tags": "/approval_id"
+      },
+      "expect": {
+        "status": 202,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "pending_approval"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "tags.pending.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s1}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/tags",
+          "len": 0
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "tags.approve",
+      "method": "POST",
+      "path": "{api}/approvals/{approval:tags}/approve",
+      "headers": {
+        "Authorization": "Bearer {token:approver}"
+      },
+      "body": {
+        "json": {}
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "executed"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "tags.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s1}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/tags",
+          "has": [
+            "{tag}"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "audit.approved",
+      "method": "GET",
+      "path": "{api}/audit?event=approval.executed&resource=shipments&record={s2}&per_page=100",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data",
+          "len": 1
+        },
+        {
+          "at": "/data",
+          "count": {
+            "where": {
+              "action_name": "mark_delivered",
+              "record_id": "{approval}",
+              "subject_id": "{s2}"
+            },
+            "is": 1
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "import.upload",
+      "method": "POST",
+      "path": "{api}/uploads",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "multipart": [
+          {
+            "name": "resource",
+            "value": "shipments"
+          },
+          {
+            "name": "field",
+            "value": "@import_check.file"
+          },
+          {
+            "name": "file",
+            "file_name": "more.csv",
+            "content_type": "text/csv",
+            "file": "import.upload"
+          }
+        ]
+      },
+      "captures": {
+        "upload": "/upload"
+      },
+      "expect": {
+        "status": 201,
+        "code": null,
+        "declared": true
+      }
+    },
+    {
+      "kind": "http",
+      "label": "import.check",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/@import_check",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {
+          "input": {
+            "file": {
+              "upload": "{upload}"
+            },
+            "mode": "create"
+          }
+        }
+      },
+      "captures": {
+        "run:check": "/run_id"
+      },
+      "expect": {
+        "status": 202,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "queued"
+        }
+      ]
+    },
+    {
+      "kind": "deliver",
+      "run": "{run:check}"
+    },
+    {
+      "kind": "http",
+      "label": "import.commit",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/@import",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": {
+        "json": {
+          "input": {
+            "check": "{run:check}"
+          }
+        }
+      },
+      "captures": {
+        "run:commit": "/run_id"
+      },
+      "expect": {
+        "status": 202,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "queued"
+        }
+      ]
+    },
+    {
+      "kind": "deliver",
+      "run": "{run:commit}"
+    },
+    {
+      "kind": "http",
+      "label": "import.run",
+      "method": "GET",
+      "path": "{api}/runs/{run:commit}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "succeeded"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "import.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments?q=M-",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data",
+          "count": {
+            "where": {
+              "reference": "M-01"
+            },
+            "is": 1
+          }
+        },
+        {
+          "at": "/data",
+          "count": {
+            "where": {
+              "reference": "M-02"
+            },
+            "is": 1
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "routes.keyed",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/rebuild_routes",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "target_ids": [
+            "{s2}"
+          ],
+          "idempotency_key": "routes-r2"
+        }
+      },
+      "captures": {
+        "run:keyed": "/run_id"
+      },
+      "expect": {
+        "status": 202,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "queued"
+        },
+        {
+          "at": "/run_id",
+          "type": "string"
+        },
+        {
+          "header": "location",
+          "present": true
+        },
+        {
+          "header": "retry-after",
+          "present": true
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "routes.retry",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/rebuild_routes",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "target_ids": [
+            "{s2}"
+          ],
+          "idempotency_key": "routes-r2"
+        }
+      },
+      "captures": {
+        "run:retry": "/run_id"
+      },
+      "expect": {
+        "status": 202,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/run_id",
+          "is": "{run:keyed}"
+        }
+      ]
+    },
+    {
+      "kind": "deliver",
+      "run": "{run:keyed}"
+    },
+    {
+      "kind": "deliver",
+      "run": "{run:retry}"
+    },
+    {
+      "kind": "http",
+      "label": "routes.keyed.read",
+      "method": "GET",
+      "path": "{api}/resources/shipments/records/{s2}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/route_version",
+          "is": 1
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "routes.keyed.run",
+      "method": "GET",
+      "path": "{api}/runs/{run:keyed}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/status",
+          "is": "succeeded"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "routes.late",
+      "method": "POST",
+      "path": "{api}/resources/shipments/actions/rebuild_routes",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "target_ids": [
+            "{s2}"
+          ],
+          "idempotency_key": "routes-r2"
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 202,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "succeeded"
+        },
+        {
+          "at": "/run_id",
+          "is": "{run:keyed}"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.all",
+      "method": "GET",
+      "path": "{api}/resources/parcels",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data",
+          "ids": [
+            "{p1}",
+            "{p2}"
+          ]
+        },
+        {
+          "at": "/data",
+          "every_lacks": "cost_note"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.pending",
+      "method": "GET",
+      "path": "{api}/resources/parcels?filter[status]=pending",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data",
+          "ids": [
+            "{p1}"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.admin.pending",
+      "method": "GET",
+      "path": "{api}/resources/parcels?filter[status]=pending",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data",
+          "ids": [
+            "{p1}",
+            "{p3}"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.get",
+      "method": "GET",
+      "path": "{api}/resources/parcels/records/{p1}",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/cost_note",
+          "absent": true
+        },
+        {
+          "at": "/data/barcode",
+          "is": 9007199254740993
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.filter.hidden",
+      "method": "GET",
+      "path": "{api}/resources/parcels?filter[cost_note]=Glass",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 403,
+        "code": "forbidden",
+        "declared": true
+      }
+    },
+    {
+      "kind": "http",
+      "label": "parcels.cost",
+      "method": "GET",
+      "path": "{api}/resources/parcels/records/{p1}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/cost_note",
+          "is": "Glass"
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.get.hidden",
+      "method": "GET",
+      "path": "{api}/resources/parcels/records/{p3}",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 404,
+        "code": "not_found",
+        "declared": true
+      }
+    },
+    {
+      "kind": "http",
+      "label": "parcels.barcode",
+      "method": "PATCH",
+      "path": "{api}/resources/parcels/records/{p1}",
+      "headers": {
+        "Authorization": "Bearer {token:agent}"
+      },
+      "body": {
+        "json": {
+          "barcode": 9007199254740995
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/barcode",
+          "is": 9007199254740995
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "label": "parcels.barcode.read",
+      "method": "GET",
+      "path": "{api}/resources/parcels/records/{p1}",
+      "headers": {
+        "Authorization": "Bearer {token:admin}"
+      },
+      "body": null,
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/data/barcode",
+          "is": 9007199254740995
+        }
+      ]
+    },
+    {
+      "kind": "mcp",
+      "label": "mcp.tools",
+      "token": "agent",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list",
+        "params": {}
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "error": null,
+        "is_error": false,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/result/tools",
+          "has": [
+            "parcels_list",
+            "parcels_get",
+            "shipments_list",
+            "shipments_get",
+            "shipments_action_export_manifest",
+            "notes_get"
+          ],
+          "by": "name"
+        },
+        {
+          "at": "/result/tools",
+          "lacks": [
+            "tags_create"
+          ],
+          "by": "name"
+        }
+      ]
+    },
+    {
+      "kind": "mcp",
+      "label": "mcp.shipments.list",
+      "token": "agent",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "shipments_list",
+          "arguments": {}
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "error": null,
+        "is_error": false,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/result/structuredContent/data",
+          "has": [
+            "{s1}",
+            "{s2}"
+          ],
+          "by": "id"
+        }
+      ]
+    },
+    {
+      "kind": "mcp",
+      "label": "mcp.shipments.get",
+      "token": "agent",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "shipments_get",
+          "arguments": {
+            "id": "{s1}"
+          }
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "error": null,
+        "is_error": false,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/result/structuredContent/data/reference",
+          "is": "R-1"
+        }
+      ]
+    },
+    {
+      "kind": "mcp",
+      "label": "mcp.manifest",
+      "token": "agent",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "shipments_action_export_manifest",
+          "arguments": {}
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "error": null,
+        "is_error": false,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/result/structuredContent/status",
+          "is": "completed"
+        }
+      ]
+    },
+    {
+      "kind": "mcp",
+      "label": "mcp.missing",
+      "token": "agent",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "shipments_get",
+          "arguments": {
+            "id": "999999"
+          }
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "error": null,
+        "is_error": true,
+        "code": "not_found",
+        "declared": true
+      }
+    },
+    {
+      "kind": "mcp",
+      "label": "parcels.mcp.pending",
+      "token": "agent",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "parcels_list",
+          "arguments": {
+            "filters": {
+              "status": {
+                "eq": "pending"
+              }
+            }
+          }
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "error": null,
+        "is_error": false,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/result/structuredContent/data",
+          "ids": [
+            "{p1}"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "mcp",
+      "label": "parcels.mcp.hidden",
+      "token": "agent",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+          "name": "parcels_get",
+          "arguments": {
+            "id": "{p3}"
+          }
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "error": null,
+        "is_error": true,
+        "code": "not_found",
+        "declared": true
+      }
+    },
+    {
+      "kind": "mcp",
+      "label": "parcels.mcp.misspelled",
+      "token": "agent",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "tools/call",
+        "params": {
+          "name": "parcels_list",
+          "arguments": {
+            "filter": {
+              "status": {
+                "eq": "pending"
+              }
+            }
+          }
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "error": null,
+        "is_error": true,
+        "code": "validation_failed",
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/result/structuredContent/error/fields/filter",
+          "present": true
+        }
+      ]
+    },
+    {
+      "kind": "mcp",
+      "label": "notes.mcp.get",
+      "token": "agent",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "tools/call",
+        "params": {
+          "name": "notes_get",
+          "arguments": {
+            "id": "{note}"
+          }
+        }
+      },
+      "captures": {},
+      "expect": {
+        "status": 200,
+        "error": null,
+        "is_error": false,
+        "code": null,
+        "declared": true
+      },
+      "facts": [
+        {
+          "at": "/result/structuredContent/data/body",
+          "is": "Call twice."
+        }
+      ]
+    }
+  ],
+  "files": {
+    "import.upload": {
+      "content_type": "text/csv",
+      "text": "reference,status\nM-01,pending\nM-02,pending\n"
+    }
+  }
+}

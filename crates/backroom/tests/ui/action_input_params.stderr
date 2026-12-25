@@ -1,0 +1,23 @@
+error: take either an input struct or `#[input]` parameters, not both
+  --> tests/ui/action_input_params.rs:19:56
+   |
+19 | async fn mixed(targets: Targets<Article>, input: Note, #[input] urgent: bool) -> backroom::Result<ActionResponse> {
+   |                                                        ^^^^^^^^
+
+error: two `#[input]` parameters share this name
+  --> tests/ui/action_input_params.rs:26:75
+   |
+26 | async fn twice(targets: Targets<Article>, #[input] note: String, #[input] note: String) -> backroom::Result<ActionResponse> {
+   |                                                                           ^^^^
+
+error: `#[input]` goes on the action's inputs, not on the context, the targets, `Progress` or `CallKey`
+  --> tests/ui/action_input_params.rs:33:17
+   |
+33 | async fn marked(#[input] targets: Targets<Article>) -> backroom::Result<ActionResponse> {
+   |                 ^^^^^^^^
+
+error: `#[input]` takes `label = ".."`, `help = ".."`, `long_text`, `upload = ActionUpload::..` and `element = ".."`
+  --> tests/ui/action_input_params.rs:40:52
+   |
+40 | async fn titled(targets: Targets<Article>, #[input(title = "Note")] note: String) -> backroom::Result<ActionResponse> {
+   |                                                    ^^^^^^^^^^^^^^

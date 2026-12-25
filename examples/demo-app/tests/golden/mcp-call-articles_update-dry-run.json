@@ -1,0 +1,28 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "changes": [
+      {
+        "after": "Renamed",
+        "before": "Notes on owner scopes",
+        "field": "title"
+      },
+      {
+        "after": "agent:user:1/helper",
+        "before": null,
+        "field": "last_edited_by",
+        "origin": "server"
+      }
+    ],
+    "changes_hidden": 0,
+    "confirmation": false,
+    "op": "update",
+    "status": "dry_run"
+  }
+}

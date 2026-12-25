@@ -1,0 +1,5 @@
+error: a standalone action has no records to preview
+  --> tests/ui/action_standalone_preview.rs:16:68
+   |
+16 | #[backroom::action(read_only, roles("admin"), standalone(Article), preview(plan, Article::title))]
+   |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

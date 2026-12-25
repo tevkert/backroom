@@ -1,0 +1,186 @@
+{
+  "name": "action-outcomes",
+  "about": "An action answers one of five outcomes, by status and `status`: `200 completed` (with its result), `202 queued` (with `run_id`, `Location` and `Retry-After`), `202 pending_approval` (with `approval_id`), `200 dry_run` (nothing written), or `409 already_ran` when a direct action is sent again with the same `idempotency_key`. A queued action sent again with the same `idempotency_key` answers `202` with the same `run_id` and starts no second run; without the key it would start one. The downstream scenario plays the queued half (`routes.keyed`, `routes.retry`).",
+  "mounts": [
+    "bearer"
+  ],
+  "setup": [
+    "a record",
+    "an action that runs directly",
+    "an action that needs approval"
+  ],
+  "steps": [
+    {
+      "label": "dry-run",
+      "request": {
+        "method": "POST",
+        "path": "{api}/resources/{resource}/actions/{direct_action}/dry-run",
+        "json": {
+          "target_ids": [
+            "{id}"
+          ]
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "dry_run"
+        }
+      ]
+    },
+    {
+      "label": "completed",
+      "request": {
+        "method": "POST",
+        "path": "{api}/resources/{resource}/actions/{direct_action}",
+        "json": {
+          "target_ids": [
+            "{id}"
+          ],
+          "idempotency_key": "{key}"
+        }
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "completed"
+        },
+        {
+          "at": "/run_id",
+          "absent": true
+        },
+        {
+          "at": "/approval_id",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "label": "again",
+      "request": {
+        "method": "POST",
+        "path": "{api}/resources/{resource}/actions/{direct_action}",
+        "json": {
+          "target_ids": [
+            "{id}"
+          ],
+          "idempotency_key": "{key}"
+        }
+      },
+      "reply": {
+        "status": 409
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "already_ran"
+        }
+      ]
+    },
+    {
+      "label": "pending",
+      "request": {
+        "method": "POST",
+        "path": "{api}/resources/{resource}/actions/{approval_action}",
+        "json": {
+          "target_ids": [
+            "{id}"
+          ]
+        }
+      },
+      "reply": {
+        "status": 202
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "pending_approval"
+        },
+        {
+          "at": "/approval_id",
+          "type": "string"
+        },
+        {
+          "at": "/run_id",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "label": "queued",
+      "request": {
+        "method": "POST",
+        "path": "{api}/resources/{resource}/actions/{queued_action}",
+        "json": {
+          "target_ids": [
+            "{id}"
+          ],
+          "idempotency_key": "{queued_key}"
+        }
+      },
+      "reply": {
+        "status": 202
+      },
+      "capture": {
+        "run": "/run_id"
+      },
+      "facts": [
+        {
+          "at": "/status",
+          "is": "queued"
+        },
+        {
+          "at": "/run_id",
+          "type": "string"
+        },
+        {
+          "header": "location",
+          "present": true
+        },
+        {
+          "header": "retry-after",
+          "present": true
+        }
+      ],
+      "scenario": "routes.keyed"
+    },
+    {
+      "label": "queued-again",
+      "request": {
+        "method": "POST",
+        "path": "{api}/resources/{resource}/actions/{queued_action}",
+        "json": {
+          "target_ids": [
+            "{id}"
+          ],
+          "idempotency_key": "{queued_key}"
+        }
+      },
+      "reply": {
+        "status": 202
+      },
+      "facts": [
+        {
+          "at": "/run_id",
+          "is": "{run}"
+        }
+      ],
+      "scenario": "routes.retry"
+    }
+  ],
+  "clients": {
+    "spa": "Branches on `status`: shows the result, follows the run, or says the action waits for approval.",
+    "cli": "Prints the outcome and, for a queued run, its id.",
+    "agents": "Branch on `status`; never treat `pending_approval` or `queued` as done."
+  },
+  "unchecked": [
+    "spa",
+    "cli"
+  ]
+}

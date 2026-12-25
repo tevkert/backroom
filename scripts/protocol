@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Refreshes the protocol directory (`protocol/`) from its sources:
+#   scripts/protocol [--check]
+#
+# First the downstream fixture app's export (its scenario and agent examples, which `protocol/`
+# copies), then the directory itself. With --check it writes nothing: both tests compare instead,
+# and each names this command when a file is stale. Run it after changing the reply types, the
+# route table, the kit goldens, the shared vectors, the exchanges or the fixture app's script.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+update=1
+case ${1:-} in
+  "") ;;
+  --check) update= ;;
+  *) echo "usage: scripts/protocol [--check]" >&2; exit 2 ;;
+esac
+
+run() {
+  if [[ -n $update ]]; then
+    UPDATE_GOLDEN=1 "$@"
+  else
+    env -u UPDATE_GOLDEN "$@"
+  fi
+}
+
+run cargo test --manifest-path "$root/fixtures/downstream-app/Cargo.toml" --test semantics -- the_export
+run cargo test --manifest-path "$root/Cargo.toml" -p backroom-contract --test protocol

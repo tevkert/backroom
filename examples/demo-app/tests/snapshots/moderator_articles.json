@@ -1,0 +1,599 @@
+{
+  "resource": "articles",
+  "timezone": "Europe/Amsterdam",
+  "actor": {
+    "kind": "agent",
+    "roles": [
+      "moderator"
+    ]
+  },
+  "surface": "mcp",
+  "operations": {
+    "list": {
+      "scope": {
+        "op": "ne",
+        "col": "status",
+        "val": "published"
+      }
+    },
+    "get": {
+      "scope": {
+        "op": "ne",
+        "col": "status",
+        "val": "published"
+      }
+    },
+    "create": "deny",
+    "update": {
+      "scope": {
+        "op": "ne",
+        "col": "status",
+        "val": "published"
+      }
+    },
+    "delete": "deny",
+    "export": {
+      "scope": {
+        "op": "ne",
+        "col": "status",
+        "val": "published"
+      }
+    },
+    "restore": "deny",
+    "force_delete": "deny"
+  },
+  "fields": [
+    {
+      "name": "id",
+      "kind": "integer",
+      "write_on_create": false,
+      "write_on_update": false,
+      "required": false,
+      "filterable": true,
+      "sortable": true,
+      "searchable": false
+    },
+    {
+      "name": "title",
+      "kind": "string",
+      "write_on_create": true,
+      "write_on_update": true,
+      "required": true,
+      "filterable": false,
+      "sortable": true,
+      "searchable": true
+    },
+    {
+      "name": "slug",
+      "kind": "string",
+      "write_on_create": true,
+      "write_on_update": true,
+      "required": true,
+      "filterable": true,
+      "sortable": false,
+      "searchable": false
+    },
+    {
+      "name": "body",
+      "kind": "text",
+      "write_on_create": true,
+      "write_on_update": true,
+      "required": true,
+      "filterable": false,
+      "sortable": false,
+      "searchable": false,
+      "notes": [
+        "`body`: Markdown"
+      ]
+    },
+    {
+      "name": "seo",
+      "kind": "struct",
+      "write_on_create": true,
+      "write_on_update": true,
+      "required": false,
+      "filterable": false,
+      "sortable": false,
+      "searchable": false,
+      "notes": [
+        "`seo`: struct."
+      ]
+    },
+    {
+      "name": "status",
+      "kind": "enum",
+      "write_on_create": false,
+      "write_on_update": false,
+      "required": true,
+      "filterable": true,
+      "sortable": true,
+      "searchable": false
+    },
+    {
+      "name": "author_id",
+      "kind": "integer",
+      "write_on_create": false,
+      "write_on_update": false,
+      "required": false,
+      "filterable": false,
+      "sortable": false,
+      "searchable": false
+    },
+    {
+      "name": "last_edited_by",
+      "kind": "string",
+      "write_on_create": false,
+      "write_on_update": false,
+      "required": false,
+      "filterable": false,
+      "sortable": false,
+      "searchable": false
+    },
+    {
+      "name": "published_at",
+      "kind": "timestamp",
+      "write_on_create": false,
+      "write_on_update": false,
+      "required": false,
+      "filterable": false,
+      "sortable": true,
+      "searchable": false,
+      "nulls": "last"
+    },
+    {
+      "name": "created_at",
+      "kind": "timestamp",
+      "write_on_create": false,
+      "write_on_update": false,
+      "required": false,
+      "filterable": true,
+      "sortable": true,
+      "searchable": false
+    },
+    {
+      "name": "updated_at",
+      "kind": "timestamp",
+      "write_on_create": false,
+      "write_on_update": false,
+      "required": false,
+      "filterable": true,
+      "sortable": true,
+      "searchable": false
+    },
+    {
+      "name": "featured_since",
+      "kind": "timestamp",
+      "write_on_create": true,
+      "write_on_update": true,
+      "required": false,
+      "filterable": true,
+      "sortable": true,
+      "searchable": false,
+      "notes": [
+        "`featured_since`: a toggle (on stamps now, off is null)"
+      ]
+    },
+    {
+      "name": "review_note",
+      "kind": "string",
+      "write_on_create": true,
+      "write_on_update": true,
+      "required": true,
+      "filterable": false,
+      "sortable": false,
+      "searchable": false,
+      "notes": [
+        "`review_note`: shown when status = in_review; required then"
+      ]
+    },
+    {
+      "name": "related_articles",
+      "kind": "many",
+      "write_on_create": false,
+      "write_on_update": false,
+      "required": false,
+      "filterable": false,
+      "sortable": false,
+      "searchable": false
+    }
+  ],
+  "actions": [
+    {
+      "name": "publish",
+      "hide_when_refused": false,
+      "access": {
+        "scope": {
+          "op": "ne",
+          "col": "status",
+          "val": "published"
+        }
+      },
+      "side_effect": "mutating",
+      "roles": [
+        "admin",
+        "moderator"
+      ],
+      "available": true,
+      "approval": {
+        "by": [
+          "admin"
+        ],
+        "ttl_seconds": 3600
+      },
+      "may_require_approval": true,
+      "warning": null,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "NoInput",
+        "description": "The input of an action that takes no parameters.",
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "freshness": "optional",
+      "on_refusal": "fail_all",
+      "prefill": false,
+      "instant": false,
+      "sheet": false,
+      "icon": null
+    },
+    {
+      "name": "reply",
+      "hide_when_refused": false,
+      "access": {
+        "scope": {
+          "op": "ne",
+          "col": "status",
+          "val": "published"
+        }
+      },
+      "side_effect": "read_only",
+      "roles": [
+        "admin"
+      ],
+      "available": false,
+      "approval": null,
+      "may_require_approval": false,
+      "warning": null,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "ReplyInput",
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "What to tell the author. Markdown.",
+            "x-admin": {
+              "kind": "markdown"
+            }
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "freshness": "optional",
+      "on_refusal": "fail_all",
+      "prefill": false,
+      "instant": false,
+      "sheet": true,
+      "icon": null
+    }
+  ],
+  "screens": {
+    "index": {
+      "tag": "demo-articles-board",
+      "fields": [
+        "title",
+        "status",
+        "published_at",
+        "author_id"
+      ],
+      "label": "Board",
+      "dropped": [
+        "author_email"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "articles_list",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "q": {
+            "type": "string",
+            "description": "Free-text search over searchable fields."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The previous page's `next_cursor`, instead of `page`."
+          },
+          "sort": {
+            "type": "string",
+            "description": "A sortable field, or `-field` for descending."
+          },
+          "filter": {
+            "type": "object",
+            "description": "A filter expression, such as {\"op\":\"eq\",\"col\":\"status\",\"val\":\"draft\"}; `and`/`or` take `items`."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "articles_get",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The record's key (`id`), not a title, SKU or number; find it with the `_list` tool."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "articles_aggregate",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "in_review"
+            ],
+            "description": "A preset view: its rows (and its sort, when you give none)."
+          },
+          "q": {
+            "type": "string",
+            "description": "Searches id (exact), title (contains), slug (exact)."
+          },
+          "filters": {
+            "type": "object",
+            "description": "The conditions `articles_list` takes in its `filters` (same fields, operators and values)."
+          },
+          "measure": {
+            "enum": [
+              "count",
+              "count_distinct:id",
+              "count_distinct:title",
+              "count_distinct:slug",
+              "count_distinct:body",
+              "count_distinct:status",
+              "count_distinct:author_id",
+              "count_distinct:last_edited_by",
+              "count_distinct:published_at",
+              "count_distinct:created_at",
+              "count_distinct:updated_at",
+              "count_distinct:featured_since",
+              "count_distinct:review_note"
+            ]
+          },
+          "by": {
+            "type": "array",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "slug",
+                "status",
+                "published_at:hour",
+                "published_at:day",
+                "published_at:week",
+                "published_at:month",
+                "created_at:hour",
+                "created_at:day",
+                "created_at:week",
+                "created_at:month",
+                "updated_at:hour",
+                "updated_at:day",
+                "updated_at:week",
+                "updated_at:month",
+                "featured_since:hour",
+                "featured_since:day",
+                "featured_since:week",
+                "featured_since:month"
+              ]
+            },
+            "description": "At most one date (`field:unit`) and one other field."
+          },
+          "over": {
+            "enum": [
+              "published_at",
+              "created_at",
+              "updated_at",
+              "featured_since"
+            ],
+            "description": "Date field `range` applies to. Required when `range` is set and `by` has no date field; omit when `by` already has a date field."
+          },
+          "range": {
+            "type": "string",
+            "pattern": "^(today|mtd|qtd|ytd|all|[0-9]{1,3}d)$",
+            "description": "`Nd` (1 to 730), `today`, `mtd`, `qtd`, `ytd` or `all` (default `30d` with a date, else `all`)."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Groups of a text field to show."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "measure"
+        ]
+      }
+    },
+    {
+      "name": "articles_update",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Title"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Must be unique. Letters, digits and single dashes.",
+            "pattern": "^[\\p{Alphabetic}\\p{N}]+(?:-[\\p{Alphabetic}\\p{N}]+)*$",
+            "title": "Slug"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Body",
+            "description": "Markdown."
+          },
+          "seo": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 70,
+                "description": "The title search results show (the article's own title when empty)."
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 160,
+                "description": "The snippet under it."
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "uniqueItems": true,
+                "maxItems": 10,
+                "description": "Search terms the article answers.",
+                "default": []
+              },
+              "noindex": {
+                "type": "boolean",
+                "description": "Keeps the article out of search engines.",
+                "default": false
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "title": "SEO",
+            "description": "How search engines show the article."
+          },
+          "featured_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "title": "Featured",
+            "description": "Since when the shop page features the article. Set it to a date to switch it on, and null to switch it off."
+          },
+          "review_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "Review note",
+            "description": "What the reviewer should check. Only used when Status is Awaiting review. Required then."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "true: only say what it would write."
+          },
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "Record key (`id`)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "articles_action_publish",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target_ids": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "minItems": 1
+          },
+          "input": {
+            "title": "NoInput",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "description": "Why you ask, for whoever approves."
+          },
+          "expected_versions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "description": "Targets' `version`s by key, from `articles_get` or `_list`; one changed since refuses (`stale_context`)."
+          }
+        },
+        "required": [
+          "target_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

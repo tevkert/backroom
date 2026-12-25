@@ -1,0 +1,22 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": true,
+  "structuredContent": {
+    "error": {
+      "code": "too_large",
+      "download_url": "<download_url-0>",
+      "exact": true,
+      "expires_at": "<time>",
+      "limit": 1024,
+      "message": "Too large to inline. Download it from download_url within 5 minutes.",
+      "route": "/api/admin/v2/resources/products/records/2/files/image",
+      "size": 2000,
+      "trace_id": "<trace_id-0>"
+    }
+  }
+}

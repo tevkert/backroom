@@ -1,0 +1,29 @@
+error: a `standalone` action can't be generic: it names its model in `standalone(..)`
+  --> tests/ui/action_generic.rs:19:15
+   |
+19 | async fn sweep<M: Send + Sync + 'static>() -> backroom::Result<ActionResponse> {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: a `standalone` action can't be generic: it acts on no records, so there is no model to vary
+  --> tests/ui/action_generic.rs:25:17
+   |
+25 | async fn rebuild<T: Send + Sync + 'static>() -> backroom::Result<ActionResponse> {
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: an action takes type parameters only (no lifetime or const parameters)
+  --> tests/ui/action_generic.rs:31:15
+   |
+31 | async fn tidy<'a, M: laravel::model::Model>(targets: Targets<M>) -> backroom::Result<ActionResponse> {
+   |               ^^
+
+error: an action takes type parameters only (no lifetime or const parameters)
+  --> tests/ui/action_generic.rs:38:41
+   |
+38 | async fn trim<M: laravel::model::Model, const N: usize>(targets: Targets<M>) -> backroom::Result<ActionResponse> {
+   |                                         ^^^^^^^^^^^^^^
+
+error: an action's input can't be generic: its schema is published once per action
+  --> tests/ui/action_generic.rs:45:72
+   |
+45 | async fn annotate<M: laravel::model::Model>(targets: Targets<M>, note: Note<M>) -> backroom::Result<ActionResponse> {
+   |                                                                        ^^^^^^^

@@ -1,0 +1,35 @@
+error: a standalone action has no targets to skip
+  --> tests/ui/action_on_refusal.rs:12:67
+   |
+12 | #[backroom::action(mutating, roles("admin"), standalone(Article), on_refusal = skip_and_report)]
+   |                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: an action on one record has nothing to skip: drop `on_refusal`
+  --> tests/ui/action_on_refusal.rs:18:46
+   |
+18 | #[backroom::action(mutating, roles("admin"), on_refusal = skip_and_report)]
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: an action that `reveals` a secret runs on all its targets or none: drop `on_refusal`
+  --> tests/ui/action_on_refusal.rs:25:55
+   |
+25 | #[backroom::action(mutating, roles("admin"), reveals, on_refusal = skip_and_report)]
+   |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: `on_refusal` is `fail_all` or `skip_and_report`
+  --> tests/ui/action_on_refusal.rs:32:59
+   |
+32 | #[backroom::action(mutating, roles("admin"), on_refusal = skip)]
+   |                                                           ^^^^
+
+error: a standalone action has no targets whose versions a caller could send
+  --> tests/ui/action_on_refusal.rs:39:67
+   |
+39 | #[backroom::action(mutating, roles("admin"), standalone(Article), freshness = required)]
+   |                                                                   ^^^^^^^^^^^^^^^^^^^^
+
+error: `freshness` is `optional` or `required`
+  --> tests/ui/action_on_refusal.rs:45:58
+   |
+45 | #[backroom::action(mutating, roles("admin"), freshness = always)]
+   |                                                          ^^^^^^

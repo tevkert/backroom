@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Checks the text people and agents copy from the README and the packaged guides:
+#   scripts/docs-check [examples|starter|reference|links|all] [--self-test]
+#   scripts/docs-check docs --self-test
+#   scripts/docs-check signature <path::Type::method>...
+#
+# examples   every Rust block of the README, crates/backroom/docs/ and crates/backroom/skills/
+#            compiles in the context crates/backroom-docs/blocks.toml gives it (or is listed as
+#            not compiled, with its reason); the README's store example equals the demo's code.
+# starter    the getting-started guide's SQLite starter, assembled under $BACKROOM_SCRATCH
+#            (default /tmp) as its own project, built, migrated and booted, web and headless.
+#            The web app's first admin goes through the panel in Chromium
+#            (scripts/starter-journey: `npm ci && npx playwright install chromium` there first).
+#            The skill's sample app then passes the testing guide's tests, twice, on databases of
+#            their own.
+# reference  reference.md against rustdoc JSON, builder by builder, in both directions, its
+#            "Exact signatures" signature by signature, and the macro keywords against
+#            crates/backroom-macros/keywords.toml.
+# links      every link of the README, the guides, the skill and the examples' READMEs that points
+#            into this repository leads to a file and a heading, and the index, the README and the
+#            skill name every guide.
+# all        the four, then the guides' root copies byte for byte, crates/backroom left as it
+#            was, and scripts/package-check (which needs `cd ui && npm run build` first).
+#
+# --self-test runs the mutation cases instead: each breaks a scratch copy of the repository and
+# requires the named check to fail. With a step, only that check's cases: `reference --self-test`
+# (the reference's and the checker's own tests; needs the pinned toolchain) and `docs --self-test`
+# (all the others; stable only) are CI's two halves.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+step=all self_test=
+if [[ ${1:-} == signature ]]; then
+  # Prints methods as the reference's "Exact signatures" section writes them:
+  #   scripts/docs-check signature backroom::Fields::computed backroom::DashboardBuilder::columns
+  shift
+  exec python3 -I -B "$root/scripts/docs_check.py" signature "$@"
+fi
+while (( $# )); do
+  case $1 in
+    examples|starter|reference|links|all|docs) step=$1; shift ;;
+    --self-test) self_test=1; shift ;;
+    *) echo "usage: scripts/docs-check [examples|starter|reference|links|all] [--self-test], or docs --self-test" >&2; exit 2 ;;
+  esac
+done
+if [[ $step == docs && -z $self_test ]]; then
+  echo "scripts/docs-check: \`docs\` names the self-test's half for CI's docs job: docs --self-test" >&2
+  exit 2
+fi
+
+cd "$root"
+if [[ -n $self_test ]]; then
+  exec python3 -I -B "$root/scripts/docs_check.py" self-test "$step"
+fi
+python3 -I -B "$root/scripts/docs_check.py" "$step"
+if [[ $step == all ]]; then
+  "$root/scripts/package-check"
+fi

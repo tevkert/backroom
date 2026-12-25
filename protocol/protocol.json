@@ -1,0 +1,240 @@
+{
+  "clients": {
+    "agents": {
+      "mount": "/api/admin/v2 and /api/admin/mcp",
+      "needs": [
+        "http",
+        "tools/list and tools/call",
+        "bkrm_ tokens"
+      ],
+      "reads": [
+        "conventions.json",
+        "mcp.json",
+        "contract.schema.json"
+      ]
+    },
+    "cli": {
+      "mount": "/api/admin/v2",
+      "needs": [
+        "http",
+        "/schema's endpoints and conventions",
+        "bkrm_ tokens"
+      ],
+      "reads": [
+        "contract.schema.json (unknown keys ignored)",
+        "exchanges with a cli half",
+        "vectors/panel-urls.json"
+      ]
+    },
+    "kit": {
+      "mount": null,
+      "needs": [
+        "kitAbi"
+      ],
+      "reads": [
+        "kit/abi.d.ts",
+        "kit/kit.d.ts",
+        "kit/testing.d.ts"
+      ]
+    },
+    "spa": {
+      "mount": "{web}/api/v2",
+      "needs": [
+        "http",
+        "contract (exact: it ships with its server)",
+        "the bootstrap",
+        "kitAbi for extensions"
+      ],
+      "reads": [
+        "contract.schema.json",
+        "exchanges",
+        "vectors/panel-urls.json",
+        "vectors/conditions.json",
+        "vectors/formats.json",
+        "vectors/patterns.json",
+        "vectors/slugs.json"
+      ]
+    }
+  },
+  "contract": "sha256:4047d2938a030339178f0ef66152fcbc87fcace26f37967696f3f713be47c447",
+  "digest": "sha256:7debe697783b0696ab7f09fdd37dbabd72af47765b4068729b7dd28f2e83857f",
+  "distribution": {
+    "contract": "sha256:4047d2938a030339178f0ef66152fcbc87fcace26f37967696f3f713be47c447",
+    "format": 1,
+    "kitAbi": 1,
+    "name": "backroom-ui",
+    "version": "0.5.0"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "48d4ef4d75df1e8d5895a326431e16238f42cd90179c8de77673b4f79a2e8ac0",
+      "source": "fixture"
+    },
+    {
+      "path": "contract.schema.json",
+      "sha256": "4047d2938a030339178f0ef66152fcbc87fcace26f37967696f3f713be47c447",
+      "source": "generated"
+    },
+    {
+      "path": "conventions.json",
+      "sha256": "575ca2aef097b01f5130f553160985c1d4ef2ea5a117b72bb94a2d56d4efacbe",
+      "source": "generated"
+    },
+    {
+      "path": "examples/schema.agent.json",
+      "sha256": "eccd32795011fcfb39c879b4abf24918f103f1b3b5e8fb4c38a13602722425fc",
+      "source": "generated"
+    },
+    {
+      "path": "examples/tools.agent.json",
+      "sha256": "041b97b9e990d9a487327199a531bb0d1af3f3a47444f3314617c7e9ba7b6ac8",
+      "source": "generated"
+    },
+    {
+      "path": "exchanges/action-outcomes.json",
+      "sha256": "8495e3f7e7935e51ce775cb9e1465984150e3c47024708faf84139e63faf7b8d",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/api-version.json",
+      "sha256": "281cf2dbf4ccd8ab52702ff0b21469e8b0793f4cfd3e272698882f7797157ab6",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/bearer-token.json",
+      "sha256": "595edef07eccd5146376a81aee864827dce1794f3a428bdeac18b7bf78283d99",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/csrf-mismatch.json",
+      "sha256": "6c3482f2ba25cf2241911ada584725eeb452ba3b342a60d6484b643e0f3b3554",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/error-bodies.json",
+      "sha256": "f440280b1cfccb26496d9b398be268393c156958279835d382e9888b390553aa",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/identity-changed.json",
+      "sha256": "b94617ec0779843ed483ec50b428b81c5f074b1f47af02a3ae5382769235521e",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/if-match.json",
+      "sha256": "2feace1e645fc7c4ad3f2bcd4b3bb57ba7e79e1b01bf871de803c8d5d7bf091e",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/large-integers.json",
+      "sha256": "00d0498ac0f0f9d8ea4f12c84728d23f00ce3deaedae9e6f05dde394028991b1",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/mcp-errors.json",
+      "sha256": "e39415fc419ff6d16d4960a91b7d78618449a3010560478293522d04095dce8d",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/nulls.json",
+      "sha256": "b680e5857f329cd874b6a57ac06934d32e28e027392557a46b38cb36766c1b36",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/revalidate.json",
+      "sha256": "6a6dcefb7ce2ed9ad9139d351a0343b4f383d7070a4afe9216b6dd7a2d28d50a",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/signed-out.json",
+      "sha256": "cfd32540f5ab7dd3dee7312154201bde38b69bf5363d5c5486c0e125b6012546",
+      "source": "fixture"
+    },
+    {
+      "path": "exchanges/too-large.json",
+      "sha256": "8500be8829aec9120bc4c1db4550dfc3912d4281e9a96502ecc753ce80ece1f6",
+      "source": "fixture"
+    },
+    {
+      "path": "kit/abi.d.ts",
+      "sha256": "c0a8f763036d595633f51357ad93193f7a35b4d829c5f3911ef207800ef8b711",
+      "source": "generated"
+    },
+    {
+      "path": "kit/kit.d.ts",
+      "sha256": "a34d017089ed013cf310e170607cfe833ce8ce86b09071f65a7a9772ff15ef86",
+      "source": "generated"
+    },
+    {
+      "path": "kit/testing.d.ts",
+      "sha256": "d31248212788cebdcb13058378479a380d7f54a11815b8e2101257c0b8cc1f2f",
+      "source": "generated"
+    },
+    {
+      "path": "mcp.json",
+      "sha256": "43c94ff43c69e9c2919a38d326471f9887a54cd77ae787965b6fe9240394b92a",
+      "source": "generated"
+    },
+    {
+      "path": "openapi.json",
+      "sha256": "ad6adcf04971c45baf856cc72ec6524dd34d06362ac4ae022c684ada5a724922",
+      "source": "generated"
+    },
+    {
+      "path": "routes.json",
+      "sha256": "6496f243abd6f3a0165419dcdabd29f370d6f344eb4528a5198c8e8466e7df85",
+      "source": "generated"
+    },
+    {
+      "path": "scenarios/downstream.json",
+      "sha256": "0cb44b108213c62d147c589ad1951bff3b778bc566f741bf41df1f281042c989",
+      "source": "generated"
+    },
+    {
+      "path": "transport.json",
+      "sha256": "f5933de4ca1a87a18f3775c615f4c5bc616399bd93b54ce89ea0e91564855f09",
+      "source": "generated"
+    },
+    {
+      "path": "vectors/conditions.json",
+      "sha256": "66e4949c6f1dd6119b88e0612a667bba6edc1ecd2d965b9dbb78c31bdd2516ac",
+      "source": "fixture"
+    },
+    {
+      "path": "vectors/facts.json",
+      "sha256": "271cbf83541adf4bc3861d90c55d8dcee24f0b62a3c84283433de4465e32ad2d",
+      "source": "fixture"
+    },
+    {
+      "path": "vectors/formats.json",
+      "sha256": "1c9759aaf38c1afa466b87de7554c29dde5de61a7ae59a08fe47e99b1dad34a9",
+      "source": "fixture"
+    },
+    {
+      "path": "vectors/panel-urls.json",
+      "sha256": "99718f6f6b59c32c270029998dcd765da6bfa3f0bb4d76e4f2a2ff2ebc8f38eb",
+      "source": "fixture"
+    },
+    {
+      "path": "vectors/patterns.json",
+      "sha256": "82c93f6c686d7219363ffe5572e688248d521930e611e6699584db8c55683adb",
+      "source": "fixture"
+    },
+    {
+      "path": "vectors/routes.json",
+      "sha256": "075e609fed8f5548b92fe8db9e9da183313ef3b6b49cbf3773e6e44319b413ea",
+      "source": "fixture"
+    },
+    {
+      "path": "vectors/slugs.json",
+      "sha256": "43742490f858937f7657baba1fbace590b797df4248331919f8dd3f68f9cb885",
+      "source": "fixture"
+    }
+  ],
+  "format": 1,
+  "http": 2,
+  "kitAbi": 1,
+  "name": "backroom-protocol",
+  "version": "0.5.0"
+}

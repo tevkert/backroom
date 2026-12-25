@@ -1,0 +1,5 @@
+error: an action that `reveals` a secret hands it to a person at once, so it can't be `queued`: remove one of them
+  --> tests/ui/action_reveals_queued.rs:12:46
+   |
+12 | #[backroom::action(mutating, roles("admin"), reveals, queued)]
+   |                                              ^^^^^^^

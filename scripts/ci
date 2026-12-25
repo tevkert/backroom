@@ -1,0 +1,648 @@
+#!/usr/bin/env python3
+"""Runs the repository's checks, on this machine or on GitHub, and only the ones a change can affect.
+
+    scripts/ci                    the lanes whose files changed since they last passed here (or, the
+                                  first time, since origin/main); uncommitted work counts
+    scripts/ci all                every lane, whatever changed (before a release)
+    scripts/ci rust docs          the named lanes
+    scripts/ci --plan             says what would run and why, and runs nothing
+    scripts/ci --list             the lanes
+
+    --base <ref>    compare with this commit instead
+    --skip <lane>   leave a lane out (repeatable, or comma-separated)
+    --no-build      use the UI build already in ui/dist and crates/backroom/dist
+    --jobs <n>      lanes running side by side (default 4)
+    --github        write the plan to $GITHUB_OUTPUT for the workflow, and run nothing
+    --self-test     check this script's own rules
+
+A lane is a list of commands; LANES below is the one place that says what each runs, and the
+workflow calls this script for them. RULES says which lanes a changed file reaches; a file no rule
+names reaches all of them. A lane that passes is remembered with the exact files it ran on (in the
+repository's git directory, so every worktree shares it), and the next run only repeats it when
+something it checks changed after that.
+
+Each lane builds in its own target/ci/<name>, so lanes don't replace each other's binaries or wait
+on a build in target/. Logs go to target/ci/logs/. One run at a time per checkout.
+"""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "target/ci"
+ON_GITHUB = os.environ.get("GITHUB_ACTIONS") == "true"
+# Below this much free disk a run could fill it with test binaries, which breaks every other
+# program on the machine.
+MIN_FREE_GB = 40
+
+
+class Step:
+    """One command of a lane. `setup` steps end the lane when they fail; after any other failure the
+    lane goes on, so one run shows everything that is wrong. `locks` names what two lanes must not
+    use at once."""
+
+    def __init__(self, command, cwd=".", env=None, setup=False, locks=(), minutes=30):
+        self.command, self.cwd, self.env = command, cwd, env or {}
+        self.setup, self.locks = setup, sorted(locks)
+        # GitHub's machines have a quarter of the cores and start from less.
+        self.minutes = minutes * (3 if ON_GITHUB else 1)
+
+
+def npm_ci(cwd):
+    """`npm ci`, unless what is installed already matches the lockfile."""
+    installed = "node_modules/.package-lock.json"
+    return Step(f"[ {installed} -nt package-lock.json ] || npm ci", cwd, setup=True)
+
+
+def chromium(cwd):
+    return Step(f"npx playwright install {'--with-deps ' if ON_GITHUB else ''}chromium", cwd, setup=True,
+                locks=["playwright"])
+
+
+ORDER_OPS = "examples/order-ops"
+FIXTURE = "--manifest-path fixtures/downstream-app/Cargo.toml"
+# The suites that change the test databases take this lock; `upgrade-test` takes it by itself, so
+# wrapping that one would make it wait for itself.
+DATABASE_LOCK = "flock /tmp/backroom-testdb.lock"
+# Memory cap for the browserless UI suite: a failing assertion on a DOM node can use all of it.
+CAPPED = "systemd-run --user --scope --quiet -p MemoryMax=8G "
+
+
+class Lane:
+    def __init__(self, about, steps, needs_ui=True):
+        self.about, self.steps, self.needs_ui = about, steps, needs_ui
+
+
+def lanes():
+    """Every lane, the longest first: they start in this order."""
+    showcase = {"ORDER_OPS_BIN": f"{OUT}/browser/debug/order-ops", "DEMO_BIN": f"{OUT}/browser/debug/backroom-demo",
+                "BACKROOM_CLI_BIN": f"{OUT}/browser/debug/backroom"}
+    suite = ("cargo nextest run --workspace && cargo test --workspace --doc"
+             if shutil.which("cargo-nextest") else "cargo test --workspace --no-fail-fast")
+    ui_tests = CAPPED + "npm test" if capped() else "npm test"
+    return {
+        "rust": Lane("formatting, lints, API docs and the Rust suite on SQLite", [
+            Step("cargo fmt --all --check"),
+            Step("cargo clippy --workspace --all-targets -- -D warnings"),
+            # What an app compiles: the workspace's own builds always turn the testing feature on.
+            Step("cargo clippy -p backroom --lib --features database-sqlite --no-deps -- -D warnings"),
+            Step("cargo clippy -p backroom --lib --features database-sqlite,ai --no-deps -- -D warnings"),
+            # An app that doesn't turn the feature on must not build the AI SDK.
+            Step("tree=$(cargo tree -p backroom --features database-sqlite -e normal,build) && ! grep laravel-rust-ai <<< \"$tree\""),
+            # The tests turn the demo's `ai` feature on; it is served without it.
+            Step("cargo clippy -p backroom-demo --no-deps -- -D warnings"),
+            # One crate a run: together they'd build without a database driver, and the CLI's pages
+            # would overwrite the library's.
+            Step("cargo doc --no-deps -p backroom --features database-sqlite,ai", env={"RUSTDOCFLAGS": "-D warnings"}),
+            Step("cargo doc --no-deps -p backroom-macros", env={"RUSTDOCFLAGS": "-D warnings"}),
+            Step("cargo doc --no-deps -p backroom-cli", env={"RUSTDOCFLAGS": "-D warnings"}),
+            Step("scripts/wire-contract.sh clear", setup=True),
+            # With `CI` set, a test that needs the UI build fails without it instead of skipping.
+            Step(suite, env={"CI": "1"}, minutes=60),
+            # A reply that broke the wire contract, even in a test that didn't check its status.
+            Step("scripts/wire-contract.sh check"),
+        ]),
+        "databases": Lane("the database suites and the upgrade on PostgreSQL and MySQL", [
+            Step(f"{DATABASE_LOCK} scripts/test-db.sh all --no-fail-fast", minutes=60),
+            Step("scripts/upgrade-test pg"),
+            Step("scripts/upgrade-test mysql"),
+        ]),
+        "docs": Lane("the guides' code, the starter app and the API reference", [
+            npm_ci("scripts/starter-journey"),
+            chromium("scripts/starter-journey"),
+            Step("scripts/docs-check all", locks=["docs-check"]),
+        ]),
+        "package": Lane("the crates as published, and writing extensions without this repository", [
+            Step("cargo package -p backroom-macros -p backroom --features backroom/database-sqlite --allow-dirty"),
+            Step("cargo package -p backroom-cli --allow-dirty"),
+            Step("scripts/package-check --package-dir target/ci/package/package"),
+            Step("scripts/authoring-check"),
+        ]),
+        "browser": Lane("the showcase and the demo in Chromium", [
+            Step("cargo clippy -p backroom-order-ops --features compat --all-targets -- -D warnings"),
+            Step("cargo test -p backroom-order-ops --features compat --lib --test it", env={"ORDER_OPS_CHECK_REFS": "1"}),
+            Step("cargo build -p backroom-order-ops --features compat && cargo build -p backroom-cli --bin backroom"
+                 " && cargo build -p backroom-demo --features ai", setup=True),
+            npm_ci(f"{ORDER_OPS}/browser"),
+            chromium(f"{ORDER_OPS}/browser"),
+            Step("npm run check", f"{ORDER_OPS}/browser", showcase),
+            Step("npm run native", f"{ORDER_OPS}/browser", showcase),
+            Step("npm run http-cache", f"{ORDER_OPS}/browser", showcase),
+            Step("npm run forms", f"{ORDER_OPS}/browser", showcase),
+            Step("npm run assistant", f"{ORDER_OPS}/browser", showcase),
+        ]),
+        "downstream": Lane("the fixture app outside the workspace, and its upgrade on SQLite", [
+            Step(f"cargo clippy {FIXTURE} --all-targets -- -D warnings"),
+            Step("cargo build -p backroom-cli --bin backroom", setup=True),
+            Step(f"cargo test {FIXTURE}", env={"BACKROOM_CLI_BIN": f"{OUT}/downstream/debug/backroom"}),
+            Step("scripts/upgrade-test sqlite", locks=["baseline-sqlite"]),
+        ]),
+        "compat": Lane("what changed for apps and clients since the last release", [
+            Step("command -v cargo-semver-checks || cargo install cargo-semver-checks --version 0.52.0 --locked", setup=True),
+            Step("scripts/compat --strict", locks=["baseline-sqlite"]),
+        ]),
+        "exercise": Lane("the showcase's install steps, its frontend and the agent exercise", [
+            npm_ci(f"{ORDER_OPS}/frontend"),
+            Step(f"{ORDER_OPS}/install-check"),
+            Step(f"{ORDER_OPS}/exercise/check --expect-fail"),
+            Step("npm run check", f"{ORDER_OPS}/frontend"),
+            # The reference solution changes the showcase, so it is applied to a copy.
+            Step(f"""set -e
+                copy=$(mktemp -d "${{BACKROOM_SCRATCH:-/tmp}}/backroom-ci-exercise.XXXXXX")
+                trap 'rm -rf "$copy"' EXIT
+                git archive --format=tar "$BACKROOM_CI_TREE" | tar -x -C "$copy"
+                cp -R ui/dist "$copy/ui/dist"
+                cp -R crates/backroom/dist crates/backroom/dist-compressed "$copy/crates/backroom/"
+                cp -R {ORDER_OPS}/frontend/node_modules "$copy/{ORDER_OPS}/frontend/"
+                cd "$copy"
+                git apply {ORDER_OPS}/exercise/solution.patch
+                {ORDER_OPS}/exercise/check"""),
+        ]),
+        "ui": Lane("the UI suite, its bundle size and a second server for the bundle", [
+            npm_ci("ui"),
+            Step("npm run size", "ui"),
+            Step(ui_tests, "ui"),
+            Step("node scripts/dist-consumer.mjs dist", "ui"),
+        ]),
+        "recipe": Lane("the React extension recipe", [
+            npm_ci("examples/react-extension"),
+            Step("npm run check", "examples/react-extension"),
+        ]),
+        "tooling": Lane("the check scripts' own tests: each must catch what it claims to", [
+            Step("scripts/ci --self-test"),
+            Step("scripts/test-db.sh --self-test"),
+            Step("scripts/test-wire-contract.sh"),
+            Step("python3 scripts/test-compat.py"),
+            Step("scripts/test-upgrade-scripts.sh"),
+            Step(f"{ORDER_OPS}/install-check --self-test"),
+            Step("scripts/package-check --self-test"),
+        ]),
+        "docs-tooling": Lane("the documentation checker's own tests", [
+            npm_ci("scripts/starter-journey"),
+            chromium("scripts/starter-journey"),
+            Step("python3 scripts/test-docs-check.py", locks=["docs-check"]),
+            Step("scripts/docs-check --self-test", locks=["docs-check"], minutes=60),
+        ]),
+        "hygiene": Lane("no internal references in public text", [
+            Step("scripts/hygiene-check --self-test"),
+            Step("scripts/hygiene-check"),
+        ], needs_ui=False),
+    }
+
+
+ALL = "all"
+# "databases?" means the databases lane when the file's text has to do with a database.
+CODE = "rust databases? docs package browser downstream compat"
+
+# The first rule whose pattern matches a changed path says which lanes it reaches. Hygiene always
+# runs: it takes seconds.
+RULES = [
+    # Text. A guide that the crate embeds or a test reads also reaches that test.
+    (r"crates/backroom/docs/(reference|authorization|embedding|agents-and-cli)\.md", "docs rust"),
+    (r"crates/backroom/docs/extensions\.md", "docs ui"),
+    (r"crates/backroom/skills/.*", "docs rust package"),
+    (r"crates/backroom/docs/.*|docs/(upgrade|oauth)\.md|(README|SECURITY|CONTRIBUTING)\.md", "docs"),
+    (r"(.*/)?LICENSE|examples/THIRD-PARTY-NOTICES\.txt", "package"),
+    (r"docs/.*|(ARCHITECTURE|AGENTS)\.md|\.agents/skills/.*|\.git(ignore|attributes)|\.github/.*", ""),
+    # The UI. Rust tests read its fixtures, its copy of the wire contract and its shared helpers.
+    (r"ui/test/fixtures/.*", "ui rust compat"),
+    (r"ui/test/.*", "ui"),
+    (r"ui/(src/(api|lib)/.*|distribution\.schema\.json)", "ui rust recipe browser exercise package compat"),
+    (r"ui/.*", "ui recipe browser exercise package"),
+    # The crates.
+    (r"crates/backroom-contract/.*|protocol/.*", "rust ui compat"),
+    (r"crates/backroom-docs/.*", "rust docs"),
+    (r"crates/backroom-cli-brand-fixture/.*", "rust"),
+    (r"crates/backroom-cli/tests/.*", "rust"),
+    (r"crates/backroom-cli/.*", "rust docs package browser exercise downstream"),
+    (r"crates/backroom/migrations/.*", "rust databases docs package browser downstream compat"),
+    # The UI's texts and its shell: the UI build reads them.
+    (r"crates/backroom/(lang/panel|src/http/shell)/.*", "rust ui docs package browser exercise downstream compat"),
+    (r"crates/(backroom/tests|backroom-test-support)/.*", "rust databases?"),
+    (r"crates/(backroom|backroom-macros)/.*", CODE),
+    # The example apps and the fixture app.
+    (r"examples/react-extension/.*", "recipe package"),
+    (r"examples/order-ops/(browser)/.*", "browser"),
+    (r"examples/order-ops/(exercise|frontend|install-check)(/.*)?", "exercise"),
+    (r"examples/order-ops/(extensions|compat)/.*", "rust ui browser exercise"),
+    (r"examples/order-ops/.*", "rust databases? docs browser exercise"),
+    (r"examples/demo-app/extensions/.*", "rust ui recipe package browser"),
+    (r"examples/demo-app/.*", "rust databases? docs recipe package browser"),
+    (r"fixtures/downstream-app/.*", "databases? downstream compat"),
+    # The checks themselves.
+    (r"scripts/(docs-check|docs_check\.py|test-docs-check\.py|public-api\.py|rustdoc-json-toolchain|starter-journey/.*)",
+     "docs docs-tooling"),
+    (r"scripts/(package-check|package-openapi\.rs|package-assistant\.rs|authoring-check|fixtures/.*)", "package tooling"),
+    (r"scripts/hygiene-.*", "package tooling"),
+    (r"scripts/(upgrade-test|baseline-worktree|test-upgrade-scripts\.sh)", "downstream databases tooling"),
+    (r"scripts/(compat|compat\.py|test-compat\.py)", "compat tooling"),
+    (r"scripts/test-db\.sh|docker/.*", "databases tooling"),
+    (r"scripts/(test-)?wire-contract\.sh", "rust tooling"),
+    (r"scripts/protocol", "rust"),
+    (r"scripts/.*", "tooling"),
+    (r"\.config/nextest\.toml|rustfmt\.toml", "rust"),
+    # The dependencies and the compiler, and every file no rule knows.
+    (r"Cargo\.(toml|lock)|rust-toolchain\.toml", ALL),
+]
+
+ABOUT_A_DATABASE = re.compile(rb"sql|quer(y|ies)|transaction|migrat|database|lock_for|\bDB\b|scratch\(", re.I)
+
+
+def git(*args, env=None, check=True):
+    done = subprocess.run(["git", *args], cwd=ROOT, env={**os.environ, **(env or {})}, capture_output=True)
+    if done.returncode and check:
+        sys.exit(f"ci: git {' '.join(args)}: {done.stderr.decode().strip()}")
+    return done.stdout if done.returncode == 0 else None
+
+
+def line(*args, **options):
+    out = git(*args, **options)
+    return None if out is None else out.decode().strip()
+
+
+def snapshot():
+    """The checkout as a git tree, uncommitted and untracked files included, the index untouched."""
+    with tempfile.TemporaryDirectory() as scratch:
+        index = Path(scratch) / "index"
+        real = ROOT / line("rev-parse", "--git-path", "index")
+        if real.exists():
+            shutil.copy2(real, index)
+        env = {"GIT_INDEX_FILE": str(index)}
+        git("add", "-A", env=env)
+        return line("write-tree", env=env)
+
+
+def changed_paths(base, tree):
+    return git("diff", "--name-only", "--no-renames", "-z", base, tree).decode().split("\0")[:-1]
+
+
+def rule_for(path):
+    for pattern, reached in RULES:
+        if re.fullmatch(pattern, path):
+            return reached
+    return None
+
+
+def reached_by(path, about_a_database, names):
+    """The lanes a changed `path` reaches. `about_a_database` is asked only when it matters."""
+    rule = rule_for(path)
+    if rule is None or rule == ALL:
+        return set(names)
+    reached = set(rule.split())
+    if "databases?" in reached:
+        reached.remove("databases?")
+        if about_a_database(path):
+            reached.add("databases")
+    return reached
+
+
+def reached_since(base, tree, names):
+    """Per lane, the first changed file that reaches it."""
+    def about_a_database(path):
+        # Both sides: a change can also take the last query out of a file.
+        return any(ABOUT_A_DATABASE.search(git("show", f"{side}:{path}", check=False) or b"") for side in (base, tree))
+
+    why = {}
+    for path in changed_paths(base, tree):
+        for name in reached_by(path, about_a_database, names):
+            why.setdefault(name, path)
+    return why
+
+
+def passed_file():
+    return Path(line("rev-parse", "--path-format=absolute", "--git-common-dir")) / "backroom-ci.json"
+
+
+def read_passed():
+    try:
+        return json.loads(passed_file().read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def remember(names, tree):
+    """Records that `names` passed on `tree`. Runs in other worktrees write the same file."""
+    path = passed_file()
+    with open(path.with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        passed = read_passed()
+        passed.update({name: {"tree": tree, "at": time.strftime("%Y-%m-%d %H:%M")} for name in names})
+        fresh = path.with_suffix(".new")
+        fresh.write_text(json.dumps(passed, indent=1, sort_keys=True))
+        fresh.replace(path)
+
+
+def choose(names, tree, base):
+    """`{lane: (runs, why)}` for the lanes a change reaches."""
+    passed = {} if base else read_passed()
+    fallback = base or "origin/main"
+    start = line("merge-base", fallback, "HEAD", check=False) or line("rev-parse", "--verify", f"{fallback}^{{commit}}", check=False)
+    cache, plan = {}, {}
+    for name in names:
+        since, label = start, f"{fallback}"
+        green = passed.get(name)
+        # A recorded tree git has since cleaned up can't be compared with.
+        if green and git("cat-file", "-e", f"{green['tree']}^{{tree}}", check=False) is not None:
+            since, label = green["tree"], f"it passed ({green['at']})"
+        if name == "hygiene":
+            plan[name] = (True, "always")
+        elif since is None:
+            plan[name] = (True, f"{fallback} isn't here to compare with")
+        else:
+            if since not in cache:
+                cache[since] = reached_since(since, tree, names)
+            path = cache[since].get(name)
+            plan[name] = (True, f"{path} changed") if path else (False, f"nothing it checks changed since {label}")
+    return plan
+
+
+def capped():
+    if ON_GITHUB or not shutil.which("systemd-run"):
+        return False
+    return subprocess.run([*CAPPED.split(), "true"], capture_output=True).returncode == 0
+
+
+def clock(seconds):
+    return f"{int(seconds) // 60}:{int(seconds) % 60:02}"
+
+
+class Run:
+    def __init__(self, tree, jobs, alone):
+        self.tree, self.alone = tree, alone
+        self.slots = threading.Semaphore(jobs)
+        self.locks = {}
+        self.guard = threading.Lock()
+        self.running = set()
+        self.stopping = False
+        self.results = {}
+        self.logs = OUT / "logs"
+        self.logs.mkdir(parents=True, exist_ok=True)
+
+    def say(self, text):
+        with self.guard:
+            print(text, flush=True)
+
+    def environment(self, name, step):
+        env = {**os.environ, "BACKROOM_CI_TREE": self.tree, "CARGO_INCREMENTAL": "0"}
+        # Left over from a run that only reports, it would turn the contract's enforcement off.
+        env.pop("BACKROOM_WIRE_CONTRACT", None)
+        # Two suites clearing one directory would erase each other's findings.
+        env["BACKROOM_WIRE_CONTRACT_ROOT"] = str(OUT / "wire" / name)
+        if not self.alone:
+            # Lanes that each take every core slow one another until the tests with a deadline fail.
+            share = str(max(2, (os.cpu_count() or 4) // 2))
+            for name_ in ("CARGO_BUILD_JOBS", "NEXTEST_TEST_THREADS", "RUST_TEST_THREADS"):
+                env.setdefault(name_, share)
+        env["CARGO_TARGET_DIR"] = str(OUT / name)
+        env.update(step.env)
+        return env
+
+    def lock(self, name):
+        with self.guard:
+            return self.locks.setdefault(name, threading.Lock())
+
+    def step(self, name, step, log):
+        """Runs one command; returns what went wrong, or None."""
+        title = " ".join(step.command.split())
+        title = title if len(title) <= 100 else title[:97] + "..."
+        held = [self.lock(lock) for lock in step.locks]
+        for lock in held:
+            lock.acquire()
+        started = time.monotonic()
+        try:
+            if self.stopping:
+                return "stopped"
+            if ON_GITHUB:
+                self.say(f"::group::{title}")
+            with open(log, "ab") as out:
+                out.write(f"\n$ {title}\n".encode())
+                out.flush()
+                begins = out.tell()
+                process = subprocess.Popen(["bash", "-c", step.command], cwd=ROOT / step.cwd,
+                                           env=self.environment(name, step), stdin=subprocess.DEVNULL,
+                                           stdout=None if ON_GITHUB else out, stderr=None if ON_GITHUB else out,
+                                           start_new_session=True)
+                with self.guard:
+                    self.running.add(process)
+                try:
+                    code = process.wait(timeout=step.minutes * 60)
+                    problem = None if code == 0 else f"exit {code}"
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
+                    problem = f"still running after {step.minutes} min, stopped"
+                with self.guard:
+                    self.running.discard(process)
+            if ON_GITHUB:
+                self.say("::endgroup::")
+        finally:
+            for lock in reversed(held):
+                lock.release()
+        if self.stopping:
+            return "stopped"
+        took = clock(time.monotonic() - started)
+        if problem is None:
+            self.say(f"  {name}: ok   {took:>6}  {title}")
+            return None
+        text = f"  {name}: FAIL {took:>6}  {title} ({problem})"
+        if not ON_GITHUB:
+            with open(log, "rb") as written:
+                written.seek(begins)
+                tail = written.read().decode(errors="replace").splitlines()[-40:]
+            text += "\n" + "\n".join(f"      | {row}" for row in tail) + f"\n      whole log: {log}"
+        self.say(text)
+        return f"{title} ({problem})"
+
+    def lane(self, name, lane):
+        with self.slots:
+            started = time.monotonic()
+            problems = []
+            try:
+                log = self.logs / f"{name}.log"
+                log.write_bytes(b"")
+                for step in lane.steps:
+                    problem = self.step(name, step, log)
+                    if problem:
+                        problems.append(problem)
+                        if step.setup or self.stopping:
+                            break
+            except Exception as error:  # A lane that can't run must not read as one that passed.
+                problems.append(f"scripts/ci: {error!r}")
+                self.say(f"  {name}: FAIL {problems[-1]}")
+            self.results[name] = (problems, time.monotonic() - started)
+
+    def stop(self):
+        self.stopping = True
+        with self.guard:
+            for process in self.running:
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+
+    def all(self, chosen):
+        threads = [threading.Thread(target=self.lane, args=item) for item in chosen.items()]
+        for thread in threads:
+            thread.start()
+        try:
+            for thread in threads:
+                thread.join()
+        except KeyboardInterrupt:
+            self.stop()
+            for thread in threads:
+                thread.join()
+            sys.exit("ci: stopped")
+
+
+def build_ui(run):
+    """Builds the UI every crate embeds, unless the build here is of these very files: writing the
+    same files again would make cargo rebuild everything that embeds them."""
+    stamp = OUT / "ui-build.json"
+
+    def manifests():
+        paths = [ROOT / "ui/dist/distribution.json", ROOT / "crates/backroom/dist/distribution.json"]
+        return [hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None for path in paths]
+
+    source = line("rev-parse", f"{run.tree}:ui")
+    ui = Lane("", [npm_ci("ui"), Step("npm run build", "ui", setup=True)])
+    try:
+        built = json.loads(stamp.read_text())
+    except (OSError, ValueError):
+        built = None
+    if built == [source, *manifests()] and None not in built:
+        ui.steps.pop()
+    run.lane("ui-build", ui)
+    if run.results.pop("ui-build")[0]:
+        sys.exit("ci: the UI didn't build, and every other lane needs it")
+    stamp.write_text(json.dumps([source, *manifests()]))
+
+
+def self_test():
+    names = list(lanes())
+    problems = []
+    known = set(names) | {"databases?", ALL}
+    for pattern, reached in RULES:
+        for name in set(reached.split()) - known:
+            problems.append(f"the rule {pattern} names no lane: {name}")
+    files = git("ls-files", "-z").decode().split("\0")[:-1]
+    for path in files:
+        if rule_for(path) is None:
+            problems.append(f"no rule names {path}, so any change to it runs every lane: add one")
+    for index, (pattern, _) in enumerate(RULES):
+        if not any(rule_for_index(path) == index for path in files):
+            problems.append(f"no file is matched by the rule {pattern}")
+
+    def expect(path, wanted, database=False):
+        got = reached_by(path, lambda _: database, names)
+        wanted = set(names) if wanted == ALL else set(wanted.split())
+        if got != wanted:
+            problems.append(f"{path} reaches {sorted(got)}, wanted {sorted(wanted)}")
+
+    expect("docs/notes.md", "")
+    expect("README.md", "docs")
+    expect("ui/test/spa/auth.mjs", "ui")
+    expect("crates/backroom/src/layout.rs", "rust docs package browser downstream compat")
+    expect("crates/backroom/src/layout.rs", "rust docs package browser downstream compat databases", database=True)
+    expect("crates/backroom/migrations/a.rs", "rust databases docs package browser downstream compat")
+    expect("crates/backroom/lang/panel/en.json", "rust ui docs package browser exercise downstream compat")
+    expect("Cargo.lock", ALL)
+    expect("a/new/place.txt", ALL)
+
+    if problems:
+        sys.exit("ci --self-test:\n  " + "\n  ".join(problems))
+    print(f"ci --self-test: ok ({len(files)} files, {len(RULES)} rules, {len(names)} lanes)")
+
+
+def rule_for_index(path):
+    return next((index for index, (pattern, _) in enumerate(RULES) if re.fullmatch(pattern, path)), None)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("lanes", nargs="*")
+    parser.add_argument("--base")
+    parser.add_argument("--skip", action="append", default=[])
+    parser.add_argument("--jobs", type=int, default=4)
+    for flag in ("--plan", "--list", "--no-build", "--github", "--self-test"):
+        parser.add_argument(flag, action="store_true")
+    args = parser.parse_args()
+    every = lanes()
+    if args.self_test:
+        return self_test()
+    if args.list:
+        for name, lane in every.items():
+            print(f"{name:13} {lane.about}")
+        return
+    skip = {name for value in args.skip for name in value.split(",")}
+    unknown = (set(args.lanes) - {ALL} | skip) - set(every)
+    if unknown:
+        sys.exit(f"ci: no such lane: {', '.join(sorted(unknown))} (scripts/ci --list)")
+    if args.jobs < 1:
+        sys.exit("ci: --jobs takes a number from 1")
+
+    tree = snapshot()
+    if args.lanes:
+        plan = {name: (True, "asked for") if ALL in args.lanes or name in args.lanes else (False, "not asked for") for name in every}
+    else:
+        plan = choose(list(every), tree, args.base)
+    for name in skip:
+        plan[name] = (False, "left out with --skip")
+    chosen = {name: every[name] for name in every if plan[name][0]}
+
+    if args.github:
+        # The workflow runs the lanes that need no UI build in a job of their own.
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            out.write(f"lanes={json.dumps([name for name, lane in chosen.items() if lane.needs_ui])}\n")
+    for name, (runs, why) in plan.items():
+        print(f"{'run ' if runs else 'skip'}  {name:13} {why}")
+    if args.plan or args.github:
+        return
+    print(flush=True)
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    one_run = open(OUT / "lock", "w")
+    try:
+        fcntl.flock(one_run, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit("ci: another run is working in this checkout")
+    free = shutil.disk_usage(ROOT).free / 1e9
+    if free < MIN_FREE_GB and not ON_GITHUB:
+        sys.exit(f"ci: {free:.0f} GB of disk free, and a run can need {MIN_FREE_GB}: remove target/ci or another build directory first")
+
+    started = time.monotonic()
+    run = Run(tree, args.jobs, alone=len(chosen) == 1)
+    if not args.no_build and any(lane.needs_ui for lane in chosen.values()):
+        build_ui(run)
+    run.all(chosen)
+
+    failed = [name for name in chosen if run.results[name][0]]
+    print()
+    for name in chosen:
+        problems, took = run.results[name]
+        print(f"{'FAIL' if problems else 'ok  '}  {name:13} {clock(took):>6}" + "".join(f"\n        {problem}" for problem in problems))
+    # Files that changed under a run, by a check or by someone editing: what passed isn't known to
+    # hold for either version.
+    after = snapshot()
+    moved = [path for path in changed_paths(tree, after) if reached_by(path, lambda _: True, every)] if after != tree else []
+    if moved:
+        print("\nThese files changed while the checks ran, so nothing is recorded as passed:\n  " + "\n  ".join(moved[:20]))
+    elif not ON_GITHUB:
+        remember([name for name in chosen if name not in failed], tree)
+    print(f"\n{'failed: ' + ', '.join(failed) if failed else 'files changed during the run' if moved else 'all passed'}, in {clock(time.monotonic() - started)}")
+    return 1 if failed or moved else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

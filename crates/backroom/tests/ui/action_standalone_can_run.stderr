@@ -1,0 +1,5 @@
+error: a standalone action has no records for `can_run`
+  --> tests/ui/action_standalone_can_run.rs:16:68
+   |
+16 | #[backroom::action(read_only, roles("admin"), standalone(Article), can_run(never, Article::title))]
+   |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

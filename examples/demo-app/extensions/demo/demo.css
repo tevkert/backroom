@@ -1,0 +1,219 @@
+/* The demo extension's styles, linked into each element's shadow root. Colors come from
+   backroom's theme tokens, which shadow DOM inherits, so light and dark both work. */
+:host {
+  display: block;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--muted);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+button.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--brand);
+}
+input[type='text'],
+input[type='number'] {
+  border: 1px solid var(--input);
+  background: var(--surface);
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  min-width: 0;
+}
+input[aria-invalid='true'] {
+  border-color: var(--critical);
+}
+.muted {
+  color: var(--muted-foreground);
+  font-size: 0.875em;
+}
+.row,
+.stepper,
+.buttons,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* demo-stock */
+.stock {
+  display: grid;
+  gap: 0.375rem;
+}
+.stepper input {
+  width: 6rem;
+  text-align: center;
+}
+.bar {
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--positive);
+}
+.fill[data-tone='warning'] {
+  background: var(--warning);
+}
+.fill[data-tone='critical'] {
+  background: var(--critical);
+}
+
+/* demo-swatch */
+.swatch {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+}
+
+/* demo-image */
+.drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+.drop[data-over] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+/* demo-reason */
+.reason {
+  display: grid;
+  gap: 0.5rem;
+}
+.chip {
+  border-radius: 9999px;
+  font-size: 0.875em;
+}
+.chip[aria-pressed='true'] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+/* demo-status-strip */
+.status-strip {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+}
+.strip {
+  display: flex;
+  height: 0.75rem;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--muted);
+}
+.segment {
+  flex-basis: 0;
+}
+/* The same tones as the status badges in the orders list. */
+[data-status='pending'] {
+  --status: var(--info);
+}
+[data-status='paid'] {
+  --status: var(--positive);
+}
+[data-status='shipped'] {
+  --status: var(--muted-foreground);
+}
+[data-status='refunded'] {
+  --status: var(--critical);
+}
+.segment,
+.dot {
+  background: var(--status, var(--muted-foreground));
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A 24px-high target, kept inline so the space between a status and its count stays. */
+.legend button {
+  display: inline-block;
+  line-height: 1.5rem;
+  color: inherit;
+}
+/* The count line is for screen readers while the strip is fine; a failure shows. */
+.status-strip .note:not([data-shown]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  margin-right: 0.25rem;
+}
+
+/* demo-workbench */
+.workbench {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+.card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.card h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.card p {
+  margin: 0;
+}

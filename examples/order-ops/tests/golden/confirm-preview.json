@@ -1,0 +1,28 @@
+{
+  "status": "dry_run",
+  "targets": {
+    "matched": 1,
+    "runnable": 1,
+    "titles": [
+      "OP-1003"
+    ],
+    "skipped": [],
+    "query": false,
+    "max_targets": 100
+  },
+  "approval": null,
+  "confirmation": null,
+  "queued": null,
+  "changes": [
+    {
+      "id": "1",
+      "fields": {
+        "status": {
+          "before": "pending",
+          "after": "confirmed"
+        }
+      }
+    }
+  ],
+  "changes_hidden": 0
+}

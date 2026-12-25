@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+# Upgrades the previous release's state to this checkout, on each database named.
+#   scripts/upgrade-test [<baseline-ref>] sqlite|pg|mysql|all ...
+#
+# 1. baseline  a worktree of <baseline-ref> (default: fixtures/downstream-app/BASELINE) at
+#              $SCRATCH/backroom-baseline/<sha>, built into $SCRATCH/backroom-baseline/target, both
+#              under flock $SCRATCH/backroom-baseline.lock (shared by every checkout on this host);
+# 2. generate  the baseline fixture app's `state::generate` builds state on the database and in
+#              $STATE (items.json, files/, requests/), then this script marks it `complete`;
+# 3. upgrade   this checkout's `state::upgrade` restores the files, migrates, reconciles and checks
+#              each item, printing one line per item; every item must pass.
+#
+# $SCRATCH is $BACKROOM_SCRATCH (default /tmp). $STATE is $BACKROOM_SCRATCH/backroom-upgrade/<sha>/<db>
+# (default ${TMPDIR:-/tmp}/backroom-upgrade/...). PostgreSQL and MySQL use the
+# `scripts/test-db.sh` servers (database `backroom_test_upgrade`), under
+# flock /tmp/backroom-testdb.lock, taken here. On SQLite, a complete generation is reused
+# (UPGRADE_REGENERATE=1 regenerates); the database is copied before each upgrade.
+# On SQLite, UPGRADE_GENERATE_ONLY=1 stops after step 2 (`scripts/compat` reads the recorded
+# requests it leaves in $STATE/requests).
+set -euo pipefail
+for tool in git flock cargo; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "upgrade-test: \`$tool\` isn't installed" >&2
+    exit 2
+  }
+done
+root=$(cd "$(dirname "$0")/.." && pwd)
+fixture=$root/fixtures/downstream-app
+
+usage() {
+  echo "usage: scripts/upgrade-test [<baseline-ref>] sqlite|pg|mysql|all ..." >&2
+  exit 2
+}
+
+ref=""
+dbs=()
+for arg in "$@"; do
+  case $arg in
+    sqlite|pg|mysql) dbs+=("$arg") ;;
+    all) dbs+=(sqlite pg mysql) ;;
+    -h|--help) usage ;;
+    *)
+      [[ -n $ref ]] && usage
+      ref=$arg
+      ;;
+  esac
+done
+(( ${#dbs[@]} > 0 )) || usage
+if [[ -z $ref ]]; then
+  ref=$(tr -d '[:space:]' <"$fixture/BASELINE")
+fi
+if [[ $ref == none ]]; then
+  echo "upgrade-test: fixtures/downstream-app/BASELINE is \`none\`: there is no baseline to upgrade from yet" >&2
+  exit 2
+fi
+sha=$(git -C "$root" rev-parse --verify --quiet "$ref^{commit}") || {
+  echo "upgrade-test: \`$ref\` isn't a commit here (CI needs fetch-depth: 0)" >&2
+  exit 2
+}
+scratch_root=${BACKROOM_SCRATCH:-/tmp}
+baseline_root=$scratch_root/backroom-baseline
+baseline=$baseline_root/$sha
+baseline_target=$baseline_root/target
+candidate_target=${CARGO_TARGET_DIR:-$fixture/target}
+
+use_tmpfs() {
+  case "${BACKROOM_TEST_DB_TMPFS:-auto}" in
+    1|true|yes) return 0 ;;
+    0|false|no) return 1 ;;
+    auto)
+      [[ "$(uname -s)" == Linux && -r /proc/meminfo ]] || return 1
+      local mem_kb
+      mem_kb=$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo)
+      (( mem_kb >= 32000000 ))
+      ;;
+    *) return 1 ;;
+  esac
+}
+compose=(docker compose -f "$root/docker/test-databases.yml")
+if use_tmpfs; then
+  compose+=(-f "$root/docker/test-databases.tmpfs.yml")
+fi
+
+started=$(date +%s)
+
+# 1. The baseline's checkout and build.
+mkdir -p "$baseline_root"
+(
+  flock 9
+  "$root/scripts/baseline-worktree" "$root" "$baseline" "$sha"
+  # The build's own output goes to a log (an old baseline may warn on a newer toolchain); it is
+  # shown only when the build fails.
+  CARGO_TARGET_DIR=$baseline_target cargo test --locked --manifest-path "$baseline/fixtures/downstream-app/Cargo.toml" \
+    --test state --no-run >"$baseline_root/build-$sha.log" 2>&1 || {
+    cat "$baseline_root/build-$sha.log" >&2
+    exit 1
+  }
+) 9>"$scratch_root/backroom-baseline.lock"
+generate_only=${UPGRADE_GENERATE_ONLY:-0}
+if [[ $generate_only != 1 ]]; then
+  CARGO_TARGET_DIR=$candidate_target cargo test --locked --quiet --manifest-path "$fixture/Cargo.toml" --test state --no-run >/dev/null 2>&1 ||
+    CARGO_TARGET_DIR=$candidate_target cargo test --locked --manifest-path "$fixture/Cargo.toml" --test state --no-run
+fi
+
+state_test() { # <target dir> <manifest> <test> [env...]
+  local target=$1 manifest=$2 name=$3
+  shift 3
+  env "$@" CARGO_TARGET_DIR="$target" cargo test --locked --quiet --manifest-path "$manifest" --test state "$name" \
+    -- --ignored --exact --nocapture --test-threads 1
+}
+
+status=0
+for db in "${dbs[@]}"; do
+  state=${BACKROOM_SCRATCH:-${TMPDIR:-/tmp}}/backroom-upgrade/$sha/$db
+  mkdir -p "$state"
+  db_started=$(date +%s)
+  rm -f "$state/upgrade.txt"
+  echo "== upgrade-test $db: ${sha:0:12} -> $(git -C "$root" rev-parse --short=12 HEAD)$(git -C "$root" diff --quiet HEAD || echo '+dirty')"
+  case $db in
+    sqlite)
+      url="sqlite://$state/db.sqlite?mode=rwc"
+      # Only a generation that finished is reused: one cut short may hold items.json without the
+      # files or requests it names.
+      if [[ ${UPGRADE_REGENERATE:-0} == 1 || ! -f $state/complete ]]; then
+        rm -f "$state/complete" "$state"/db.sqlite*
+        (
+          flock 9
+          state_test "$baseline_target" "$baseline/fixtures/downstream-app/Cargo.toml" generate \
+            UPGRADE_STATE="$state" UPGRADE_DATABASE_URL="$url" UPGRADE_SHA="$sha" >"$state/generate.log" 2>&1
+        ) 9>"$scratch_root/backroom-baseline.lock" || { cat "$state/generate.log"; status=1; continue; }
+        touch "$state/complete"
+      fi
+      if [[ $generate_only == 1 ]]; then
+        echo "-- $db: generated (logs in $state)"
+        continue
+      fi
+      cp "$state/db.sqlite" "$state/work.sqlite"
+      rm -f "$state"/work.sqlite-*
+      state_test "$candidate_target" "$fixture/Cargo.toml" upgrade \
+        UPGRADE_STATE="$state" UPGRADE_DATABASE_URL="sqlite://$state/work.sqlite?mode=rwc" >"$state/upgrade.log" 2>&1 || status=1
+      ;;
+    pg|mysql)
+      if [[ $db == pg ]]; then
+        service=postgres url=postgres://backroom:backroom@127.0.0.1:55432/backroom_test_upgrade
+      else
+        service=mysql url=mysql://root:backroom@127.0.0.1:53306/backroom_test_upgrade
+      fi
+      # CI runs the servers as job services on the same ports, and has the clients installed.
+      if [[ -n ${CI:-} ]]; then
+        psql_on() { PGPASSWORD=backroom psql -q -h 127.0.0.1 -p 55432 -U backroom "$@"; }
+        mysql_on() { mysql -h 127.0.0.1 -P 53306 -uroot -pbackroom "$@"; }
+      else
+        "${compose[@]}" up -d --wait "$service" >/dev/null 2>&1 || "${compose[@]}" up -d --wait "$service"
+        psql_on() { "${compose[@]}" exec -T postgres psql -q -U backroom "$@"; }
+        mysql_on() { "${compose[@]}" exec -T mysql mysql -uroot -pbackroom "$@"; }
+      fi
+      (
+        flock 8
+        # Each generation starts from an empty database: rows left by another run would name
+        # another disk root, and boot refuses them.
+        if [[ $db == pg ]]; then
+          psql_on -d postgres -c 'DROP DATABASE IF EXISTS backroom_test_upgrade WITH (FORCE)' \
+            -c 'CREATE DATABASE backroom_test_upgrade' >/dev/null
+        else
+          mysql_on -e 'DROP DATABASE IF EXISTS backroom_test_upgrade; CREATE DATABASE backroom_test_upgrade' 2>/dev/null
+        fi
+        rm -f "$state/complete"
+        (
+          flock 9
+          state_test "$baseline_target" "$baseline/fixtures/downstream-app/Cargo.toml" generate \
+            UPGRADE_STATE="$state" UPGRADE_DATABASE_URL="$url" UPGRADE_SHA="$sha" >"$state/generate.log" 2>&1
+        ) 9>"$scratch_root/backroom-baseline.lock" || { cat "$state/generate.log"; exit 1; }
+        touch "$state/complete"
+        state_test "$candidate_target" "$fixture/Cargo.toml" upgrade \
+          UPGRADE_STATE="$state" UPGRADE_DATABASE_URL="$url" >"$state/upgrade.log" 2>&1
+      ) 8>/tmp/backroom-testdb.lock || status=1
+      ;;
+  esac
+  # Every item must report, and pass: a missing report, one without a PASS line or any other
+  # line fails the run.
+  if [[ ! -f $state/upgrade.txt ]]; then
+    echo "-- $db: no upgrade report (see $state/upgrade.log)"
+    status=1
+  else
+    cat "$state/upgrade.txt"
+    if ! grep -qx 'PASS preflight before migrate' "$state/upgrade.txt" || ! grep -q '^PASS [^ ]* (' "$state/upgrade.txt" || grep -qv '^PASS ' "$state/upgrade.txt"; then
+      echo "-- $db: not every item passed"
+      status=1
+    fi
+  fi
+  if grep -q 'panicked\|FAILED' "$state/upgrade.log" 2>/dev/null; then
+    grep -A20 'panicked' "$state/upgrade.log" | grep -v '^PASS\|^FAIL' | head -30
+    status=1
+  fi
+  echo "-- $db: $(( $(date +%s) - db_started )) s (logs in $state)"
+done
+echo "== upgrade-test: $(( $(date +%s) - started )) s, $([[ $status == 0 ]] && echo passed || echo FAILED)"
+exit $status

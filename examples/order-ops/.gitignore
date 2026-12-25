@@ -1,0 +1,8 @@
+/database/*.sqlite
+/.env
+# Written by `cargo run -- backroom:extension`: the kit's declarations and test harness.
+/extensions/_kit/
+/frontend/_kit/
+/frontend/.test-build/
+/browser/report/
+/browser/test-results/

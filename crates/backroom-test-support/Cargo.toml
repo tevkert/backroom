@@ -1,0 +1,25 @@
+[package]
+name = "backroom-test-support"
+description = "Shared test application, migrations, and scratch-DB helpers for backroom integration tests."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+backroom = { path = "../backroom", features = ["database-sqlite", "database-postgres", "database-mysql", "testing", "wire-contract"] }
+laravel-rust = { workspace = true, features = ["database-sqlite", "database-postgres", "database-mysql"] }
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile = "3"
+tokio.workspace = true
+backroom-contract = { path = "../backroom-contract" }
+axum = { version = "0.8", default-features = false }
+http-body-util = "0.1"
+jsonschema = { version = "=0.64.1", default-features = false }
+regex = "1"
+
+[lints]
+workspace = true

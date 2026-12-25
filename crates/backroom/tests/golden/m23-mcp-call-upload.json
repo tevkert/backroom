@@ -1,0 +1,16 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "expires_at": "<time>",
+    "name": "a.png",
+    "size": 500,
+    "type": "image/png",
+    "upload": "<upload-0>"
+  }
+}

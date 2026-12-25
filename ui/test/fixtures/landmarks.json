@@ -1,0 +1,681 @@
+{
+  "sidebar": {
+    "/": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "widget:sales | main | null",
+        "widget:mix | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside"
+      ]
+    },
+    "/ (drawer)": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "widget:sales | main | null",
+        "widget:mix | main | null",
+        "nav:dashboard | null | drawer",
+        "nav:approvals | null | drawer",
+        "nav:group:shop | null | drawer",
+        "nav:resource:orders | null | drawer",
+        "nav:resource:refunds | null | drawer",
+        "nav:page:sales | null | drawer",
+        "nav:group:resources | null | drawer",
+        "nav:resource:articles | null | drawer",
+        "nav:group:ops | null | drawer",
+        "nav:resource:tasks | null | drawer",
+        "nav:resource:jobs | null | drawer",
+        "nav:group:help | null | drawer",
+        "nav:group:governance | null | drawer",
+        "nav:audit | null | drawer",
+        "nav:tokens | null | drawer"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside",
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | drawer",
+        "nav:resource:articles | null | drawer",
+        "nav:resource:tasks nav:resource:jobs | null | drawer",
+        "nav:audit nav:tokens | null | drawer"
+      ]
+    },
+    "/resources/orders": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "create | main | null",
+        "filters | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders (row menu)": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "create | main | null",
+        "filters | main | null",
+        "impersonate | row:1 | null",
+        "action:orders:publish | row:1 | null",
+        "action:orders:feature | row:1 | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders (⋯ menu)": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "create | main | null",
+        "filters | main | null",
+        "action:orders:import_feed | main | null",
+        "action:orders:hold | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders (action dialog)": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "create | main | null",
+        "filters | main | null",
+        "field:reason | dialog | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders (bulk selection)": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "create | main | null",
+        "action:orders:publish | main | null",
+        "action:orders:purge | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders/records/1": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "action:orders:publish | main | null",
+        "field:id | main | null",
+        "field:status | main | null",
+        "field:meta | main | null",
+        "field:updated_at | main | null",
+        "field:title | main | null",
+        "field:body | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside",
+        "action:orders:feature impersonate | main | null"
+      ]
+    },
+    "/resources/orders/records/1 (⋯ menu)": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "action:orders:publish | main | null",
+        "field:id | main | null",
+        "field:status | main | null",
+        "field:meta | main | null",
+        "field:updated_at | main | null",
+        "field:title | main | null",
+        "field:body | main | null",
+        "action:orders:feature | main | null",
+        "impersonate | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside",
+        "action:orders:feature impersonate | main | null"
+      ]
+    },
+    "/resources/orders/new": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "field:status | main | null",
+        "field:meta | main | null",
+        "field:title | main | null",
+        "field:body | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside"
+      ]
+    },
+    "/pages/sales": {
+      "targets": [
+        "nav:dashboard | null | aside",
+        "nav:approvals | null | aside",
+        "nav:group:shop | null | aside",
+        "nav:resource:orders | null | aside",
+        "nav:resource:refunds | null | aside",
+        "nav:page:sales | null | aside",
+        "nav:group:resources | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:group:ops | null | aside",
+        "nav:resource:tasks | null | aside",
+        "nav:resource:jobs | null | aside",
+        "nav:group:help | null | aside",
+        "nav:group:governance | null | aside",
+        "nav:audit | null | aside",
+        "nav:tokens | null | aside",
+        "search | null | top",
+        "action:orders:import_feed | main | null",
+        "widget:health | main | null",
+        "field:shop_name | section:settings | null",
+        "field:note | section:settings | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | aside",
+        "nav:resource:articles | null | aside",
+        "nav:resource:tasks nav:resource:jobs | null | aside",
+        "nav:audit nav:tokens | null | aside"
+      ]
+    }
+  },
+  "top_bar": {
+    "/": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "widget:sales | main | null",
+        "widget:mix | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top"
+      ]
+    },
+    "/ (Shop menu)": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "nav:resource:orders | null | top",
+        "nav:resource:refunds | null | top",
+        "nav:page:sales | null | top",
+        "search | null | top",
+        "widget:sales | main | null",
+        "widget:mix | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top"
+      ]
+    },
+    "/ (Ops menu)": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "nav:resource:tasks | null | top",
+        "nav:resource:jobs | null | top",
+        "search | null | top",
+        "widget:sales | main | null",
+        "widget:mix | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top"
+      ]
+    },
+    "/ (drawer)": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "widget:sales | main | null",
+        "widget:mix | main | null",
+        "nav:dashboard | null | drawer",
+        "nav:approvals | null | drawer",
+        "nav:group:shop | null | drawer",
+        "nav:resource:orders | null | drawer",
+        "nav:resource:refunds | null | drawer",
+        "nav:page:sales | null | drawer",
+        "nav:group:resources | null | drawer",
+        "nav:resource:articles | null | drawer",
+        "nav:group:ops | null | drawer",
+        "nav:resource:tasks | null | drawer",
+        "nav:resource:jobs | null | drawer",
+        "nav:group:help | null | drawer",
+        "nav:group:governance | null | drawer",
+        "nav:audit | null | drawer",
+        "nav:tokens | null | drawer"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top",
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | drawer",
+        "nav:resource:articles | null | drawer",
+        "nav:resource:tasks nav:resource:jobs | null | drawer",
+        "nav:audit nav:tokens | null | drawer"
+      ]
+    },
+    "/resources/orders": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "create | main | null",
+        "filters | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders (row menu)": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "create | main | null",
+        "filters | main | null",
+        "impersonate | row:1 | null",
+        "action:orders:publish | row:1 | null",
+        "action:orders:feature | row:1 | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders (⋯ menu)": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "create | main | null",
+        "filters | main | null",
+        "action:orders:import_feed | main | null",
+        "action:orders:hold | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders (action dialog)": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "create | main | null",
+        "filters | main | null",
+        "field:reason | dialog | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders (bulk selection)": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "create | main | null",
+        "action:orders:publish | main | null",
+        "action:orders:purge | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top",
+        "action:orders:import_feed action:orders:hold | main | null",
+        "impersonate action:orders:publish action:orders:feature | row:1 | null",
+        "action:orders:publish action:orders:feature | row:2 | null",
+        "action:orders:publish action:orders:feature | row:3 | null"
+      ]
+    },
+    "/resources/orders/records/1": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "action:orders:publish | main | null",
+        "field:id | main | null",
+        "field:status | main | null",
+        "field:meta | main | null",
+        "field:updated_at | main | null",
+        "field:title | main | null",
+        "field:body | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top",
+        "action:orders:feature impersonate | main | null"
+      ]
+    },
+    "/resources/orders/records/1 (⋯ menu)": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "action:orders:publish | main | null",
+        "field:id | main | null",
+        "field:status | main | null",
+        "field:meta | main | null",
+        "field:updated_at | main | null",
+        "field:title | main | null",
+        "field:body | main | null",
+        "action:orders:feature | main | null",
+        "impersonate | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top",
+        "action:orders:feature impersonate | main | null"
+      ]
+    },
+    "/resources/orders/new": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "field:status | main | null",
+        "field:meta | main | null",
+        "field:title | main | null",
+        "field:body | main | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top"
+      ]
+    },
+    "/pages/sales": {
+      "targets": [
+        "nav:dashboard | null | top",
+        "nav:approvals | null | top",
+        "nav:group:shop | null | top",
+        "nav:resource:articles | null | top",
+        "nav:group:ops | null | top",
+        "nav:group:governance | null | top",
+        "search | null | top",
+        "action:orders:import_feed | main | null",
+        "widget:health | main | null",
+        "field:shop_name | section:settings | null",
+        "field:note | section:settings | null"
+      ],
+      "contains": [
+        "nav:resource:orders nav:resource:refunds nav:page:sales | null | top",
+        "nav:resource:tasks nav:resource:jobs | null | top",
+        "nav:audit nav:tokens | null | top"
+      ]
+    }
+  }
+}

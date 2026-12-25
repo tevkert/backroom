@@ -1,0 +1,20 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": true,
+  "structuredContent": {
+    "error": {
+      "code": "too_large",
+      "exact": true,
+      "limit": 1024,
+      "message": "The file is 1025 bytes; MCP carries at most 1024 inline. Use the HTTP route with the same token.",
+      "route": "/api/admin/v2/uploads",
+      "size": 1025,
+      "trace_id": "<trace_id-0>"
+    }
+  }
+}

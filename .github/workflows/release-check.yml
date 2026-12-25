@@ -1,0 +1,160 @@
+name: Release check
+
+# The previous release's extensions against this candidate, in a browser: the Order Operations
+# showcase's frozen set replaced by the baseline tag's files, served by the candidate's backroom.
+# On a tag it also attaches the walkthrough videos to that tag's release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: The release tag whose extensions to check (default the tag before this one)
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  ui:
+    name: UI build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spa-bundle
+          path: |
+            ui/dist/
+            crates/backroom/dist/
+            crates/backroom/dist-compressed/
+          if-no-files-found: error
+
+  browser:
+    name: The baseline's extensions in a browser
+    needs: ui
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Every tag's files, one `git show` each.
+          fetch-depth: 0
+      - name: The baseline tag
+        id: baseline
+        shell: bash
+        env:
+          REQUESTED: ${{ inputs.baseline }}
+        run: |
+          set -euo pipefail
+          if [ -n "${REQUESTED:-}" ]; then
+            tag="$REQUESTED"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          else
+            tag="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+          fi
+          if [ -z "$tag" ]; then
+            echo "skip=no earlier release tag" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git cat-file -e "$tag:examples/order-ops/extensions/ops/board.js" 2>/dev/null; then
+            echo "skip=$tag has no Order Operations extensions to check" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Skipped
+        if: steps.baseline.outputs.skip != ''
+        env:
+          REASON: ${{ steps.baseline.outputs.skip }}
+        run: echo "::notice::Release check skipped ($REASON)"
+      # `embed!` takes literal paths, so the frozen directories are rewritten in this checkout,
+      # before the build: emptied first, so no candidate file survives beside the tag's.
+      - name: The baseline's files in place of the frozen set
+        if: steps.baseline.outputs.tag != ''
+        shell: bash
+        env:
+          TAG: ${{ steps.baseline.outputs.tag }}
+        run: |
+          set -euo pipefail
+          showcase=examples/order-ops
+          files=()
+          copy() { # from (a directory at the tag), to (a directory here)
+            rm -rf "$2" && mkdir -p "$2"
+            while IFS= read -r path; do
+              [ -n "$path" ] || continue
+              git show "$TAG:$path" > "$2/$(basename "$path")"
+              files+=("$2/$(basename "$path")")
+            done < <(git ls-tree --name-only "$TAG" "$1/")
+          }
+          copy "$showcase/extensions/ops" "$showcase/compat/ops"
+          copy "$showcase/compat/legacy/note" "$showcase/compat/legacy/note"
+          copy "$showcase/compat/legacy/consumer" "$showcase/compat/legacy/consumer"
+          commit="$(git rev-list -n 1 "$TAG")"
+          for file in "${files[@]}"; do
+            printf '%s\t%s\n' "$file" "$(sha256sum "$file" | cut -d' ' -f1)"
+          done | node -e '
+            let text = ""
+            process.stdin.on("data", (chunk) => (text += chunk)).on("end", () => {
+              const files = text.trim().split("\n").map((line) => { const [path, sha256] = line.split("\t"); return { path, sha256 } })
+              console.log(JSON.stringify({ tag: process.argv[1], commit: process.argv[2], files }, null, 2))
+            })' "$TAG" "$commit" > "$RUNNER_TEMP/baseline.json"
+          cat "$RUNNER_TEMP/baseline.json"
+      - uses: actions/download-artifact@v4
+        if: steps.baseline.outputs.tag != ''
+        with:
+          name: spa-bundle
+          path: .
+      - name: The repository's toolchain (rust-toolchain.toml)
+        if: steps.baseline.outputs.tag != ''
+        run: rustup toolchain install && rustc --version
+      - uses: Swatinem/rust-cache@v2
+        if: steps.baseline.outputs.tag != ''
+        with:
+          shared-key: order-ops-compat
+          save-if: false
+      # The compat tests aren't run: `compat.json` describes the release-candidate set, not the tag's.
+      - run: cargo build -p backroom-order-ops --features compat && cargo build -p backroom-cli --bin backroom
+        if: steps.baseline.outputs.tag != ''
+      - uses: actions/setup-node@v4
+        if: steps.baseline.outputs.tag != ''
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: examples/order-ops/browser/package-lock.json
+      - run: npm ci
+        if: steps.baseline.outputs.tag != ''
+        working-directory: examples/order-ops/browser
+      - uses: actions/cache@v4
+        if: steps.baseline.outputs.tag != ''
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('examples/order-ops/browser/package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+        if: steps.baseline.outputs.tag != ''
+        working-directory: examples/order-ops/browser
+      - run: npm run check -- --baseline "$RUNNER_TEMP/baseline.json"
+        if: steps.baseline.outputs.tag != ''
+        working-directory: examples/order-ops/browser
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.baseline.outputs.tag != ''
+        with:
+          name: order-ops-release-check
+          path: examples/order-ops/browser/report/
+          if-no-files-found: ignore
+      - name: The walkthrough on the release
+        if: github.ref_type == 'tag' && steps.baseline.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes ""
+          gh release upload "$GITHUB_REF_NAME" examples/order-ops/browser/report/video/*.webm --clobber

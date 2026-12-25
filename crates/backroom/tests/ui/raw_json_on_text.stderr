@@ -1,0 +1,14 @@
+error[E0599]: the method `raw_json` exists for struct `FieldPatch<'_, Article, std::string::String>`, but its trait bounds were not satisfied
+  --> tests/ui/raw_json_on_text.rs:14:33
+   |
+14 |         f.field(Article::title).raw_json();
+   |                                 ^^^^^^^^ method cannot be called on `FieldPatch<'_, Article, std::string::String>` due to unsatisfied trait bounds
+   |
+  ::: $RUST/alloc/src/string.rs
+   |
+   | pub struct String {
+   | ----------------- doesn't satisfy `std::string::String: JsonColumn` or `std::string::String: laravel::model::__Json`
+   |
+   = note: the following trait bounds were not satisfied:
+           `std::string::String: laravel::model::__Json`
+           which is required by `std::string::String: JsonColumn`

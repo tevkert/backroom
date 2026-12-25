@@ -1,0 +1,127 @@
+{
+  "name": "too-large",
+  "about": "Each surface refuses a body that is too large in its own form. The JSON APIs count values: past the limit they answer `413 too_large` naming it. MCP answers `413` as plain text. OAuth answers `413 invalid_request`. A body past the host's byte limit is refused by the framework, with its `{\"message\": …}` body. The bodies are generated: `{over_budget_json}` holds one value more than the limit, `{over_budget_mcp}` is a `tools/call` holding as many, `{over_registration_bytes}` is a client registration over 8 KiB, and `{over_byte_limit}` is a JSON body over the byte limit.",
+  "mounts": [
+    "bearer"
+  ],
+  "setup": [
+    "a record",
+    "OAuth enabled"
+  ],
+  "steps": [
+    {
+      "label": "values",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "body": "{over_budget_json}",
+        "content_type": "application/json"
+      },
+      "reply": {
+        "status": 413,
+        "headers": {
+          "cache-control": "private, no-store"
+        }
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "too_large"
+        },
+        {
+          "at": "/error/key",
+          "is": "error.json_too_large"
+        },
+        {
+          "at": "/error/params/max",
+          "is": 100000
+        }
+      ]
+    },
+    {
+      "label": "mcp",
+      "mount": "mcp",
+      "request": {
+        "method": "POST",
+        "path": "{mcp}",
+        "body": "{over_budget_mcp}",
+        "content_type": "application/json"
+      },
+      "reply": {
+        "status": 413
+      },
+      "facts": [
+        {
+          "header": "content-type",
+          "present": true
+        },
+        {
+          "text": true,
+          "contains": "JSON values"
+        }
+      ]
+    },
+    {
+      "label": "oauth",
+      "mount": "oauth",
+      "request": {
+        "method": "POST",
+        "path": "{oauth}/register",
+        "body": "{over_registration_bytes}",
+        "content_type": "application/json"
+      },
+      "reply": {
+        "status": 413
+      },
+      "facts": [
+        {
+          "at": "/error",
+          "is": "invalid_request"
+        }
+      ]
+    },
+    {
+      "label": "bytes",
+      "request": {
+        "method": "PATCH",
+        "path": "{api}/resources/{resource}/records/{id}",
+        "body": "{over_byte_limit}",
+        "content_type": "application/json"
+      },
+      "reply": {
+        "status": 413
+      },
+      "facts": [
+        {
+          "at": "/message",
+          "type": "string"
+        },
+        {
+          "at": "/error",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "label": "unchanged",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}/records/{id}"
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/data/{field}",
+          "not": "{value}"
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Shows the envelope's message by its key; the framework's `413` is an `http_error`.",
+    "cli": "Prints `error.message` for backroom's `413`, the top-level `message` for the framework's.",
+    "agents": "Read the status: MCP's `413` has no JSON body."
+  }
+}

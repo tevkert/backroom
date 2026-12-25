@@ -1,0 +1,13 @@
+error[E0599]: the method `toggle` exists for struct `FieldPatch<'_, Article, laravel::time::Timestamp>`, but its trait bounds were not satisfied
+  --> tests/ui/toggle_on_required_timestamp.rs:15:40
+   |
+15 |         f.field(Article::published_at).toggle();
+   |                                        ^^^^^^ method cannot be called on `FieldPatch<'_, Article, laravel::time::Timestamp>` due to unsatisfied trait bounds
+   |
+  ::: $CARGO/jiff-$VERSION/src/timestamp.rs
+   |
+   | pub struct Timestamp {
+   | -------------------- doesn't satisfy `laravel::time::Timestamp: StampColumn`
+   |
+   = note: the following trait bounds were not satisfied:
+           `laravel::time::Timestamp: StampColumn`

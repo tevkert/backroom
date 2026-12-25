@@ -1,0 +1,58 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "actor": {
+      "access_mode": "standard",
+      "id": "agent:user:1/golden",
+      "kind": "agent",
+      "on_behalf_of": "user:1",
+      "read_only": false,
+      "roles": [
+        "admin"
+      ]
+    },
+    "guardrails": {
+      "budgets": [
+        {
+          "limit": 20,
+          "name": "denied_burst",
+          "used": 0,
+          "window_seconds": 600
+        },
+        {
+          "limit": 200,
+          "name": "mutations_per_hour",
+          "used": 0,
+          "window_seconds": 3600
+        },
+        {
+          "limit": 2000,
+          "name": "targets_per_hour",
+          "used": 0,
+          "window_seconds": 3600
+        }
+      ],
+      "tripped": null
+    },
+    "limits": {
+      "max_per_page": 100,
+      "max_targets": 100,
+      "per_resource": [
+        "totals.cap",
+        "export_limit"
+      ],
+      "search_max_limit": 10
+    },
+    "token": {
+      "expires_at": null,
+      "id": "<uuid>",
+      "name": "Golden helper"
+    }
+  }
+}

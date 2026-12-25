@@ -1,0 +1,59 @@
+{
+  "name": "error-bodies",
+  "about": "A backroom error is `{\"error\": {code, message, key?, params?, fields?, trace_id?}}`. A refusal the framework makes before backroom runs, such as a wrong method, is `{\"message\": …}`, the `LaravelError` shape. A client reads the first, then the second, then the status.",
+  "mounts": [
+    "bearer"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "label": "backroom",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{missing_resource}"
+      },
+      "reply": {
+        "status": 404
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "not_found"
+        },
+        {
+          "at": "/error/message",
+          "type": "string"
+        },
+        {
+          "at": "/error/trace_id",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "label": "framework",
+      "request": {
+        "method": "DELETE",
+        "path": "{api}/schema"
+      },
+      "reply": {
+        "status": 405
+      },
+      "facts": [
+        {
+          "at": "/message",
+          "type": "string"
+        },
+        {
+          "at": "/error",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Raises an `ApiError` with the envelope's code and message; for the framework's body, `http_error` with the status text.",
+    "cli": "Prints `error.message`, else the top-level `message`, else the status.",
+    "agents": "Read `error.code`."
+  }
+}

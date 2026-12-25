@@ -1,0 +1,4 @@
+tickets as human [ops]: decisions that differ across surfaces
+          web          api          mcp          cli          app
+  update  allowed      denied       denied       denied       denied       api, mcp, cli, app: access_hook: `access` returned `Deny` for `Update` (the policy decided `Allow`)
+

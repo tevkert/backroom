@@ -1,0 +1,11 @@
+error[E0603]: module `api` is private
+ --> tests/ui/http_handlers_private.rs:2:21
+  |
+2 | use backroom::http::api;
+  |                     ^^^ private module
+  |
+note: the module `api` is defined here
+ --> src/http/mod.rs
+  |
+  | pub(crate) mod api;
+  | ^^^^^^^^^^^^^^^^^^

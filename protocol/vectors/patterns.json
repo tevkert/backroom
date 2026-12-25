@@ -1,0 +1,22 @@
+[
+  {
+    "source": "^[\\p{Alphabetic}\\p{N}]+(?:-[\\p{Alphabetic}\\p{N}]+)*$",
+    "accept": ["hello-backroom", "привет-мир", "οδος", "日本-語", "١٢٣", "ǅ", "Ⅻ", "release-notes-0-1"],
+    "reject": ["a--b", "-a", "a b", "a_b", ""]
+  },
+  {
+    "source": "\\p{L}+",
+    "accept": ["abc", "привет", "οδος", "ǅ", "x1"],
+    "reject": ["123", "١٢٣", "-", ""]
+  },
+  {
+    "source": "[^\\p{N}]",
+    "accept": ["a", "1a", "é"],
+    "reject": ["1", "١٢٣", "Ⅻ", ""]
+  },
+  {
+    "source": "\\p{Lu}\\p{Ll}*",
+    "accept": ["Hello", "Привет", "ΟΔΟΣ", "xY"],
+    "reject": ["hello", "123", ""]
+  }
+]

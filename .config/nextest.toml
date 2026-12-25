@@ -1,0 +1,16 @@
+# Configuration for `cargo nextest` (SQLite inner loop).
+# Keep `tests/isolated` running alone so timing-sensitive race tests (e.g. `m13_race`) are never
+# starved by concurrent tests.
+
+[profile.default]
+fail-fast = false
+
+[[profile.default.overrides]]
+filter = 'binary(isolated)'
+threads-required = 'num-test-threads'
+
+# The parity sweeps explain every case of a whole panel and take a minute or more on their own:
+# that is their size, not a hang.
+[[profile.default.overrides]]
+filter = 'test(/m46_parity::every_explained_decision_matches_the_fixture_panel$/) | test(/explain::(hypothetical|concrete)_actors_are_explained_as_the_panel_decides$/)'
+slow-timeout = { period = "180s" }

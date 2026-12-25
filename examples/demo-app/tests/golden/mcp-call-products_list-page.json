@@ -1,0 +1,64 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    },
+    {
+      "text": "Open in panel: http://localhost/admin/resources/products",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "data": [
+      {
+        "active": true,
+        "attributes": {},
+        "channels": [],
+        "color": null,
+        "created_at": "<time>",
+        "deleted_at": null,
+        "description": null,
+        "discontinued_on": null,
+        "flags": {},
+        "id": 900,
+        "image": null,
+        "labels": [],
+        "launch_on": null,
+        "manual_bytes": null,
+        "my_open_orders": 0,
+        "name": "Stoneware mug",
+        "next_delivery_at": null,
+        "page_url": null,
+        "photo_url": null,
+        "price": "18",
+        "restock_cutoff": null,
+        "sale_price": null,
+        "sku": "CER-0900",
+        "specs": null,
+        "stock": 4,
+        "stock_status": "Low",
+        "supplier_country": null,
+        "supplier_id": null,
+        "supplier_ref": null,
+        "updated_at": "<time>",
+        "variants": [],
+        "views": 0,
+        "weight_kg": null
+      }
+    ],
+    "has_more": false,
+    "has_more_exact": true,
+    "labels": {},
+    "links": {},
+    "page": 1,
+    "panel_url": "http://localhost/admin/resources/products",
+    "per_page": 2,
+    "total": 1,
+    "total_exact": true,
+    "versions": {
+      "900": "<version-0>"
+    }
+  }
+}

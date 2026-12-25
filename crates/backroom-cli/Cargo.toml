@@ -1,0 +1,51 @@
+[package]
+name = "backroom-cli"
+description = "Universal remote CLI for backroom admin panels (zero laravel-rust dependency)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "../../README.md"
+keywords = ["laravel", "admin", "cli", "panel"]
+categories = ["command-line-utilities"]
+include = ["src/**", "Cargo.toml", "LICENSE"]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "backroom"
+path = "src/main.rs"
+# The library is what `cargo doc -p backroom-cli` documents; a binary named `backroom` would
+# collide with the `backroom` crate's docs.
+doc = false
+
+[dependencies]
+clap = { version = "4.6", features = ["derive", "env", "string", "wrap_help"] }
+# No default TLS provider: the CLI installs `ring` itself (`client.rs`, `main.rs`, `oauth.rs`), so a
+# standalone build doesn't compile `aws-lc-sys`.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "blocking", "query", "multipart", "form"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tempfile = "3"
+comfy-table = "8.0"
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+toml = "1.2"
+jiff.workspace = true
+rpassword = "7.5"
+# PKCE for the browser login.
+getrandom = "0.3"
+base64 = "0.22"
+url = "2"
+
+[dev-dependencies]
+axum = "0.8"
+futures.workspace = true
+serde_json = "1.0.157"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "time"] }
+
+[lints]
+workspace = true

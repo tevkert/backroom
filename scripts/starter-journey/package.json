@@ -1,0 +1,9 @@
+{
+  "name": "backroom-starter-journey",
+  "private": true,
+  "description": "The getting-started starter in Chromium: a guest is sent to sign in, the first admin signs in, creates an article, sees it after a reload, signs out and loses access. Run by scripts/docs-check.",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

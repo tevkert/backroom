@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/ui/column_of_another_model.rs:21:17
+   |
+21 |         f.field(Comment::body);
+   |           ----- ^^^^^^^^^^^^^ expected `Column<Article, _>`, found `Column<Comment, String>`
+   |           |
+   |           arguments to this method are incorrect
+   |
+   = note: expected struct `Column<Article, _>`
+              found struct `Column<Comment, std::string::String>`
+note: method defined here
+  --> src/model_resource/config.rs
+   |
+   |     pub fn field<T>(&mut self, column: Column<M, T>) -> FieldPatch<'_, M, T> {
+   |            ^^^^^

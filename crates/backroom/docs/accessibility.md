@@ -1,0 +1,11 @@
+# Accessibility in the admin panel
+
+The native screens support keyboard navigation in both light and dark themes. These are the behaviours you can rely on, and where we check them.
+
+- **Dialogs.** Opening a dialog moves focus inside it and makes the page behind it inert. Tab and Shift+Tab stay inside, including controls in open shadow roots. Escape closes the dialog and restores focus to its trigger or the trigger's host. See `Dialog` and `useModal`, the shell, actions and extensions tests, and the Chromium dispatch check.
+- **Validation.** A failed save lists all errors. Focus moves to the first field in summary order that can take it, opening the field's tab and collapsed panels. Tabs count their errors. Use the summary buttons to return to a field. Errors on hidden, disabled and display-only fields appear as text. If none of the fields can take focus, the summary takes it. See `SchemaForm`, the forms and layout tests, and the Chromium supplier check.
+- **Meaning beyond colour.** Badges carry text, tone dots have labels and a toned row has an icon and label. See `Badge`, `Dot`, and the list shape and extensions tests.
+- **Lists and navigation.** Tab reaches row links, actions, reorder handles, menus, comboboxes and tabs. Use the keyboard to search, sort and page through dashboard lists and related tabs. When the title is absent, a nonempty plain first cell links to the record. Otherwise a labelled key link keeps other controls usable, even if no columns remain. See `DropdownMenu`, `Reorder`, `Tabs`, `CommandPalette`, `FilterMenu`, `CompactListBar` and `ResourceListCard`, the oversight, reorder, inline, dashboard and record tests, and the Chromium list check.
+- **Extension recovery.** If an extension fails or misses its deadline, the native fallback joins the tab order and can receive focus. The form element and screen tests exercise this recovery.
+
+The order-ops browser suite repeats the workflows in both themes and runs axe on the native pages for serious and critical WCAG 2.1 A and AA findings. These checks do not certify screen-reader support or the contrast of an extension's own markup. The relation picker uses a native select with a search box. It does not expose an ARIA combobox.

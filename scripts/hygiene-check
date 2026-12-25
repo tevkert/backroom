@@ -1,0 +1,1321 @@
+#!/usr/bin/env -S python3 -I
+"""Keeps internal process references out of the text backroom publishes.
+
+    scripts/hygiene-check                       the repository's public text, tests and scripts
+    scripts/hygiene-check --archive DIR CRATE   an extracted crate archive (package-check)
+    scripts/hygiene-check --self-test           the checker against its own fixtures
+
+Citations of planning documents, review rounds or private files mean nothing to a reader of the
+published crates and docs, and they go stale. A small lexer per file type (Rust, TypeScript and
+JavaScript with JSX, CSS, TOML, Python, YAML and shell, an extensionless script by its `#!` line)
+finds the comments past string, char, template and regular expression literals; a comment
+paragraph (one block comment, or consecutive line comments) is joined before matching, so a
+citation wrapped over two lines is still found, and every line is also scanned on its own.
+External standards (`RFC 7636 §4.2`), percent escapes and SVG path data are masked first. A real
+identifier that collides with a pattern goes in `scripts/hygiene-allow.txt` with its reason. Text
+the checker can't read (an unterminated literal or comment, a source file that isn't UTF-8, a link
+in an archive) exits 2 rather than passing unscanned.
+"""
+import bisect
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ALLOW = os.path.join(ROOT, "scripts", "hygiene-allow.txt")
+
+CASED = [
+    r"\bM\d{1,3}[ab]?\b",
+    r"\bR\d+\b",
+    r"\bW\.?\d+\b",
+    r"\bD\d+\b",
+    r"\b(?:Sol|Neon|Astra)\b",
+]
+UNCASED = [
+    r"§",
+    r"\(D\d+\)",
+    r"decision\s+row",
+    r"\(row\s+\d+\)",
+    r"\bdecision\s+\d+\b",
+    r"\breview\s+(?:r\d+|\d+|finding\s+\d+|item\s+\d+)\b",
+    r"\b(?:phase-\d+|build|spec|design|check)[\s-]+review\b",
+    r"\bcheck\s+round\b",
+    r"\bbuild\s+ledger\b",
+    r"\bdrift\s+[a-z]\d+\b",
+    # A rule or item cited by number: a list or range of numbers (`Items 5–11 and 18`, `items 5 and
+    # 7`), or one number before punctuation, maybe after a parenthetical (`Item 13:`, `(rule 8)`,
+    # `Rule 5 (the parent side):`). A count in prose (`Items 1 to 25 of 50`) isn't one.
+    r"\b(?:rules?|items?)\s+\d+(?:(?:\s*(?:,|[–-]|and|&)\s*\d+)+|(?:\s*\([^()\n]*\))?(?=\s*[:.,;)']|\s*$))",
+    r"\brefusal\s+rows?\s+\d+\b",
+    r"docs/specs/",
+    r"docs/DESIGN",
+    r"docs/research/",
+    r"ARCHITECTURE\.md",
+    r"DX-BACKLOG\.md",
+    r"FILAMENT-DEMO-GAPS\.md",
+    r"ROADMAP-v3-ideas\.md",
+    r"AGENTS\.md",
+]
+
+
+def compile_patterns(cased, uncased):
+    return re.compile("|".join(cased) + "|(?i:" + "|".join(uncased) + ")")
+
+
+PATTERN = compile_patterns(CASED, UNCASED)
+# Masked on each line: percent escapes, and SVG path data (an attribute or key `d` whose value is
+# well-formed path data: a move first, and every command followed by whole sets of its arguments, so
+# neither `d = "docs/specs/…"`, `d = "M68"` nor `d = "M0 0 M68"` is masked).
+_NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+_PATH_DATA = rf"[Mm]\s*{_NUMBER}(?:\s*,\s*|\s+|(?=[+-.]))\s*{_NUMBER}(?:[\s,]*(?:[MmLlHhVvCcSsQqTtAaZz]|{_NUMBER}))*\s*"
+_NUMBER_AT = re.compile(_NUMBER)
+# Between path data tokens: white space with at most one comma.
+_SEPARATOR = re.compile(r"\s*(?:,\s*)?")
+_LOOSE_SEPARATOR = re.compile(r"[\s,]*")
+_ARITY = {"m": 2, "l": 2, "t": 2, "h": 1, "v": 1, "c": 6, "s": 4, "q": 4, "a": 7, "z": 0}
+
+
+def path_data(value):
+    """Whether `value` is SVG path data."""
+    if not LEX["path_args"]:  # the earlier shape test, for the self-test's mutation
+        return re.fullmatch(_PATH_DATA, value) is not None
+    separator = _SEPARATOR if LEX["path_separators"] else _LOOSE_SEPARATOR
+    i, n, first = separator.match(value).end(), len(value), True
+    while i < n:
+        command = value[i].lower()
+        if command not in _ARITY or (first and command != "m"):
+            return False
+        i, args, first = i + 1, 0, False
+        while True:
+            i = separator.match(value, i).end()
+            if i >= n or value[i].isalpha():
+                break
+            if command == "a" and args % 7 in (3, 4):  # the arc's two flags, maybe unseparated
+                if value[i] not in "01":
+                    return False
+                i += 1
+            else:
+                m = _NUMBER_AT.match(value, i)
+                if not m:
+                    return False
+                i = m.end()
+            args += 1
+        arity = _ARITY[command]
+        if (args != 0) if arity == 0 else (args == 0 or args % arity):
+            return False
+    return not first
+
+
+class _PathMask:
+    """`d = "…"` / `d: '…'` whose value is path data; `sub` like a compiled pattern's."""
+    _ATTRIBUTE = re.compile(r"""\bd\s*[=:]\s*(?:"([^"\n]*)"|'([^'\n]*)')""")
+
+    def sub(self, repl, text):
+        return self._ATTRIBUTE.sub(lambda m: repl(m) if path_data(m.group(1) or m.group(2) or "") else m.group(0),
+                                   text)
+
+
+# Path data first, on the text as written: a percent escape masked first would read as separator.
+MASKS = [_PathMask(), re.compile(r"%[0-9A-Fa-f]{2}")]
+# Masked on each joined paragraph, so a reference wrapped after `RFC` still counts as one.
+RFC = re.compile(r"RFC\s+\d+(?:,\s*|\s+)§[\d.]*")
+
+# The repository's public text: (prefix, path filter). Directories are scanned recursively.
+REPO = [
+    "crates/backroom/src/", "crates/backroom/migrations/", "crates/backroom/docs/",
+    "crates/backroom/skills/", "crates/backroom/lang/", "crates/backroom/Cargo.toml",
+    "crates/backroom/build.rs", "crates/backroom-macros/src/", "crates/backroom-macros/build.rs",
+    "crates/backroom-macros/keywords.toml", "crates/backroom-macros/Cargo.toml",
+    "crates/backroom-cli/src/", "crates/backroom-cli/examples/", "crates/backroom-cli/Cargo.toml",
+    "crates/backroom-cli-brand-fixture/", "Cargo.toml", "README.md",
+    "CONTRIBUTING.md", "docs/oauth.md", "docs/upgrade.md", "protocol/", "ui/src/",
+    ".github/workflows/",
+    # The tests, the example apps and the fixture app, as public as the crates they exercise. The
+    # demo's `extensions/catalog/` and order-ops' `extensions/` and `compat/` hold bundled build
+    # output (and `compat/` a frozen copy of older extensions), so they stay out.
+    "crates/backroom/tests/", "crates/backroom-test-support/src/", "crates/backroom-cli/tests/",
+    "crates/backroom-contract/tests/", "crates/backroom-docs/", "ui/test/", "fixtures/downstream-app/",
+    "examples/demo-app/src/", "examples/demo-app/tests/", "examples/demo-app/database/",
+    "examples/demo-app/extensions/demo/", "examples/demo-app/extensions/guide/",
+    "examples/demo-app/extensions/_types/", "examples/demo-app/extensions/jsconfig.json",
+    "examples/demo-app/lang/", "examples/demo-app/fixtures/",
+    "examples/demo-app/Cargo.toml", "examples/demo-app/build.rs",
+    "examples/order-ops/src/", "examples/order-ops/tests/", "examples/order-ops/database/",
+    "examples/order-ops/browser/", "examples/order-ops/frontend/", "examples/order-ops/exercise/",
+    "examples/order-ops/samples/", "examples/order-ops/install-check", "examples/order-ops/README.md",
+    "examples/order-ops/WALKTHROUGH.md", "examples/order-ops/Cargo.toml", "examples/order-ops/build.rs",
+    "examples/react-extension/",
+    # The public scripts, one by one: this checker, its allowlist, `package-check` and
+    # `launch-verify` hold the patterns, tamper fixtures and private file names on purpose.
+    "scripts/authoring-check", "scripts/baseline-worktree", "scripts/compat", "scripts/compat.py",
+    "scripts/docs-check", "scripts/docs_check.py", "scripts/moves-only.py", "scripts/oauth-smoke.mjs",
+    "scripts/package-assistant.rs", "scripts/package-openapi.rs", "scripts/protocol", "scripts/public-api.py", "scripts/t",
+    "scripts/test-compat.py", "scripts/test-db.sh", "scripts/test-docs-check.py",
+    "scripts/test-moves-only.sh", "scripts/test-upgrade-scripts.sh", "scripts/test-wire-contract.sh",
+    "scripts/upgrade-test", "scripts/wire-contract.sh", "scripts/wire-same.py",
+    "scripts/rustdoc-json-toolchain", "scripts/fixtures/", "scripts/starter-journey/",
+]
+# Binary files in the scanned set, skipped when they aren't UTF-8; any other file that isn't is an
+# error.
+BINARY = {".woff2", ".woff", ".ttf", ".otf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".wasm", ".xlsx"}
+
+
+def archive_text(rel):
+    # `.` matches a newline too: a file name may hold one.
+    flags = re.S if LEX["archive_names"] else 0
+    if rel in ("build.rs", "keywords.toml", "Cargo.toml", "Cargo.toml.orig", "README.md"):
+        return True
+    # A stem may be empty (`src/.rs`) and still be compiled or published.
+    if re.fullmatch(r"(src|migrations)/.*\.rs" if LEX["empty_stems"] else r"(src|migrations)/.+\.rs", rel, flags):
+        return True
+    if re.fullmatch(r"docs/[^/]*\.md" if LEX["empty_stems"] else r"docs/[^/]+\.md", rel, flags):
+        return True
+    if rel.startswith(("skills/", "lang/")):
+        return True
+    return bool(re.fullmatch(r"dist/kit/.*\.d\.ts" if LEX["empty_stems"] else r"dist/kit/.+\.d\.ts", rel, flags))
+
+
+def key_of(path):
+    """(crate, crate-relative path) for files under crates/, ('-', path) otherwise."""
+    # The whole path: `$` would also match before a final newline in a file name.
+    m = re.fullmatch(r"crates/([^/]+)/(.+)", path, re.S) if LEX["whole_paths"] else re.match(r"crates/([^/]+)/(.+)$", path)
+    return (m.group(1), m.group(2)) if m else ("-", path)
+
+
+def load_allow(path):
+    entries = []
+    for n, line in enumerate(open(path, encoding="utf-8"), 1):
+        line = line.rstrip("\n")
+        if not line.strip() or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) != 4 or not parts[3].strip():
+            raise SystemExit(f"hygiene-check: {path}:{n}: needs crate, path, regex and a reason, tab-separated")
+        entries.append({"crate": parts[0], "path": parts[1], "re": re.compile(parts[2]), "where": f"{path}:{n}", "used": False})
+    return entries
+
+
+def mask(text, regexes):
+    for r in regexes:
+        text = r.sub(lambda m: " " * len(m.group(0)), text)
+    return text
+
+
+# The comment lexer, by file type. It walks the text once with an explicit stack, skipping string,
+# char, template and regular expression literals (so a `/*` or `//` inside one is text, not a
+# comment), and returns every comment with its kind and its character range. It only decides which
+# comment lines join into one paragraph: every line is also scanned raw, whatever the lexer read.
+LANGUAGES = {
+    ".rs": "rust", ".ts": "js", ".tsx": "jsx", ".js": "js", ".jsx": "jsx", ".mjs": "js", ".cjs": "js",
+    ".css": "css", ".toml": "toml", ".orig": "toml", ".py": "python", ".yml": "hash", ".yaml": "hash",
+    ".sh": "shell",
+}
+_WORD = re.compile(r"[A-Za-z0-9_$]+")
+_IDENT = re.compile(r"[A-Za-z0-9_]")
+# A Rust char or byte escape, after its backslash.
+_RUST_ESCAPE = re.compile(r"[nrt\\0'\"]|x[0-9A-Fa-f]{2}|u\{[0-9A-Fa-f_]{1,6}\}")
+# After these a `/` starts a regular expression; after a value (a name, a literal, `)`, `]`, `}`,
+# `x++`) it divides. `}` and a plain `)` are read as values: the division reading treats what
+# follows as code, where a comment is still found.
+_REGEX_AFTER = set("(,=:[!&|?{;+-*%<>~^")
+_REGEX_KEYWORDS = {"return", "typeof", "case", "in", "of", "delete", "void", "throw", "new", "yield", "await",
+                   "else", "do", "instanceof"}
+_CONTROL = {"if", "while", "for", "with"}
+# Where a `<` can open a JSX element.
+_JSX_AFTER = set("(,=:[!&|?{};>")
+_JSX_KEYWORDS = {"return", "yield", "await", "default", "else", "do"}
+# A generic arrow function's type parameters (`<T,>(…)`, `<T extends X>(…)`), which .tsx spells
+# this way so they don't read as an element.
+_GENERIC = re.compile(r"<\s*[A-Za-z_$][\w$]*\s*(?:,|extends\s)")
+# Switches for the self-test's mutations; always on otherwise.
+LEX = {"strings": True, "nesting": True, "after_close": True, "raw_prefix": True, "keyword_parens": True,
+       "postfix": True, "jsx": True, "generics": True, "hashbang": True, "toml_escapes": True, "eof": True,
+       "raw_pass": True, "exact_lines": True, "one_line": True, "byte_char": True, "toml_literal": True,
+       "quote_runs": True, "property": True, "path_args": True, "continued": True, "raw_end_forms": True,
+       "archive_links": True, "archive_names": True, "binary_only": True, "whole_paths": True,
+       "empty_stems": True, "toml_continuation": True, "rust_escapes": True, "path_separators": True,
+       "mask_order": True, "shebang": True, "shell_words": True}
+
+
+class _JsxOpen(Exception):
+    """A JSX element that never closes, opened at `args[0]`."""
+
+
+# An extensionless script is read in the language its `#!` line names.
+SHEBANG = re.compile(r"#![^\n]*?\b(?:(python)[\d.]*|(bash|sh|zsh)|(node))\b")
+
+
+def language(rel, text=""):
+    if rel.endswith(".md"):
+        return "md"
+    if not os.path.splitext(os.path.basename(rel))[1] and LEX["shebang"]:
+        m = SHEBANG.match(text)
+        if m:
+            return "python" if m.group(1) else "shell" if m.group(2) else "js"
+    return LANGUAGES.get(os.path.splitext(rel)[1], "plain")
+
+
+def lex(text, lang):
+    """[(kind, start, end, inner_start, inner_end)] for each comment of `text` in `lang`."""
+    if lang == "jsx" and LEX["jsx"]:
+        try:
+            return _lex(text, "js", jsx=True)
+        except _JsxOpen as e:
+            if LEX["eof"]:
+                line = text.count("\n", 0, e.args[0]) + 1
+                raise Unscannable(f"a JSX element that never closes, from line {line}") from None
+    return _lex(text, "js" if lang == "jsx" else lang, jsx=False)
+
+
+def _lex(text, lang, jsx):
+    comments, n = [], len(text)
+    if lang in ("plain", "md"):
+        return comments
+
+    def unterminated(what, start):
+        if LEX["eof"]:
+            raise Unscannable(f"an unterminated {what} from line {text.count(chr(10), 0, start) + 1}")
+        return n
+
+    def line_end(i):
+        k = text.find("\n", i)
+        return n if k < 0 else k
+
+    def block(i, nested):
+        """The comment opened at `i`, recorded; the index past it."""
+        depth, j = 1, i + 2
+        while j < n:
+            if nested and LEX["nesting"] and text.startswith("/*", j):
+                depth, j = depth + 1, j + 2
+            elif text.startswith("*/", j):
+                depth, j = depth - 1, j + 2
+                if depth == 0:
+                    comments.append(("block", i, j, i + 2, j - 2))
+                    return j if LEX["after_close"] else line_end(j)
+            else:
+                j += 1
+        comments.append(("block", i, n, i + 2, n))
+        return unterminated("block comment", i)
+
+    def line_comment(i, kind, marker):
+        end = line_end(i)
+        comments.append((kind, i, end, i + marker, end))
+        return end
+
+    def quoted(i, quote, multiline, escapes=True, what="string"):
+        """The index past the string whose opening quote (of any length) is at `i`."""
+        j = i + len(quote)
+        while j < n:
+            if escapes and text[j] == "\\":
+                j += 2
+            elif text.startswith(quote, j):
+                return j + len(quote)
+            elif text[j] == "\n" and not multiline:
+                # The language ends no string here: the file doesn't lex.
+                return unterminated(what, i) if LEX["one_line"] else j
+            else:
+                j += 1
+        return unterminated(what, i)
+
+    def toml_string(i):
+        """The index past the TOML string at `i`. Basic strings (one or three `"`) take escapes,
+        literal ones (one or three `'`) don't; a multiline one closes on the last three quotes of a
+        run of up to five."""
+        q = text[i]
+        multiline = text.startswith(q * 3, i)
+        escapes = (q == '"' and LEX["toml_escapes"]) or (q == "'" and not LEX["toml_literal"])
+        j = i + (3 if multiline else 1)
+        while j < n:
+            if escapes and text[j] == "\\":
+                # A line-ending backslash continues only a multiline string.
+                if not multiline and text[j + 1:j + 2] in ("\n", "\r") and LEX["toml_continuation"]:
+                    return unterminated("string", i)
+                j += 2
+            elif multiline and text.startswith(q * 3, j):
+                run = 3
+                while LEX["quote_runs"] and run < 5 and text[j + run:j + run + 1] == q:
+                    run += 1
+                return j + run
+            elif text[j] == q and not multiline:
+                return j + 1
+            elif text[j] == "\n" and not multiline:
+                return unterminated("string", i) if LEX["one_line"] else j
+            else:
+                j += 1
+        return unterminated("string", i)
+
+    def rust_char_end(j):
+        """Past the closing quote of the char or byte literal whose body starts at `j`: one char or
+        one escape, then `'`; None when it doesn't close there."""
+        if text[j:j + 1] == "\\" and not LEX["rust_escapes"]:  # the self-test's mutation: any next `'`
+            k = text.find("'", j + 2)
+            return k + 1 if k >= 0 else None
+        if text[j:j + 1] == "\\":
+            m = _RUST_ESCAPE.match(text, j + 1)
+            if not m:
+                return None
+            j = m.end()
+        elif j < n and text[j] not in "'\n":
+            j += 1
+        else:
+            return None
+        return j + 1 if text[j:j + 1] == "'" else None
+
+    i = 0
+    if lang == "rust":
+        while i < n:
+            c, two = text[i], text[i:i + 2]
+            if two == "/*":
+                i = block(i, nested=True)
+            elif two == "//":
+                i = line_comment(i, "line", 2)
+            elif not LEX["strings"]:
+                i += 1
+            elif (c == "r" or two == "br" or (c == "b" and not LEX["raw_prefix"])) \
+                    and not (i and _IDENT.match(text[i - 1])) and (raw := _rust_raw(text, i)) is not None:
+                j, close = raw
+                k = text.find(close, j)
+                i = k + len(close) if k >= 0 else unterminated("raw string", i)
+            elif c == "b" and text[i + 1:i + 2] == "'" and not (i and _IDENT.match(text[i - 1])) \
+                    and LEX["byte_char"]:
+                # A byte literal is never a lifetime: it closes, or the file doesn't lex.
+                end = rust_char_end(i + 2)
+                i = end if end is not None else unterminated("byte literal", i)
+            elif c == "b" and text[i + 1:i + 2] in ('"', "'") and not (i and _IDENT.match(text[i - 1])):
+                i += 1
+            elif c == '"':
+                i = quoted(i, '"', multiline=True)
+            elif c == "'":
+                if text[i + 1:i + 2] == "\\":
+                    end = rust_char_end(i + 1)
+                    i = end if end is not None else unterminated("char literal", i)
+                elif text[i + 2:i + 3] == "'":
+                    i += 3  # a char literal; otherwise a lifetime or a label
+                else:
+                    i += 1
+            else:
+                i += 1
+        return comments
+
+    if lang == "shell" and LEX["shell_words"]:
+        _shell_comments(text, line_comment, unterminated)
+        return comments
+    if lang in ("css", "toml", "python", "hash", "shell"):
+        while i < n:
+            c = text[i]
+            if lang == "css" and text.startswith("/*", i):
+                i = block(i, nested=False)
+            elif lang != "css" and c == "#":
+                i = line_comment(i, "hash", 1)
+            elif not LEX["strings"] or c not in "'\"":
+                i += 1
+            elif lang == "toml":
+                i = toml_string(i)
+            elif lang == "python" and text.startswith(c * 3, i):
+                i = quoted(i, c * 3, True)
+            elif lang in ("css", "python"):
+                i = quoted(i, c, False)
+            else:
+                # YAML: a quote may sit in a plain scalar or a word (`it's`), so one that
+                # doesn't close on its line is text.
+                i = min(quoted_or_eol(text, i, c), n)
+        return comments
+
+    # JavaScript and TypeScript, with JSX in .jsx and .tsx.
+    stack = [["code", 0, False]]  # code: [kind, open braces, closes at `}`]
+    parens, last = [], None
+    if text.startswith("#!") and LEX["hashbang"]:
+        i = line_comment(0, "line", 2)
+
+    def regex_allowed():
+        if last is None:
+            return True
+        kind, value = last
+        return (kind == "punct" and value in _REGEX_AFTER) or (kind == "word" and value in _REGEX_KEYWORDS) \
+            or kind == "control"
+
+    def regex_end(i):
+        j, in_class = i + 1, False
+        while j < n and text[j] != "\n":
+            c = text[j]
+            if c == "\\":
+                j += 2
+                continue
+            if c == "[":
+                in_class = True
+            elif c == "]":
+                in_class = False
+            elif c == "/" and not in_class:
+                return j + 1
+            j += 1
+        return None
+
+    while i < n:
+        top, c = stack[-1], text[i]
+        if top[0] == "template":
+            if c == "\\":
+                i += 2
+            elif c == "`":
+                stack.pop()
+                last = ("value", "`")
+                i += 1
+            elif text.startswith("${", i):
+                stack.append(["code", 0, True])
+                last = None
+                i += 2
+            else:
+                i += 1
+            continue
+        if top[0] == "tag":
+            # Between attributes, comments are JavaScript's.
+            if text.startswith("/*", i):
+                i = block(i, nested=False)
+            elif text.startswith("//", i):
+                i = line_comment(i, "line", 2)
+            elif c in "'\"":
+                i = quoted(i, c, True, escapes=False)
+            elif c == "{":
+                stack.append(["code", 0, True])
+                last = None
+                i += 1
+            elif text.startswith("/>", i):
+                stack.pop()
+                last = ("value", ">")
+                i += 2
+            elif c == ">":
+                top[0] = "children"
+                i += 1
+            else:
+                i += 1
+            continue
+        if top[0] == "children":
+            if c == "{":
+                stack.append(["code", 0, True])
+                last = None
+                i += 1
+            elif text.startswith("</", i):
+                k = text.find(">", i)
+                if k < 0:
+                    raise _JsxOpen(i)
+                stack.pop()
+                last = ("value", ">")
+                i = k + 1
+            elif c == "<" and (text[i + 1:i + 2].isalpha() or text[i + 1:i + 2] == ">"):
+                stack.append(["children" if text[i + 1] == ">" else "tag", 0, False, i])
+                i += 2 if text[i + 1] == ">" else 1
+            else:
+                i += 1
+            continue
+        # Code.
+        two = text[i:i + 2]
+        if c in " \t\r\n":
+            i += 1
+        elif two == "/*":
+            i = block(i, nested=False)
+        elif two == "//":
+            i = line_comment(i, "line", 2)
+        elif not LEX["strings"]:
+            i += 1
+        elif c in "'\"":
+            i = quoted(i, c, False)
+            last = ("value", c)
+        elif c == "`":
+            stack.append(["template", 0, False])
+            i += 1
+        elif c == "/":
+            end = regex_end(i) if regex_allowed() else None
+            last = ("value", "/") if end else ("punct", "/")
+            i = end or i + 1
+        elif jsx and c == "<" and (last is None or (last[0] == "punct" and last[1] in _JSX_AFTER)
+                                   or (last[0] == "word" and last[1] in _JSX_KEYWORDS)) \
+                and (text[i + 1:i + 2].isalpha() or text[i + 1:i + 2] == ">") \
+                and not (LEX["generics"] and _GENERIC.match(text, i)):
+            stack.append(["children" if text[i + 1] == ">" else "tag", 0, False, i])
+            i += 2 if text[i + 1] == ">" else 1
+        elif c == "{":
+            top[1] += 1
+            last = ("punct", "{")
+            i += 1
+        elif c == "}":
+            if top[1] == 0 and top[2]:
+                stack.pop()
+                last = ("value", "}")
+            else:
+                top[1] = max(0, top[1] - 1)
+                last = ("value", "}")
+            i += 1
+        elif c == "(":
+            parens.append(last is not None and last[0] == "word" and last[1] in _CONTROL)
+            last = ("punct", "(")
+            i += 1
+        elif c == ")":
+            control = parens.pop() if parens else False
+            last = ("control", ")") if control and LEX["keyword_parens"] else ("value", ")")
+            i += 1
+        elif c in "+-" and text[i + 1:i + 2] == c:
+            last = ("value", c) if LEX["postfix"] else ("punct", c)
+            i += 2
+        elif (m := _WORD.match(text, i)) is not None:
+            # A property name (`obj.of`) is a value, even when it is spelled like a keyword.
+            dotted = last == ("punct", ".") and LEX["property"]
+            last = ("value" if dotted else "word", m.group(0))
+            i = m.end()
+        else:
+            last = ("punct", c)
+            i += 1
+    for frame in stack:
+        if frame[0] in ("tag", "children"):
+            raise _JsxOpen(frame[3])
+    if stack[-1][0] == "template" or len(stack) > 1:
+        unterminated("template literal", n)
+    return comments
+
+
+# Where a shell word starts, so that a `#` there opens a comment: after a blank or an operator.
+_SHELL_WORD_AFTER = set(" \t\n;|&()")
+# A here-document's operator and its delimiter word (quoted or not).
+_HEREDOC = re.compile(r"<<(-?)[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
+
+
+def _shell_comments(text, line_comment, unterminated):
+    """Records a shell script's comments through `line_comment`. A `#` opens one only where a word
+    starts: not in `$#`, `${#a[@]}` or `${v#prefix}`, not inside quotes, not mid-word (`a#b`).
+    Quotes, `${…}`, `$(…)` and backquotes keep their state across lines, as the shell does, and one
+    that never closes makes the script unscannable. A here-document's body is read line by line."""
+    n, heredocs = len(text), []
+
+    def code(i, close, start):
+        """Past the code from `i`: to the end, or past the `)` that closes a `$(` or `$((`."""
+        depth = 0
+        while i < n:
+            c = text[i]
+            if c == "\n":
+                i = bodies(i + 1)
+            elif c == "#" and (i == 0 or text[i - 1] in _SHELL_WORD_AFTER):
+                i = line_comment(i, "hash", 1)
+            elif c == "\\":
+                i += 2
+            elif c == "'":
+                i = single(i)
+            elif text.startswith("$'", i):
+                i = closing(i + 1, "'", "string")
+            elif c == '"':
+                i = double(i)
+            elif c == "`":
+                i = closing(i, "`", "command substitution")
+            elif text.startswith("${", i):
+                i = braces(i)
+            elif text.startswith("$(", i):
+                i = code(i + 2, True, i)
+            elif text.startswith("<<", i) and not text.startswith("<<<", i):
+                m = _HEREDOC.match(text, i)
+                if m:
+                    heredocs.append((m.group(3), m.group(1) == "-"))
+                i = m.end() if m else i + 2
+            elif close and c == "(":
+                depth, i = depth + 1, i + 1
+            elif close and c == ")":
+                if depth == 0:
+                    return i + 1
+                depth, i = depth - 1, i + 1
+            else:
+                i += 1
+        if close:
+            return unterminated("command substitution", start)
+        # A here-document opened on the last line, with no newline after it, has no body at all.
+        return unterminated("here-document", n) if heredocs else n
+
+    def bodies(i):
+        """Past the bodies of the here-documents opened on the line that ended before `i`."""
+        for word, tabs in heredocs:
+            while True:
+                if i >= n:
+                    return unterminated("here-document", i)
+                eol = text.find("\n", i)
+                eol = n if eol < 0 else eol
+                line = text[i:eol]
+                if (line.lstrip("\t") if tabs else line) == word:
+                    i = eol + 1
+                    break
+                body_line(i, eol)
+                i = eol + 1
+        heredocs.clear()
+        return min(i, n)
+
+    def body_line(i, eol):
+        """A here-document's line, often another language's code (`python3 - <<'PY'`): a `#` where
+        a word starts opens a comment, and a quote that doesn't close on the line is text."""
+        while i < eol:
+            c = text[i]
+            if c == "#" and (i == 0 or text[i - 1] in _SHELL_WORD_AFTER):
+                line_comment(i, "hash", 1)
+                return
+            if c == "\\":
+                i += 2
+            elif c in "'\"":
+                i = min(quoted_or_eol(text, i, c, escapes=c == '"'), eol)
+            else:
+                i += 1
+
+    def single(i):
+        j = text.find("'", i + 1)
+        return unterminated("string", i) if j < 0 else j + 1
+
+    def closing(i, quote, what):
+        """Past the `quote` that closes the one at `i`, skipping backslash escapes."""
+        j = i + 1
+        while j < n:
+            if text[j] == "\\":
+                j += 2
+            elif text[j] == quote:
+                return j + 1
+            else:
+                j += 1
+        return unterminated(what, i)
+
+    def double(i):
+        j = i + 1
+        while j < n:
+            c = text[j]
+            if c == "\\":
+                j += 2
+            elif c == '"':
+                return j + 1
+            elif text.startswith("$(", j):
+                j = code(j + 2, True, j)
+            elif text.startswith("${", j):
+                j = braces(j)
+            elif c == "`":
+                j = closing(j, "`", "command substitution")
+            else:
+                j += 1
+        return unterminated("string", i)
+
+    def braces(i):
+        """Past the `${…}` at `i`, nested ones and quotes inside it included."""
+        depth, j = 0, i
+        while j < n:
+            if text.startswith("${", j):
+                depth, j = depth + 1, j + 2
+            elif text[j] == "}":
+                depth, j = depth - 1, j + 1
+                if depth == 0:
+                    return j
+            elif text[j] == "\\":
+                j += 2
+            elif text[j] == "'":
+                j = single(j)
+            elif text[j] == '"':
+                j = double(j)
+            elif text.startswith("$(", j):
+                j = code(j + 2, True, j)
+            else:
+                j += 1
+        return unterminated("parameter expansion", i)
+
+    code(0, False, 0)
+
+
+def quoted_or_eol(text, i, quote, escapes=True):
+    """A `#`-comment file's one-line string: past its closing quote, or the end of its line."""
+    j = i + 1
+    while j < len(text) and text[j] != "\n":
+        if escapes and text[j] == "\\":
+            j += 2
+            continue
+        if text[j] == quote:
+            return j + 1
+        j += 1
+    return j
+
+
+def _rust_raw(text, i):
+    """For a raw string (`r"…"`, `r#"…"#`, `br…`) at `i`: (index past the opening, closing text)."""
+    j = i + (2 if text.startswith("br", i) else 1)
+    hashes = 0
+    while j < len(text) and text[j] == "#":
+        hashes += 1
+        j += 1
+    if j >= len(text) or text[j] != '"':
+        return None
+    return j + 1, '"' + "#" * hashes
+
+
+def paragraphs(text, lang):
+    """[[(line number, column, body)]]: each comment paragraph's parts.
+
+    A block comment is its own paragraph (a blank line inside it starts another); consecutive line
+    comments join, unless code comes first on a line or a blank comment line comes between.
+    Markdown joins consecutive non-blank lines.
+    """
+    starts = [0]
+    for k, c in enumerate(text):
+        if c == "\n":
+            starts.append(k + 1)
+    line_of = lambda pos: bisect.bisect_right(starts, pos)  # 1-based
+    result, group, kind, last = [], [], None, 0
+
+    def flush():
+        nonlocal group, kind, last
+        if group:
+            result.append(group)
+        group, kind, last = [], None, 0
+
+    if lang == "md":
+        for n, line in enumerate(text.split("\n"), 1):
+            if line.strip():
+                group.append((n, 0, line))
+            else:
+                flush()
+        flush()
+        return result
+
+    for comment_kind, start, end, inner_start, inner_end in lex(text, lang):
+        first = line_of(start)
+        code_before = text[starts[first - 1]:start].strip() != ""
+        inner = text[inner_start:inner_end]
+        if comment_kind == "block":
+            flush()
+            for offset, part in enumerate(inner.split("\n")):
+                n = first + offset
+                col = inner_start - starts[n - 1] if offset == 0 else 0
+                decoration = re.match(r"^[*!]" if offset == 0 else r"^\s*\*(?!/)", part)
+                if decoration:
+                    col, part = col + decoration.end(), part[decoration.end():]
+                if part.strip(" *"):
+                    group.append((n, col, part))
+                else:
+                    flush()
+            flush()
+            continue
+        col = inner_start - starts[first - 1]
+        if comment_kind == "line" and inner[:1] in ("/", "!"):
+            col, inner = col + 1, inner[1:]
+        if not inner.strip(" /*!#"):
+            flush()
+            continue
+        if kind != comment_kind or last != first - 1 or code_before:
+            flush()
+        group.append((first, col, inner))
+        kind, last = comment_kind, first
+    flush()
+    return result
+
+
+def scan_text(label, crate, rel, text, allow, pattern=PATTERN):
+    # Split on `\n` only, so the lexer reads the text as written, final newline included
+    # (`splitlines` would also split on a form feed or U+2028 inside a comment or a string).
+    raw = text.split("\n") if LEX["exact_lines"] else text.splitlines()
+    lines = []
+    for line in raw:
+        rules = [e for e in allow if e["crate"] == crate and e["path"] == rel]
+        for e in rules:
+            if e["re"].search(line):
+                e["used"] = True
+        line = mask(line, [e["re"] for e in rules] + (MASKS if LEX["mask_order"] else MASKS[::-1]))
+        lines.append(line)
+    hits, seen = [], set()
+
+    def hit(n, found):
+        if (n, found) not in seen:
+            seen.add((n, found))
+            hits.append(f"{label}:{n}: `{found}`: {raw[n - 1].strip()[:140]}")
+
+    # The comment paragraphs, joined: a citation wrapped over lines. An RFC reference found here
+    # is masked on its lines for the raw pass too, however it wraps.
+    rfc_spans, continues = {}, {}
+    for group in paragraphs("\n".join(lines), language(rel, text)):
+        for (n, _, _), (_, _, after) in zip(group, group[1:]):
+            continues[n] = after
+        joined, spans = "", []
+        for n, col, part in group:
+            spans.append((len(joined), n, col, len(part)))
+            joined += part + " "
+        for m in RFC.finditer(joined):
+            for offset, n, col, length in spans:
+                a, b = max(m.start(), offset), min(m.end(), offset + length)
+                if a < b:
+                    rfc_spans.setdefault(n, []).append((col + a - offset, col + b - offset))
+        for m in pattern.finditer(mask(joined, [RFC])):
+            n = max((s for s in spans if s[0] <= m.start()), key=lambda s: s[0])[1]
+            hit(n, m.group(0))
+    # Every line raw, whatever the lexer read, so a misread can't hide a one-line citation.
+    if LEX["raw_pass"]:
+        for n, line in enumerate(lines, 1):
+            for a, b in rfc_spans.get(n, ()):
+                line = line[:a] + " " * (b - a) + line[b:]
+            line = mask(line, [RFC])
+            for m in pattern.finditer(line):
+                if line[m.end():].strip() == "" and not end_form_holds(pattern, line, m, continues.get(n)):
+                    continue
+                hit(n, m.group(0))
+    return hits
+
+
+def end_form_holds(pattern, line, m, after):
+    """For a match that ends its line: whether it still matches with the paragraph's next line
+    after it. A form anchored at the end of a line (`Items 1` before `to 25 of 50`) is a citation
+    only where the sentence ends; a line that isn't in a paragraph, or ends one, keeps it."""
+    if not LEX["raw_end_forms"]:  # the self-test's mutation: every such form dropped
+        return any(x.start() == m.start() for x in pattern.finditer(line + " x"))
+    if after is None or not LEX["continued"]:
+        return True
+    return any(x.start() == m.start() for x in pattern.finditer(mask(line + " " + after, [RFC])))
+
+
+class Unscannable(Exception):
+    """A tree or file the checker can't read: it fails closed rather than passing it unscanned."""
+
+
+def read(path):
+    """The file's text, or None for a binary file; a file that can't be read is an error."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except UnicodeDecodeError:
+        return None
+    except OSError as e:
+        raise Unscannable(f"can't read {path}: {e.strerror or e}") from e
+
+
+def scan_file(label, crate, rel, text, allow):
+    try:
+        return scan_text(label, crate, rel, text, allow)
+    except Unscannable as e:
+        raise Unscannable(f"{label}: {e}") from e
+
+
+def walk_error(e):
+    raise Unscannable(f"can't list {e.filename}: {e.strerror or e}")
+
+
+def scan_repo(root, allow_path, strict_allow=True):
+    files = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", *REPO], check=True,
+                           capture_output=True).stdout.decode().split("\0")
+    allow = load_allow(allow_path)
+    hits = []
+    for path in sorted(f for f in files if f):
+        text = read(os.path.join(root, path))
+        if text is None:
+            if os.path.splitext(path)[1].lower() in BINARY or not LEX["binary_only"]:
+                continue
+            raise Unscannable(f"{path} isn't UTF-8 text")
+        crate, rel = key_of(path)
+        hits += scan_file(path, crate, rel, text, allow)
+    if strict_allow:
+        hits += [f"{e['where']}: stale allowlist entry (matches nothing)" for e in allow if not e["used"]]
+    return hits
+
+
+def scan_archive(directory, crate, allow_path):
+    if LEX["archive_links"] and os.path.islink(directory):
+        raise Unscannable(f"{directory} is a symbolic link")
+    if not os.path.isdir(directory):
+        raise Unscannable(f"{directory} isn't a directory")
+    allow = load_allow(allow_path)
+    hits, scanned = [], 0
+    for base, dirs, names in os.walk(directory, onerror=walk_error):
+        for name in dirs + names:
+            # A packaged crate holds no links: one would be a directory the walk doesn't enter, or
+            # a file from outside the archive.
+            if LEX["archive_links"] and os.path.islink(os.path.join(base, name)):
+                raise Unscannable(f"{os.path.join(base, name)} is a symbolic link")
+        for name in names:
+            full = os.path.join(base, name)
+            rel = os.path.relpath(full, directory).replace(os.sep, "/")
+            if not archive_text(rel):
+                continue
+            text = read(full)
+            if text is None:
+                raise Unscannable(f"{full} isn't UTF-8 text")
+            scanned += 1
+            hits += scan_file(f"{crate}/{rel}", crate, rel, text, allow)
+    if not scanned or not os.path.isfile(os.path.join(directory, "Cargo.toml")):
+        raise Unscannable(f"{directory} holds no crate to scan (no Cargo.toml, or no published text)")
+    return hits
+
+
+REJECT = [
+    "// M28b §9.2: the filter.", "// M102 adds it.", "// Kept (row 103).", "// Fails closed (D15).",
+    "// D22 says so.", "// Fixed in review 3.", "// Review finding 12.", "// Review r1 item 6.",
+    "// phase-0 review item 1.", "// From the build review.", "// Its build-review ruling 6.", "// R14 joins them.", "// See W.3.",
+    "// The W2 guard.", "// Sol-6.", "// see docs/specs/foo.md", "// ARCHITECTURE.md has it.",
+    "// the same text\n// review\n// finding 14 says",
+    "/* the same text\n * review\n * finding 14 says */", "/* the same text review\n   finding 14 says */",
+    "/**\n * Text.\n   review\n   finding 14\n */",
+    'let d = "docs/specs/M68.md";', "const x = { d: 'see M28b' };", 'let d = "M68";', 'const x = { d: "M28a" };',
+    '/* why */ let x = "docs/specs/foo.md";', "/* why\n more */ // M28b", "let x = 1; /* review\n finding 14 */",
+    "let x = 1; /* see\n   M28b */ let y = 2;",
+    # Two comments on one line, an empty block, and a nested block (Rust's nest).
+    "let x=1; /* ok */ /* review\n finding 14 */", "/**/ /* review\n finding 14 */", "/* a /* b */ review\n finding 14 */",
+    ("t.ts", "const x = 1; /* ok */ /* review\n finding 14 */"),
+    # Cited rules and items, in the forms the strip found.
+    "// Rule 5 (the parent side): a resource.", "// Items 5–11 and 18: conditions.", "/// Items 5 and 7 for one clause",
+    "// rules 5, 6 and 18 hold", "// Items 5-11 hold",
+]
+# One case per pattern that only that pattern catches: the self-test drops each pattern in turn and
+# requires its case to pass then, so no pattern is left without a test.
+ISOLATED = [
+    "// M102 adds it.", "// R14 joins them.", "// See W.3.", "// D22 says so.", "// Sol says so.",
+    "// see §4.", "// Fails closed (d15).", "// the decision row says", "// Kept (row 103).",
+    "// decision 231 says", "// Fixed in review 3.", "// From the build review.", "// the check round said",
+    "// the build ledger has it", "// see drift c3", "// Item 13: tab names.", "// Why it can't boot (refusal row 32).", "// see docs/specs/foo.md", "// docs/DESIGN-m27.md has it",
+    "// see docs/research/x.md", "// ARCHITECTURE.md has it.", "// DX-BACKLOG.md has it.",
+    "// FILAMENT-DEMO-GAPS.md has it.", "// ROADMAP-v3-ideas.md has it.", "// AGENTS.md has it.",
+]
+ACCEPT = [
+    "// RFC 7636 §4.2: the verifier.", "// RFC 7591, §4.1: metadata.", "// the phase-1 rollout",
+    "// row 1 of the table", "// installs into .agents/skills/", "// MIT licensed, 5 Mb", "let x = 1;",
+    'let s = "caf%D0%D1%E2%80%94%4D1";', '<path d="M19 12H5"/>', "const p = { d: 'M8 4h8' };",
+    "// a review\n//\n// finding 14 later",
+    "// See RFC\n// 9110 §15.5 for the status.", "/* RFC\n   9110, §15.5 */", '<path d="M0 0l2.5-1e2z"/>',
+    "/* a review */\nlet finding = 14;", "/* ok */ let x = 1;", "/* a review */\n/* finding 14 */", 'let page = "Items 1 to 25 of 50";',
+    "// 3 items 1 by 1", '<path d="M 4,8 L 12 16"/>', '<path d="M.5.5h2v-3z"/>',
+    # TypeScript blocks don't nest: the first `*/` ends it.
+    ("t.ts", "/* a /* b */ const review = 1;\nconst finding = 14;"),
+]
+# What the lexer reads.
+REJECT += [
+    # After the `)` of `if`, `while` or `for` a `/` starts a regular expression; after `x++` it divides.
+    ("t.ts", "x++ / y /* review\n finding 14 */"),
+    # JSX text is text: its `//` starts no comment, and a comment in `{}` is one.
+    ("t.tsx", "const a = <p>See https://x.io {/* review\n finding 14 */}</p>;"),
+    # A generic arrow's `<T,>` opens no element, so the file stays lexed as JSX (where `isn't` is text).
+    ("t.tsx", "const f = <T,>(x: T) => x;\nconst a = <p>isn't</p>; // review\n// finding 14 says"),
+    # Hundreds of nested template interpolations, with a wrapped citation at the deepest one.
+    ("t.ts", "const t = " + "`${" * 600 + "/* review\n finding 14 */ x" + "}`" * 600 + ";"),
+    # A misread the raw pass still covers: after a block's `}` the lexer reads `/` as division, so
+    # the `'` opens a string, closed by the comment's apostrophe, that hides the citation from the
+    # paragraph scan.
+    ("t.ts", "if (a) {}\n/'/.test(s); // M102's note\n"),
+    # A property named like a keyword is a value, so the `/` after it divides.
+    ("t.ts", "obj.of / n /* review\n finding 14 */"),
+    # TOML literal strings take no escapes; a multiline one may end in four or five quotes.
+    ("t.toml", "path = 'C:\\' # review\n# finding 14 says"),
+    ("t.toml", "x = '''a'''' # review\n# finding 14 says"),
+    ("t.toml", 'x = """a"""" # review\n# finding 14 says'),
+    ("t.toml", 'x = """a""""" # review\n# finding 14 says'),
+    # Path data takes whole sets of arguments: `M68` is no move.
+    'let d = "M0 0 M68";', "const p = { d: 'M0 0 L5 M68' };",
+    # A one-line citation that ends its line, in a file without comment syntax: only the raw pass
+    # sees it.
+    ("t.txt", "see Item 13"),
+    # The same form when the paragraph's next line doesn't continue the sentence.
+    "// Item 13\n//\n// More.",
+    # One comma at most between path numbers, and a percent escape is no separator.
+    'let d = "M68,,1";', 'let d = "M68 %D0 1";',
+    # Closed char and byte escapes, then a wrapped citation with an apostrophe.
+    "let c = b'\\n';\n// review\n// finding 14, it's", "let c = '\\n';\n// review\n// finding 14, it's",
+]
+ACCEPT += [
+    'let d = "M0 0 M68 8";', '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83z"/>',
+    '<path d="M0 0a1 1 0 01.5 2z"/>',
+    # A count wrapped after its number: the paragraph decides, not the line.
+    "// Items 1\n// to 25 of 50", ("t.md", "Showing items 1\nto 25 of 50."),
+    "/* Items 1\n   to 25 of 50 */",
+    'let d = "M68,1";', "let c = '\\u{1F600}'; let d = b'\\x7f'; let e = '\\''; // ok",
+]
+ACCEPT += [
+    ("t.ts", "const t = " + "`${" * 600 + "x" + "}`" * 600 + ";"),
+    ("t.rs", "fn f() {}\n" + "/*" * 600 + " x " + "*/" * 600 + "\nfn g() {}"),
+]
+# An unterminated string, comment or template literal is unscannable, at the end of a file with or
+# without a final newline: the checker never guesses where it ended.
+UNSCANNABLE = [(rel, text + end) for rel, text in (
+    ("t.rs", 'let s = "abc'), ("t.rs", "/* M68"), ("t.rs", 'let s = r#"abc"'), ("t.rs", "let c = '\\"),
+    ("t.ts", "const t = `abc"), ("t.ts", "/* M68"), ("t.ts", "const t = `a ${ b"),
+    ("t.toml", 'x = """abc'), ("t.css", "/* M68"), ("t.tsx", "const a = <p>abc"), ("t.tsx", "const a = <p>a</p"),
+    # One-line strings where the language ends none at a newline, and a byte literal (never a
+    # lifetime).
+    ("t.ts", 'type S = "abc'), ("t.ts", "const s = 'abc"), ("t.toml", 'x = "abc'), ("t.toml", "x = 'abc"),
+    ("t.css", "a { b: 'c }"), ("t.py", 'x = "abc'), ("t.rs", "let c = b'x"), ("t.rs", "let c = b'\\\\"),
+    # A TOML one-line string doesn't continue past a line-ending backslash; a Rust char or byte
+    # literal closes right after its one char or escape.
+    ("t.toml", 'x = "abc\\\nxyz"'), ("t.rs", "let c = b'\\n;\n// review\n// finding 14, it's"),
+    ("t.rs", "let c = '\\n;\n// review\n// finding 14, it's"),
+    # A shell quote, expansion, substitution or here-document that never closes, over lines.
+    ("t.sh", "echo 'abc\n# x"), ("t.sh", 'echo "abc\n# x'), ("t.sh", "echo ${x\n# y"),
+    ("t.sh", "x=$(ls\n# y"), ("t.sh", "cat <<'PY'\nx = 1  # y"), ("t.sh", "cat <<'PY'"),
+) for end in ("", "\n")]
+# Comments the lexer must find, as (file, text, [start offsets]).
+LEXED = [
+    ("t.mjs", "#!/usr/bin/env node\nlet a = 1; // b", [0, 31]),
+    ("t.ts", "if (ok) /a\\/*b/.test(s); // c", [25]),
+    ("t.tsx", "const a = <p>a // b {/* c */}</p>;", [21]),
+    # In shell a `#` opens a comment only where a word starts: never in a parameter expansion, a
+    # quote or mid-word. An extensionless script is shell by its `#!` line; YAML keeps its own rule.
+    ("t.sh", "if [[ ${#matches[@]} -eq 0 ]]; then", []),
+    ("t.sh", "while (( $# )); do", []),
+    ("t.sh", "cur=${pin#=}", []),
+    ("t.sh", "y=${x// #/}", []),
+    ("t.sh", "cmd  # note", [5]),
+    ("t.sh", "echo \"${a#b}\" 'c # d' e#f;# g", [26]),
+    ("x", "#!/usr/bin/env bash\nn=${#a[@]} # x", [0, 31]),
+    ("t.yml", "a: ${#x} # c", [5]),
+    # Shell quotes and substitutions span lines: a `#` inside one is text (the awk program in
+    # `examples/order-ops/exercise/check`), and one after it is a comment.
+    ("t.sh", "awk '\n  /^ok .* # SKIP/ { print }\n  ' \"$log\" # c", [45]),
+    ("t.sh", 'x="a\n # b\n" # c', [12]),
+    ("t.sh", "x=$(ls # a\n  # b\n) # c", [7, 13, 19]),
+    # A here-document's body is another language's text, read line by line.
+    ("t.sh", "cat <<-'PY' # a\nx = '#'  # b\n\tPY\n# c", [12, 25, 33]),
+]
+# Text that hides a comment delimiter (a string holding `/*` or `*/`, a raw string, a char literal
+# beside a lifetime, a template literal), each followed by a wrapped citation (rejected) and by a
+# wrapped RFC reference (accepted).
+HIDERS = [
+    ("t.rs", 'let g = "src/*.rs";'),
+    ("t.rs", 'let g = "*/ /* // ";'),
+    ("t.rs", 'let g = r#"a /* "q" b"#;'),
+    # Read as a lifetime, the `'"'` would open a string and leave the `/*` outside it.
+    ("t.rs", "fn f<'a>(x: &'a str) -> bool { let q = '\"'; x == \"/*\" }"),
+    ("t.ts", "const g = '/*' + \"*/ /*\";"),
+    ("t.ts", "const g = `a ${'}'} /* ${`*/`} /* b`;"),
+    # Only `r` and `br` start a raw string; `b"…"` takes escapes. Read raw, the string would end at
+    # `\"` and its closing quote would open one that runs to the `'"'` after the citation.
+    ("t.rs", 'let g = b"\\"/*";'),
+    ("t.rs", 'let g = b"\\"x";', "let z = '\"';"),
+    ("t.ts", "if (ok) /a\\/*b/.test(s);"),
+    # U+2028 ends no line in a string: read as one, the `/*` after it would open a comment.
+    ("t.ts", 'const s = "a\u2028b /*";'),
+    # A TOML multiline basic string takes escapes: `\"""` doesn't close it.
+    ("t.toml", 'x = """a\\"""b"""', 'y = """z"""'),
+]
+WRAPPED = ("{} review\n{} finding 14 says", "{} See RFC\n{} 9110 §15.5 for the status.")
+for rel, hider, *after in HIDERS:
+    marker = {".rs": "///", ".toml": "#"}.get(os.path.splitext(rel)[1], "//")
+    for cases, tail in ((REJECT, WRAPPED[0]), (ACCEPT, WRAPPED[1])):
+        cases.append((rel, "\n".join([hider, tail.format(marker, marker)] + after)))
+
+
+def self_test():
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        allow = os.path.join(tmp, "allow.txt")
+        with open(allow, "w") as f:
+            f.write("backroom\tsrc/relations/sql.rs\talloc\\(R[12]\\)\tSQL alias identifiers\n")
+        allow_entries = load_allow(allow)
+        def fixture(case):
+            return case if isinstance(case, tuple) else ("t.rs", case)
+
+        def scan(case):
+            """The fixture's hits, or the exception its scan raised."""
+            rel, text = fixture(case)
+            try:
+                return scan_text(rel, "backroom", f"src/{rel}", text, allow_entries)
+            except Exception as e:
+                return e
+
+        def short(case):
+            text = repr(case)
+            return text if len(text) < 200 else text[:200] + "…"
+
+        for case in REJECT:
+            hits = scan(case)
+            if isinstance(hits, Exception) or not hits:
+                failures.append(f"accepted: {short(case)}: {hits!r}")
+        for case in ACCEPT:
+            hits = scan(case)
+            if isinstance(hits, Exception) or hits:
+                failures.append(f"rejected: {short(case)}: {hits!r}")
+        for case in UNSCANNABLE:
+            if not isinstance(scan(case), Unscannable):
+                failures.append(f"scanned: {case!r}")
+        for rel, text, starts in LEXED:
+            try:
+                found = [c[1] for c in lex(text, language(rel, text))]
+            except Exception as e:
+                found = e
+            if found != starts:
+                failures.append(f"lexed {text!r} as {found!r}, not {starts!r}")
+        for case in ISOLATED:
+            if not scan_text("t.rs", "backroom", "src/t.rs", case, allow_entries):
+                failures.append(f"accepted: {case!r}")
+        for group, other in ((CASED, False), (UNCASED, True)):
+            for dropped in group:
+                rest = [p for p in group if p != dropped]
+                reduced = compile_patterns(*((CASED, rest) if other else (rest, UNCASED)))
+                if all(scan_text("t.rs", "backroom", "src/t.rs", case, allow_entries, reduced) for case in ISOLATED):
+                    failures.append(f"no case fails without the pattern {dropped!r}")
+        line = "let a = aliases.alloc(R1); // R3 here"
+        hits = scan_text("sql.rs", "backroom", "src/relations/sql.rs", line, allow_entries)
+        if [h for h in hits if "`R1`" in h] or not [h for h in hits if "`R3`" in h]:
+            failures.append(f"allowlist span: {hits}")
+        if scan_text("x.rs", "backroom", "src/x.rs", "aliases.alloc(R1)", allow_entries) == []:
+            failures.append("allowlist leaked to another path")
+        bad = os.path.join(tmp, "bad.txt")
+        with open(bad, "w") as f:
+            f.write("backroom\tsrc/x.rs\tR1\n")
+        try:
+            load_allow(bad)
+            failures.append("an entry without a reason was accepted")
+        except SystemExit:
+            pass
+        arch = os.path.join(tmp, "arch")
+        os.makedirs(os.path.join(arch, "src"))
+        os.makedirs(os.path.join(arch, "dist", "app"))
+        with open(os.path.join(arch, "Cargo.toml.orig"), "w") as f:
+            f.write("# M28b §9.2\n")
+        with open(os.path.join(arch, "dist", "app", "a.js"), "w") as f:
+            f.write('d:"M19 12H5" M28\n')
+        with open(os.path.join(arch, "Cargo.toml"), "w") as f:
+            f.write("[package]\n")
+        hits = scan_archive(arch, "backroom", allow)
+        if not hits or any("Cargo.toml.orig" not in h for h in hits):
+            failures.append(f"archive scan: {hits}")
+        # Fails closed: a missing or empty tree and an unreadable file are errors, not a pass.
+        empty = os.path.join(tmp, "empty")
+        os.makedirs(empty)
+        unreadable = os.path.join(tmp, "unreadable")
+        os.makedirs(os.path.join(unreadable, "src"))
+        with open(os.path.join(unreadable, "Cargo.toml"), "w") as f:
+            f.write("[package]\n")
+        locked = os.path.join(unreadable, "src", "lib.rs")
+        with open(locked, "w") as f:
+            f.write("// fine\n")
+        os.chmod(locked, 0)
+        closed = [("a missing directory", os.path.join(tmp, "absent")), ("an empty directory", empty)]
+        if os.geteuid() != 0:  # root reads a mode-0 file anyway
+            closed.append(("an unreadable file", unreadable))
+        for name, directory in closed:
+            try:
+                scan_archive(directory, "backroom", allow)
+                failures.append(f"{name} passed the archive scan")
+            except Unscannable:
+                pass
+        os.chmod(locked, 0o600)
+
+        def crate_tree(name, files):
+            path = os.path.join(tmp, name)
+            for rel, data in files.items():
+                os.makedirs(os.path.dirname(os.path.join(path, rel)), exist_ok=True)
+                with open(os.path.join(path, rel), "wb") as f:
+                    f.write(data)
+            return path
+
+        # A directory link the walk wouldn't enter, and a file name holding a newline.
+        linked = crate_tree("linked", {"Cargo.toml": b"[package]\n", "src/lib.rs": b"// fine\n"})
+        crate_tree("outside", {"x.rs": b"// M68\n"})
+        os.symlink(os.path.join(tmp, "outside"), os.path.join(linked, "src", "more"))
+        try:
+            hits = scan_archive(linked, "backroom", allow)
+            failures.append(f"an archive with a directory link was scanned: {hits}")
+        except Unscannable:
+            pass
+        newline = crate_tree("newline", {"Cargo.toml": b"[package]\n", "src/a\nb.rs": b"// M68\n"})
+        try:
+            hits = scan_archive(newline, "backroom", allow)
+        except Unscannable as e:
+            hits = e
+        if not (isinstance(hits, list) and any("M68" in h for h in hits)):
+            failures.append(f"a file name with a newline wasn't scanned: {hits!r}")
+        # The repository: a font that isn't UTF-8 is skipped, a source file that isn't is an error.
+        for name, rel, expected in (("font", "ui/src/fonts/x.woff2", list), ("source", "ui/src/x.ts", Unscannable)):
+            repo = crate_tree(name, {rel: b"\xff\xfe\x00 not text"})
+            subprocess.run(["git", "-C", repo, "init", "-q"], check=True)
+            subprocess.run(["git", "-C", repo, "add", "-A"], check=True)
+            try:
+                result = scan_repo(repo, allow, strict_allow=False)
+            except Unscannable as e:
+                result = e
+            if not isinstance(result, expected):
+                failures.append(f"a non-UTF-8 {rel}: {result!r}")
+        # Empty stems are published files too.
+        stems = crate_tree("stems", {"Cargo.toml": b"[package]\n", **{rel: b"// M68\n" for rel in (
+            "src/.rs", "migrations/.rs", "docs/.md", "dist/kit/.d.ts")}})
+        found = sorted({h.split(":")[0] for h in scan_archive(stems, "backroom", allow)})
+        if found != ["backroom/dist/kit/.d.ts", "backroom/docs/.md", "backroom/migrations/.rs", "backroom/src/.rs"]:
+            failures.append(f"empty stems: {found}")
+        # An archive root that is a link is refused, like a link inside one.
+        root_link = os.path.join(tmp, "root-link")
+        os.symlink(stems, root_link)
+        try:
+            scan_archive(root_link, "backroom", allow)
+            failures.append("an archive root link was scanned")
+        except Unscannable:
+            pass
+        # The allowlist's path is the whole path: a final newline in a file name isn't `sql.rs`.
+        named = crate_tree("named", {"crates/backroom/src/relations/sql.rs\n": b"// alloc(R1)\n"})
+        subprocess.run(["git", "-C", named, "init", "-q"], check=True)
+        subprocess.run(["git", "-C", named, "add", "-A"], check=True)
+        if not scan_repo(named, allow, strict_allow=False):
+            failures.append("the allowlist applied to sql.rs with a final newline")
+        # The test trees and the public scripts are scanned: a citation in a Rust test, in an SPA
+        # test's title, and wrapped over two `#` lines of an extensionless shell script (read as
+        # shell for its `#!` line) is found, and a spreadsheet fixture is skipped.
+        trees = crate_tree("trees", {
+            "crates/backroom/tests/it/x.rs": b"// M69: planted\n",
+            "ui/test/spa/x.mjs": b"test('M69: planted', () => {})\n",
+            "scripts/upgrade-test": b"#!/usr/bin/env bash\n# the same text\n# review\n# finding 14 says\nexit 0\n",
+            "crates/backroom/tests/it/fixtures/x.xlsx": b"PK\x03\x04\xff\xfe not text",
+        })
+        subprocess.run(["git", "-C", trees, "init", "-q"], check=True)
+        subprocess.run(["git", "-C", trees, "add", "-A"], check=True)
+        try:
+            found = sorted({h.split(":")[0] for h in scan_repo(trees, allow, strict_allow=False)})
+        except Unscannable as e:
+            found = e
+        if found != ["crates/backroom/tests/it/x.rs", "scripts/upgrade-test", "ui/test/spa/x.mjs"]:
+            failures.append(f"the test trees and scripts: {found!r}")
+        # A script named Python by its `#!` line is lexed as Python, so a string it never closes is
+        # an error, as in a `.py` file.
+        script = "#!/usr/bin/env -S python3 -I\nx = \"\"\"abc\n"
+        try:
+            hits = scan_text("authoring-check", "-", "scripts/authoring-check", script, allow_entries)
+            failures.append(f"an unterminated string in a Python script was scanned: {hits!r}")
+        except Unscannable:
+            pass
+        # A shell expansion isn't a comment, so the text after it doesn't join the comment below
+        # into a citation (`review` + `finding 14`); a citation after a quote that spans lines is
+        # found; a `//` citation wrapped under a Node `#!` line is found.
+        for rel, script, cited in (
+            ("scripts/x", "#!/bin/bash\nn=$# review\n# finding 14 says\n", False),
+            ("scripts/x", "#!/bin/bash\nawk '\n  /^ok .* # SKIP/ { print }\n  ' \"$log\" # review\n# finding 14 says\n", True),
+            ("scripts/x", "#!/usr/bin/env node\n// the same text\n// review\n// finding 14 says\n", True),
+        ):
+            try:
+                if bool(scan_text("x", "-", rel, script, allow_entries)) != cited:
+                    failures.append(f"{'missed' if cited else 'rejected'}: {script!r}")
+            except Unscannable as e:
+                failures.append(f"{script!r}: {e}")
+        # A shipped allowlist entry exempts the text it names, in that crate's file only.
+        shipped = load_allow(ALLOW)
+        alias = 'pub(crate) const R1: &str = "a";\n'
+        hits = scan_text("sql.rs", "backroom", "src/relations/sql.rs", f"{alias}{alias}// R2 says so\n", shipped)
+        if sorted({tuple(h.split(":")[1:3]) for h in hits}) != [("3", " `R2`")]:
+            failures.append(f"the relations/sql.rs entry: {hits}")
+        for crate, rel in (("backroom-macros", "src/relations/sql.rs"), ("backroom", "src/relations/plan.rs")):
+            if not scan_text(rel, crate, rel, alias, shipped):
+                failures.append(f"the relations/sql.rs entry leaked to {crate}'s {rel}")
+    for f in failures:
+        print(f"hygiene-check self-test: {f}")
+    cases = len(REJECT) + len(ACCEPT) + len(UNSCANNABLE) + len(LEXED) + len(ISOLATED) + len(CASED) + len(UNCASED) \
+        + 5 + len(closed) + 7 + 4 + 4
+    print(f"hygiene-check self-test: {cases} cases, {len(failures)} failed")
+    return 1 if failures else 0
+
+
+def main(argv):
+    if argv == ["--self-test"]:
+        return self_test()
+    try:
+        if len(argv) == 3 and argv[0] == "--archive":
+            hits = scan_archive(argv[1], argv[2], ALLOW)
+        elif not argv:
+            hits = scan_repo(ROOT, ALLOW)
+        else:
+            print(__doc__, file=sys.stderr)
+            return 2
+    except Unscannable as e:
+        print(f"hygiene-check: {e}", file=sys.stderr)
+        return 2
+    for h in hits:
+        print(h)
+    print(f"hygiene-check: {len(hits)} problem(s)")
+    return 1 if hits else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

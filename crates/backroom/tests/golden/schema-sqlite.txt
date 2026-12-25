@@ -1,0 +1,338 @@
+backroom_action_keys
+  action_name varchar not null
+  actor_id varchar not null
+  actor_kind varchar not null
+  claim_id varchar null
+  created_at datetime not null
+  created_record_id TEXT null
+  finished_at datetime null
+  idempotency_key varchar not null
+  on_behalf_of varchar null
+  panel varchar not null default 'main'
+  receipt varchar not null
+  request_hash varchar not null
+  resource_slug varchar not null
+  reveal_label varchar null
+  state varchar null
+  tenant varchar null
+  primary (panel, actor_kind, actor_id, resource_slug, action_name, idempotency_key)
+backroom_actor_tenants
+  actor_id varchar not null
+  actor_kind varchar not null
+  created_at datetime not null
+  panel varchar not null default 'main'
+  tenant varchar null
+  primary (panel, actor_kind, actor_id)
+backroom_approvals
+  action_name varchar not null
+  approved_by_id varchar null
+  approver_roles TEXT not null
+  confirm_by_id varchar null
+  contract_json TEXT null
+  created_at datetime not null
+  decided_at datetime null
+  decision_reason TEXT null
+  diff_preview TEXT null
+  expires_at datetime not null
+  id varchar not null
+  idempotency_key varchar not null
+  input TEXT not null
+  locale TEXT null
+  on_behalf_of varchar null
+  panel varchar not null default 'main'
+  request_hash varchar not null
+  request_reason TEXT null
+  requested_by_id varchar not null
+  requested_by_kind varchar not null
+  requested_roles TEXT not null
+  requested_token_id varchar null
+  resource_slug varchar not null
+  result TEXT null
+  run_id varchar null
+  side_effect varchar not null
+  status varchar not null
+  surface varchar null
+  target_etag varchar not null
+  target_hashes_json TEXT null
+  target_ids TEXT not null
+  target_query TEXT null
+  tenant varchar null
+  trace_id varchar null
+  index idx_backroom_approvals_confirm_by_status (confirm_by_id, status)
+  index idx_backroom_approvals_newest (created_at, id)
+  index idx_backroom_approvals_on_behalf_of_status (on_behalf_of, status)
+  index idx_backroom_approvals_status_exp (status, expires_at)
+  index idx_backroom_approvals_tenant_status (tenant, status)
+  primary (id)
+  unique uq_backroom_approvals_panel_resource_key (panel, requested_by_kind, requested_by_id, resource_slug, action_name, idempotency_key)
+backroom_artifacts
+  action_name varchar not null
+  created_at datetime not null
+  expires_at datetime not null
+  id varchar not null
+  impersonation_id varchar null
+  panel varchar not null
+  requested_by_id varchar not null
+  requested_by_kind varchar not null
+  resource_slug varchar not null
+  side_effect varchar not null
+  target_ids_json TEXT not null
+  tenant varchar null
+  index idx_backroom_artifacts_expires (expires_at)
+  primary (id)
+backroom_audit_logs
+  access_mode varchar null
+  action_name varchar null
+  actor_id varchar not null
+  actor_kind varchar not null
+  after TEXT null
+  approved_by_id varchar null
+  before TEXT null
+  created_at datetime not null
+  event varchar not null
+  id varchar not null
+  impersonator_id varchar null
+  on_behalf_of varchar null
+  outcome varchar not null
+  panel varchar not null default 'main'
+  record_id varchar null
+  requested_by_id varchar null
+  requested_by_kind varchar null
+  resource_slug varchar null
+  subject_id varchar null
+  subject_title varchar null
+  surface varchar not null
+  token_id varchar null
+  trace_id varchar not null
+  index idx_backroom_audit_logs_actor_newest (actor_id, created_at, id)
+  index idx_backroom_audit_logs_impersonator (impersonator_id)
+  index idx_backroom_audit_logs_newest (created_at, id)
+  index idx_backroom_audit_logs_on_behalf_of (on_behalf_of)
+  index idx_backroom_audit_logs_resource_newest (resource_slug, created_at, id)
+  index idx_backroom_audit_resource (resource_slug, record_id)
+  index idx_backroom_audit_subject (resource_slug, subject_id)
+  primary (id)
+backroom_impersonations
+  end_reason varchar null
+  ended_at datetime null
+  expires_at datetime not null
+  id varchar not null
+  impersonator_id varchar not null
+  live_key varchar null
+  login_id varchar not null
+  panel varchar not null
+  session_hash varchar not null
+  source_panel varchar null
+  started_at datetime not null
+  target_id varchar not null
+  target_key varchar not null
+  target_tenant varchar null
+  tenant varchar null
+  writes tinyint(1) not null default 0
+  index idx_backroom_impersonations_expiry (expires_at)
+  index idx_backroom_impersonations_session (session_hash)
+  primary (id)
+  unique uq_backroom_impersonations_live (live_key)
+backroom_notification_reads
+  actor_id varchar not null
+  actor_kind varchar not null
+  batch varchar null
+  notification_id varchar not null
+  read_at datetime not null
+  primary (actor_kind, actor_id, notification_id)
+backroom_notification_recipients
+  created_at datetime not null
+  kind varchar not null
+  notification_id varchar not null
+  value varchar not null
+  primary (kind, value, created_at, notification_id)
+backroom_notifications
+  approval_id varchar null
+  body TEXT null
+  body_i18n TEXT null
+  created_at datetime not null
+  dedupe_key varchar null
+  id varchar not null
+  link_json TEXT null
+  panel varchar not null default 'main'
+  run_id varchar null
+  sender_id varchar null
+  sender_kind varchar null
+  tenant varchar null
+  title varchar not null
+  title_i18n TEXT null
+  tone varchar not null
+  trace_id varchar not null
+  index idx_backroom_notifications_approval (approval_id)
+  index idx_backroom_notifications_run (run_id)
+  primary (id)
+  unique uq_backroom_notifications_dedupe (dedupe_key)
+backroom_oauth_clients
+  auth_method varchar not null
+  created_at datetime not null
+  id varchar not null
+  last_used_at datetime null
+  name varchar not null
+  panel varchar not null default 'main'
+  redirect_uris_json TEXT not null
+  secret_hash varchar null
+  source varchar null
+  index idx_backroom_oauth_clients_used (last_used_at)
+  primary (id)
+backroom_oauth_flows
+  access_mode varchar null
+  client_id varchar null
+  code_challenge varchar null
+  consumed_at datetime null
+  created_at datetime not null
+  expires_at datetime not null
+  id varchar not null
+  kind varchar not null
+  label varchar null
+  owner_id varchar null
+  panel varchar not null default 'main'
+  redirect_uri TEXT null
+  resource varchar null
+  secret_hash varchar not null
+  target_json TEXT null
+  token_id varchar null
+  ttl_seconds INTEGER null
+  index idx_backroom_oauth_flows_client (client_id)
+  index idx_backroom_oauth_flows_expiry (expires_at)
+  primary (id)
+  unique uq_backroom_oauth_flows_secret (secret_hash)
+backroom_quotas
+  actor_id varchar not null
+  actor_kind varchar not null
+  count INTEGER not null
+  name varchar not null
+  panel varchar not null default 'main'
+  window_start INTEGER not null
+  primary (panel, actor_kind, actor_id, name, window_start)
+backroom_runs
+  action_name varchar not null
+  approval_id varchar null
+  approved_at datetime null
+  approved_by_id varchar null
+  approved_by_kind varchar null
+  approved_target_etag varchar null
+  approver_roles_json TEXT null
+  attempt INTEGER not null default 0
+  cancel_requested_at datetime null
+  cancel_requested_by_id varchar null
+  cancel_requested_by_kind varchar null
+  contract_json TEXT null
+  dispatch_seq INTEGER not null default 1
+  dispatched_at datetime not null
+  error_json TEXT null
+  finished_at datetime null
+  grant_kind varchar not null default 'none'
+  heartbeat_at datetime null
+  id varchar not null
+  idempotency_key varchar not null
+  input_json TEXT not null
+  locale TEXT null
+  matched_count INTEGER null
+  note varchar null
+  on_behalf_of varchar null
+  outcomes_json TEXT null
+  panel varchar not null default 'main'
+  progress_done INTEGER not null default 0
+  progress_failed INTEGER not null default 0
+  progress_skipped INTEGER not null default 0
+  progress_total INTEGER null
+  queue_connection varchar null
+  queue_name varchar null
+  queued_at datetime not null
+  request_hash varchar not null
+  requested_by_id varchar not null
+  requested_by_kind varchar not null
+  requested_roles_json TEXT not null
+  requested_token_id varchar null
+  resource_slug varchar not null
+  result_json TEXT null
+  side_effect varchar not null
+  start_by datetime not null
+  started_at datetime null
+  status varchar not null
+  surface varchar not null
+  target_hashes_json TEXT null
+  target_ids_json TEXT not null
+  target_query_json TEXT null
+  tenant varchar null
+  timeout_seconds INTEGER not null
+  trace_id varchar not null
+  index idx_backroom_runs_approval (approval_id)
+  index idx_backroom_runs_newest (queued_at, id)
+  index idx_backroom_runs_on_behalf_of (on_behalf_of)
+  index idx_backroom_runs_requester (requested_by_kind, requested_by_id, status)
+  index idx_backroom_runs_status (status, dispatched_at)
+  index idx_backroom_runs_tenant_status (tenant, status)
+  primary (id)
+  unique uq_backroom_runs_panel_request (panel, requested_by_kind, requested_by_id, resource_slug, action_name, idempotency_key)
+backroom_tokens
+  access_mode varchar not null default 'full'
+  actor_id varchar not null
+  actor_kind varchar not null
+  claims_json TEXT null
+  created_at datetime not null
+  created_by_id varchar not null
+  expires_at datetime null
+  id varchar not null
+  last_used_at datetime null
+  name varchar not null
+  oauth_client_id varchar null
+  oauth_resource varchar null
+  on_behalf_of varchar null
+  panel varchar not null default 'main'
+  read_only tinyint(1) not null default 0
+  revoked_at datetime null
+  roles TEXT not null
+  token_hash varchar not null
+  token_prefix varchar not null
+  tripped_at datetime null
+  tripped_mode varchar null
+  tripped_reason varchar null
+  tripped_trace varchar null
+  index idx_backroom_tokens_oauth_client (oauth_client_id)
+  index idx_backroom_tokens_on_behalf_of (on_behalf_of)
+  primary (id)
+  unique backroom_tokens_token_hash_unique (token_hash)
+backroom_uploads
+  actor_id varchar not null
+  actor_kind varchar not null
+  attached_at datetime null
+  claim INTEGER not null default 0
+  claimed_at datetime null
+  client_name varchar not null
+  content_type varchar not null
+  created_at datetime not null
+  deadline datetime not null
+  destination varchar not null
+  disk varchar not null
+  id varchar not null
+  impersonation_id varchar null
+  object_hash varchar not null
+  object_key varchar not null
+  panel varchar not null default 'main'
+  parent varchar not null
+  purge_after datetime null
+  purpose varchar not null default 'field'
+  record_key varchar null
+  resource varchar not null
+  size INTEGER not null
+  status varchar not null
+  target varchar not null
+  tenant varchar null
+  token_hash varchar not null
+  tombstone tinyint(1) not null default 0
+  index idx_backroom_uploads_artifacts_due (purpose, status, deadline)
+  index idx_backroom_uploads_due (disk, destination, status, deadline)
+  index idx_backroom_uploads_inputs_due (purpose, status, purge_after)
+  index idx_backroom_uploads_prefix (status, resource, target, parent)
+  index idx_backroom_uploads_purpose (record_key, purpose, status)
+  index idx_backroom_uploads_record (resource, target, record_key)
+  index idx_backroom_uploads_tombstones (tombstone, claimed_at)
+  primary (id)
+  unique uq_backroom_uploads_object (object_hash)
+  unique uq_backroom_uploads_token (token_hash)

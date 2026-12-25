@@ -1,0 +1,11 @@
+/target
+**/node_modules
+.playwright-cli/
+.DS_Store
+# The crate's projection of the UI distribution (`ui/scripts/dist.mjs`): produced by
+# `npm run build` and in CI, shipped via the crate `include`, never committed.
+/crates/backroom/dist/*
+!/crates/backroom/dist/.gitkeep
+/crates/backroom/dist-compressed/*
+!/crates/backroom/dist-compressed/.gitkeep
+__pycache__/

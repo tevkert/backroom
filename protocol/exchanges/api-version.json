@@ -1,0 +1,56 @@
+{
+  "name": "api-version",
+  "about": "The previous API version's mount answers `404 api_version` for any path, naming the current mount's path in `error.params.base`, so an old client learns why rather than meeting a plain `404`, and where the API went.",
+  "mounts": [
+    "bearer",
+    "session"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "label": "previous",
+      "request": {
+        "method": "GET",
+        "path": "{previous_api}/resources/{resource}"
+      },
+      "reply": {
+        "status": 404
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "api_version"
+        },
+        {
+          "at": "/error/params/base",
+          "is": "{api}"
+        }
+      ]
+    },
+    {
+      "label": "previous-schema",
+      "request": {
+        "method": "GET",
+        "path": "{previous_api}/schema"
+      },
+      "reply": {
+        "status": 404
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "api_version"
+        },
+        {
+          "at": "/error/params/base",
+          "is": "{api}"
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Treats it as an expired page and never retries: the page was built for another version.",
+    "cli": "Moves to `error.params.base` on the same origin and sends the request again, once; it runs nothing on the old mount.",
+    "agents": "Read the error's code."
+  }
+}

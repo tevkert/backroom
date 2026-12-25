@@ -1,0 +1,39 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "actor": {
+      "access_mode": "full",
+      "id": "service:ops-dashboard",
+      "kind": "service",
+      "on_behalf_of": null,
+      "read_only": false,
+      "roles": [
+        "ops"
+      ]
+    },
+    "guardrails": {
+      "budgets": [],
+      "tripped": null
+    },
+    "limits": {
+      "max_per_page": 100,
+      "max_targets": 100,
+      "per_resource": [
+        "totals.cap",
+        "export_limit"
+      ],
+      "search_max_limit": 10
+    },
+    "token": {
+      "expires_at": null,
+      "id": "<uuid>",
+      "name": "service:ops-dashboard golden"
+    }
+  }
+}

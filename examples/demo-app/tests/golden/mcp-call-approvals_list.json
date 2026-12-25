@@ -1,0 +1,105 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "data": [
+      {
+        "action_description": "Publishes the selected articles.",
+        "action_label": "Publish",
+        "action_name": "publish",
+        "approved_by_id": null,
+        "approver_roles": [
+          "admin"
+        ],
+        "can_withdraw": true,
+        "changed_since": null,
+        "confirm_by_id": null,
+        "created_at": "<time>",
+        "decided_at": null,
+        "decided_by_id": null,
+        "decision": {
+          "can_decide": false,
+          "reason": "Only people can decide.",
+          "reason_code": "not_human"
+        },
+        "decision_kind": null,
+        "decision_reason": null,
+        "diff_preview": {
+          "changes": [
+            {
+              "fields": {
+                "status": {
+                  "after": "published",
+                  "before": "draft"
+                }
+              },
+              "id": "5"
+            }
+          ],
+          "changes_columns": [
+            "status"
+          ],
+          "input": {},
+          "targets": [
+            {
+              "author_id": 5,
+              "body": "Wren's draft.",
+              "created_at": "<time>",
+              "featured_since": null,
+              "id": 5,
+              "last_edited_by": null,
+              "published_at": null,
+              "review_note": null,
+              "seo": null,
+              "slug": "notes-on-owner-scopes",
+              "status": "draft",
+              "title": "Notes on owner scopes",
+              "updated_at": "<time>"
+            }
+          ]
+        },
+        "expires_at": "<time>",
+        "id": "<uuid>",
+        "idempotency_key": "<uuid>",
+        "input": {},
+        "matched_count": null,
+        "on_behalf_of": null,
+        "provenance": {
+          "surface": "mcp",
+          "token_name": "agent:moderator-agent golden",
+          "trace_id": "<trace_id-0>"
+        },
+        "rejected": [],
+        "request_reason": null,
+        "requested_by_id": "agent:moderator-agent",
+        "requested_by_kind": "agent",
+        "requested_roles": [
+          "moderator"
+        ],
+        "requested_token_id": "<uuid>",
+        "resource_slug": "articles",
+        "result": null,
+        "result_withheld": false,
+        "run": null,
+        "run_id": null,
+        "side_effect": "mutating",
+        "skips": [],
+        "status": "pending",
+        "surface": "mcp",
+        "target_count": 1,
+        "target_ids": [
+          "5"
+        ],
+        "target_ids_truncated": false,
+        "target_query": null,
+        "target_query_hidden": false,
+        "trace_id": "<trace_id-0>"
+      }
+    ]
+  }
+}

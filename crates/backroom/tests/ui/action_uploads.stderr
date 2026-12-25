@@ -1,0 +1,35 @@
+error: `scan` declares its upload twice: in `uploads(..)` and in `#[input(upload = ..)]`
+  --> tests/ui/action_uploads.rs:20:55
+   |
+20 |     #[input(upload = ActionUpload::new(Accept::PDF))] scan: Upload,
+   |                                                       ^^^^
+
+error: `uploads` names properties of the action's input, and this action takes no input (`NoInput`): add an input struct or `#[input]` parameters
+  --> tests/ui/action_uploads.rs:27:46
+   |
+27 | #[backroom::action(mutating, roles("admin"), uploads(archive = ActionUpload::new(Accept::ZIP)))]
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: an action that `reveals` a secret can't take uploads: remove `reveals` or `uploads(..)`
+  --> tests/ui/action_uploads.rs:34:46
+   |
+34 | #[backroom::action(mutating, roles("admin"), reveals, uploads(archive = ActionUpload::new(Accept::ZIP)))]
+   |                                              ^^^^^^^
+
+error: an action that `reveals` a secret can't take uploads: remove `reveals` or the upload
+  --> tests/ui/action_uploads.rs:41:46
+   |
+41 | #[backroom::action(mutating, roles("admin"), reveals)]
+   |                                              ^^^^^^^
+
+error: there's no `#[input]` parameter `scans`
+  --> tests/ui/action_uploads.rs:51:54
+   |
+51 | #[backroom::action(mutating, roles("admin"), uploads(scans = ActionUpload::new(Accept::PDF)))]
+   |                                                      ^^^^^
+
+error: `#[input]` goes on the action's inputs, not on the context, the targets, `Progress` or `CallKey`
+  --> tests/ui/action_uploads.rs:60:5
+   |
+60 |     #[input(upload = ActionUpload::new(Accept::PDF))] targets: Targets<Article>,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

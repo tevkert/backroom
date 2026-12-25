@@ -1,0 +1,8 @@
+sample crate docs=abb3692077c54faf
+sample::Globbed struct b7c763659f44cdb4
+sample::Renamed struct 5d535fe4e3fb6b41
+sample::Tone enum e4de95132eca551f
+sample::helper function ccf1506a20f6f21d
+sample::shapes module docs=99f7a1bb34e2581e
+sample::shapes::Gadget struct 5d535fe4e3fb6b41
+sample::shapes::Pair struct ee32a4c01a89b6a3

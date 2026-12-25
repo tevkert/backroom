@@ -1,0 +1,43 @@
+[package]
+name = "backroom-order-ops"
+description = "Order Operations: a runnable backroom app where sales, dispatch and supervisors compose, move and approve orders."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "order_ops"
+path = "src/lib.rs"
+
+[[bin]]
+name = "order-ops"
+path = "src/main.rs"
+
+[features]
+# The frozen extension modules under `compat/` and the legacy field elements, for the
+# compatibility checks (`ORDER_OPS_EXTENSIONS=frozen`). Off in a normal build.
+compat = []
+
+[dependencies]
+# Only what any application enables: no `testing` and no `wire-contract` (a test checks this).
+backroom = { path = "../../crates/backroom", features = ["database-sqlite", "database-postgres", "database-mysql"] }
+laravel-rust = { workspace = true, features = ["database-sqlite", "database-postgres", "database-mysql"] }
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+# The wire contract check on every admin API reply, and backroom's test helpers.
+backroom-test-support = { path = "../../crates/backroom-test-support" }
+backroom = { path = "../../crates/backroom", features = ["testing"] }
+toml = "1.2"
+tokio.workspace = true
+
+[lints]
+workspace = true

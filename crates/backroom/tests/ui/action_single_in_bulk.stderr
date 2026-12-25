@@ -1,0 +1,5 @@
+error: a single-record action can't show in the bulk bar
+  --> tests/ui/action_single_in_bulk.rs:12:47
+   |
+12 | #[backroom::action(read_only, roles("admin"), show(bulk))]
+   |                                               ^^^^^^^^^^

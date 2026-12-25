@@ -1,0 +1,2 @@
+# The breaks since COMPAT_BASELINE that are meant, as scripts/compat words them. Each has its entry
+# in docs/upgrade.md. Empty this when the baseline moves.

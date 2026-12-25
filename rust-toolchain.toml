@@ -1,0 +1,8 @@
+# One compiler for every build of this repository, CI included: the compile-fail tests compare
+# the compiler's exact messages, which change between releases and quote the standard
+# library only where `rust-src` is installed. Moving it: change `channel`, then run
+# `TRYBUILD=overwrite cargo test -p backroom --test compile_fail` and read the `.stderr` diffs.
+[toolchain]
+channel = "1.100.0"
+components = ["clippy", "rustfmt", "rust-src"]
+profile = "minimal"

@@ -1,0 +1,86 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    },
+    {
+      "text": "Open in panel: http://localhost/admin/resources/articles?filter[status][eq]=draft",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "data": [
+      {
+        "author_email": "wren@example.com",
+        "author_id": 5,
+        "body": "Wren's draft.",
+        "created_at": "<time>",
+        "featured_since": null,
+        "id": 5,
+        "last_edited_by": null,
+        "published_at": null,
+        "review_note": null,
+        "seo": null,
+        "slug": "notes-on-owner-scopes",
+        "status": "draft",
+        "tags": [],
+        "title": "Notes on owner scopes",
+        "updated_at": "<time>"
+      },
+      {
+        "author_email": "wren@example.com",
+        "author_id": 5,
+        "body": "Wren's draft.",
+        "created_at": "<time>",
+        "featured_since": null,
+        "id": 4,
+        "last_edited_by": null,
+        "published_at": null,
+        "review_note": null,
+        "seo": null,
+        "slug": "a-writers-first-draft",
+        "status": "draft",
+        "tags": [],
+        "title": "A writer's first draft",
+        "updated_at": "<time>"
+      },
+      {
+        "author_email": "admin@example.com",
+        "author_id": 1,
+        "body": "Our first post.",
+        "created_at": "<time>",
+        "featured_since": null,
+        "id": 1,
+        "last_edited_by": null,
+        "published_at": null,
+        "review_note": null,
+        "seo": null,
+        "slug": "hello-backroom",
+        "status": "draft",
+        "tags": [],
+        "title": "Hello, backroom",
+        "updated_at": "<time>"
+      }
+    ],
+    "has_more": false,
+    "has_more_exact": true,
+    "labels": {
+      "author_id": {
+        "1": "Ada Admin",
+        "5": "Wren Writer"
+      }
+    },
+    "page": 1,
+    "panel_url": "http://localhost/admin/resources/articles?filter[status][eq]=draft",
+    "per_page": 25,
+    "total": 3,
+    "total_exact": true,
+    "versions": {
+      "1": "<version-0>",
+      "4": "<version-1>",
+      "5": "<version-2>"
+    }
+  }
+}

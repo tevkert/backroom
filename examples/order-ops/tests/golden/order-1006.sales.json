@@ -1,0 +1,37 @@
+{
+  "data": {
+    "id": 1,
+    "seq": 1006,
+    "number": "OP-1006",
+    "customer": "Delta Hardware",
+    "reference": null,
+    "product_id": 1,
+    "quantity": 2,
+    "warehouse": "rtm",
+    "status": "confirmed",
+    "placed_on": "2026-11-13",
+    "total_cents": 39800,
+    "delivery_note": {
+      "name": "delivery-note-OP-1006.png",
+      "type": "image/png",
+      "size": 336,
+      "version": "f1"
+    },
+    "notes": null,
+    "created_at": "2026-12-01T00:00:00Z",
+    "updated_at": "2026-12-01T00:00:00Z"
+  },
+  "labels": {
+    "product_id": {
+      "1": "Label printer"
+    }
+  },
+  "version": "v1",
+  "actions": {},
+  "inline": {
+    "lines": {
+      "rows": [],
+      "version": "v2"
+    }
+  }
+}

@@ -1,0 +1,206 @@
+# Kernel error literals not keyed yet (developer, agent-only or app-config messages).
+# The list may only shrink; `i18n::tests::plain_error_literals_only_shrink` keeps it exact.
+acting.rs: A JSON object is required.
+acting.rs: The action is waiting for approval ({}).
+acting.rs: The action ran at once; it isn't waiting for approval.
+acting.rs: The action ran at once; it wasn't queued.
+acting.rs: The action was queued as run {}.
+acting.rs: The action was queued as run {}; it isn't waiting for approval.
+action.rs: A CallKey is only available while the kernel runs an action.
+action.rs: Give exactly one record.
+action.rs: Invalid input: {error}
+action.rs: Progress is only available while a queued action runs.
+action.rs: These targets weren't checked by an action run; load them through the kernel.
+approvals/authorize.rs: This action needs records to check its scope.
+approvals/checks.rs: Agents and services ask for approvals with a live token; mint one with PanelRuntime::mint.
+approvals/checks.rs: At most {cap} targets.
+approvals/checks.rs: More than {} records match; narrow the filter.
+approvals/checks.rs: None of the {} matching records can run: {}
+approvals/checks.rs: Only `@restore` on one record takes `if_trashed_at`.
+approvals/checks.rs: Send `target_ids` or `target_query`, not both.
+approvals/checks.rs: This action runs on the records you select; send `target_ids`.
+approvals/checks.rs: This action runs without records.
+approvals/checks.rs: This action shows a secret once; send an idempotency_key.
+approvals/checks.rs: `{duplicate}` is listed twice.
+approvals/decide.rs: Must be 1–128 characters.
+approvals/decide.rs: The request's query is no longer valid: {}
+approvals/decide.rs: The request's query is unreadable.
+approvals/decide.rs: target_modified: the targets changed after the request; ask for a new approval.
+approvals/query.rs: History holds executed, approved, rejected, failed, stale, expired, and withdrawn requests.
+approvals/query.rs: The waiting view has no status filter.
+approvals/submit.rs: Must be 1 to {MAX_OPTIONS_LIMIT}.
+approvals/targets.rs: This resource can't apply the run's query.
+approvals/types.rs: Invalid action request: {error}
+approvals/view.rs: Give `resource` with `record`.
+audit.rs: Give `resource` with `record`.
+assistant/stream.rs: Invalid prompt: {error}
+context.rs: Malformed JSON: {error}
+files/ingest.rs: No temporary file: {error}
+files/ingest.rs: The file must be {}.
+files/ingest.rs: The temporary file failed: {error}
+files/ingest.rs: Uploads can't run inside a database transaction.
+files/upload.rs: The file is larger than MCP carries inline.
+files/upload.rs: The file's data must be standard base64.
+filters/mod.rs: Give each field an object of operators.
+filters/mod.rs: Named filters take one value: `filter[{}]=…`.
+filters/mod.rs: This filter is on or absent.
+filters/mod.rs: This filter takes `true`.
+filters/mod.rs: You can't use view `{name}`.
+http/api.rs: A JSON object body is required.
+http/api.rs: Give one `version` of the record, or `*`.
+http/api.rs: Give one kind.
+http/api.rs: Invalid token request: {error}
+http/api.rs: Malformed filter.
+http/api.rs: Must be 1–128 characters.
+http/api.rs: Must be a positive integer.
+http/api.rs: Must be true or false.
+http/api.rs: Unknown status.
+http/api.rs: Unknown value `{item}`.
+http/api.rs: Use `csv` or `jsonl`.
+http/api.rs: Use `mine` or `visible`.
+http/api.rs: Use `waiting` or `history`.
+http/api.rs: Use `with` or `only`.
+http/api.rs: Use `with` to read a record in trash.
+http/api.rs: Use an RFC 3339 timestamp.
+inspect.rs: Unknown token.
+tools/call.rs: A record id is required.
+tools/call.rs: Action `{action}` has no computed options for `{input}`.
+tools/call.rs: Give `field`, or `action` and `input`, not both.
+tools/files.rs: Give `{ name, data }`.
+tools/call.rs: Give a list of record keys.
+tools/call.rs: Give an array of item ids.
+tools/call.rs: Give an array of widget ids.
+tools/call.rs: Give item ids as strings.
+tools/call.rs: Give the action with `input`.
+tools/call.rs: Give the changed fields as an object.
+tools/files.rs: Give the file's `data` (standard base64).
+tools/files.rs: Give the file's `name`.
+tools/call.rs: Give the input with `action`.
+tools/call.rs: Give the page's id.
+tools/call.rs: Give the resource.
+tools/call.rs: Give widget ids as strings.
+tools/call.rs: Invalid value.
+tools/call.rs: Keys are strings or integers.
+tools/call.rs: Must be 1 to {}.
+tools/call.rs: Must be a positive integer.
+tools/call.rs: Must be a record key.
+tools/call.rs: Must be a string.
+tools/call.rs: Must be an array of field names.
+tools/filters.rs: Must be an object of fields.
+tools/call.rs: Must be true or false.
+tools/call.rs: Name fields as strings.
+tools/call.rs: Name the relation.
+tools/call.rs: Required.
+tools/files.rs: The file's data must be standard base64.
+tools/call.rs: Unknown argument.
+tools/files.rs: Unknown member `{key}`.
+tools/call.rs: Unknown relation.
+tools/call.rs: Unknown status.
+tools/call.rs: Use `mine` or `visible`.
+tools/call.rs: Use `with` or `only`.
+tools/call.rs: Use a whole number of seconds from 0 to 25.
+metric/compute.rs: A trend needs a range.
+metric/compute.rs: The sum is too large to show exactly.
+metric/resolve.rs: This metric doesn't offer that range.
+metric/resolve.rs: Use `today`, `30d`, `mtd`, `qtd`, `ytd`, or `all`.
+model_store.rs: An opaque condition must declare the columns it reads.
+model_store.rs: Empty `in` lists are rejected.
+model_store.rs: Empty scope expressions are rejected.
+model_store.rs: Invalid input: {error}
+model_store.rs: Must be {expected}.
+model_store.rs: No searchable fields are available.
+model_store.rs: Ordered comparisons can't use null.
+model_store.rs: The sum is too large to show exactly.
+model_store.rs: This resource can't apply that filter.
+model_store.rs: This resource can't apply that keyset.
+model_store.rs: Unknown column `{name}`.
+model_store.rs: `in` lists can't hold null.
+model_store.rs: a UUID
+model_store.rs: a date and time with no zone
+model_store.rs: a decimal number
+model_store.rs: a finite number
+model_store.rs: a time (HH:MM[:SS])
+model_store.rs: an ISO-8601 date
+model_store.rs: an ISO-8601 date-time
+model_store.rs: an integer
+model_store.rs: true or false
+notify.rs: A bot's notice can link only a record or a list.
+notify.rs: A bot's notice goes to roles, not to people.
+notify.rs: A list link takes field comparisons only.
+notify.rs: A list link takes field comparisons, such as `{\"status\": {\"eq\": \"pending\"}}`.
+notify.rs: A recipient can't start or end with spaces.
+notify.rs: Each recipient is 1 to 128 characters.
+notify.rs: Give `{ resource, id }` or `{ resource, filters }`.
+notify.rs: Give a title of 1 to 200 characters.
+notify.rs: Give an array of roles.
+notify.rs: Give role names as strings.
+notify.rs: Must be a string.
+notify.rs: Required.
+notify.rs: Send it to at least one role or person.
+notify.rs: The body is at most 2,000 characters.
+notify.rs: Unknown field.
+notify.rs: Unknown notice.
+notify.rs: Use a number from 1 to 50.
+notify.rs: Use neutral, positive, info, warning, or critical.
+notify.rs: link_hidden
+notify.rs: not_a_bot
+notify.rs: not_allowed
+notify.rs: read_only
+notify.rs: role_not_allowed
+record_widget.rs: Give at least one widget id.
+record_widget.rs: No selected widget offers that range.
+record_widget.rs: This item doesn't offer that range.
+record_widget.rs: This item has no ranges.
+relations/options.rs: You can't read this relation's options.
+relations/pivots.rs: `{}` isn't available yet: its table isn't ready. Run the migrations, then retry.
+relations/plan.rs: This resource can't apply that filter.
+relations/plan.rs: This resource can't serve relation fields.
+relations/read.rs: This resource can't apply that filter.
+relations/read.rs: You can't sort by `{field}`.
+relations/route.rs: You can't read `{rel}`.
+relations/route.rs: You can't sort by `{name}`.
+relations/writable.rs: This resource can't apply that filter.
+runs/execute.rs: The run's query is no longer valid: {}
+runs/execute.rs: The run's query is unreadable.
+runs/execute.rs: The stored input is unreadable.
+runs/view.rs: Pages start at 1.
+runs/view.rs: Use 1 to 100.
+runs/view.rs: Use `active`, `done`, or a run status.
+schema/profile.rs: The input must be a JSON object.
+security/enforce/authorize.rs: This resource can't enforce row scopes.
+security/enforce/options.rs: You can't read this relation's options.
+security/enforce/options.rs: `{field}` is not a relation you can read.
+security/enforce/options.rs: `{field}` takes `purpose=display` only.
+security/enforce/project.rs: You can't {verb} by `{name}`.
+security/enforce/read.rs: This resource can't apply that {what}.
+security/enforce/validate.rs: Give an operator, such as `eq`.
+security/enforce/validate.rs: Invalid sort.
+security/enforce/validate.rs: Keys are integers or text.
+security/enforce/validate.rs: Name at least one field.
+security/enforce/validate.rs: Numbers must be finite.
+security/enforce/validate.rs: Operands are scalars (arrays only for `in`).
+security/enforce/validate.rs: This resource can't apply that {what}.
+security/enforce/validate.rs: You can't filter by a relation predicate.
+security/enforce/validate.rs: You can't filter by an opaque condition.
+security/enforce/validate.rs: You can't read `{name}`.
+security/enforce/validate.rs: You can't sort by `{}`.
+security/enforce/validate.rs: `contains` takes text.
+security/enforce/validate.rs: `in` takes a non-empty list.
+security/enforce/validate.rs: `null` takes true or false.
+security/enforce/validate.rs: `{op}` isn't available here; use one of: {}.
+security/enforce/validate.rs: `{op}` takes {min} to {max} keys of the related records.
+security/enforce/validate.rs: `{other}` isn't an operator.
+security/enforce/validate.rs: `{other}` isn't available here; use one of: {}.
+security/enforce/validate.rs: filter
+security/enforce/validate.rs: keyset
+security/enforce/validate.rs: search
+security/enforce/validate.rs: sort
+security/export.rs: This export has more than {} rows; narrow the filter.
+security/export.rs: This resource can't bound an export; ask an admin to raise your export limit.
+security/mod.rs: An opaque condition must declare the columns it reads.
+security/mod.rs: Empty `in` lists are rejected.
+security/mod.rs: Empty scope expressions are rejected.
+security/tokens.rs: An actor ID of 1–128 characters is required.
+security/tokens.rs: Human tokens may only be minted for yourself (or with `backroom:token`).
+security/tokens.rs: Must be 1–128 characters.
+security/tokens.rs: This idempotency_key is already in use.

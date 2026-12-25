@@ -1,0 +1,85 @@
+{
+  "name": "identity-changed",
+  "about": "Each session request names the identity its screen was built for in `X-Backroom-Identity` (or `?identity=` on a GET a browser loads). When that identity is no longer the session's, because an impersonation started or ended elsewhere, the request is refused before it runs.",
+  "mounts": [
+    "session"
+  ],
+  "setup": [
+    "an identity this session no longer has"
+  ],
+  "steps": [
+    {
+      "label": "schema",
+      "request": {
+        "method": "GET",
+        "path": "{api}/schema"
+      },
+      "reply": {
+        "status": 200
+      },
+      "capture": {
+        "identity": "/identity"
+      }
+    },
+    {
+      "label": "current",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}",
+        "headers": {
+          "X-Backroom-Identity": "{identity}"
+        }
+      },
+      "reply": {
+        "status": 200
+      }
+    },
+    {
+      "label": "ended",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}",
+        "headers": {
+          "X-Backroom-Identity": "{stale_identity}"
+        }
+      },
+      "reply": {
+        "status": 409
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "identity_changed"
+        },
+        {
+          "at": "/error/key",
+          "is": "error.identity_changed"
+        }
+      ]
+    },
+    {
+      "label": "ended-query",
+      "request": {
+        "method": "GET",
+        "path": "{api}/resources/{resource}?identity={stale_identity}"
+      },
+      "reply": {
+        "status": 409
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "identity_changed"
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Resets to the identity `/schema` reports and reloads the screen; a URL it hands to the browser carries `?identity=`.",
+    "cli": "Uses the bearer mount, which has no identities.",
+    "agents": "Use the bearer mount or MCP, which have no identities."
+  },
+  "unchecked": [
+    "cli"
+  ]
+}

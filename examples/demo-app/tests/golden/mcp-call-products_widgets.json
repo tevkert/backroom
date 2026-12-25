@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "text": "Product orders: 0\nProduct revenue: 0.00 EUR\nProduct stock: 2 entries",
+      "type": "text"
+    },
+    {
+      "text": "Open in panel: http://localhost/admin/resources/products/records/900",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "items": [
+      {
+        "cached": false,
+        "computed_at": "<time>",
+        "data": {
+          "compare": null,
+          "format": {
+            "decimals": 0,
+            "type": "number",
+            "unit": null
+          },
+          "kind": "value",
+          "label": null,
+          "polarity": "higher_is_better",
+          "spark": null,
+          "tone": null,
+          "value": 0
+        },
+        "id": "orders",
+        "kind": "widget",
+        "metric": null,
+        "range": null,
+        "ranges": [],
+        "resource": null,
+        "title": "Product orders"
+      },
+      {
+        "cached": false,
+        "computed_at": "<time>",
+        "data": {
+          "compare": null,
+          "format": {
+            "code": "EUR",
+            "minor_units": true,
+            "type": "currency"
+          },
+          "kind": "value",
+          "label": "Refunds excluded",
+          "polarity": "higher_is_better",
+          "spark": null,
+          "tone": null,
+          "value": 0
+        },
+        "id": "revenue",
+        "kind": "widget",
+        "metric": null,
+        "range": null,
+        "ranges": [],
+        "resource": null,
+        "title": "Product revenue"
+      },
+      {
+        "cached": false,
+        "computed_at": "<time>",
+        "data": {
+          "entries": [
+            {
+              "format": null,
+              "label": "In stock",
+              "tone": null,
+              "value": 4
+            },
+            {
+              "format": null,
+              "label": "On sale",
+              "tone": null,
+              "value": "No"
+            }
+          ],
+          "kind": "key_value"
+        },
+        "id": "stock",
+        "kind": "widget",
+        "metric": null,
+        "range": null,
+        "ranges": [],
+        "resource": null,
+        "title": "Product stock"
+      }
+    ],
+    "panel_url": "http://localhost/admin/resources/products/records/900"
+  }
+}

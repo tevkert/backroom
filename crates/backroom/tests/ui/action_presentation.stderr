@@ -1,0 +1,5 @@
+error: a `primary` action needs `detail` in `show(..)`
+  --> tests/ui/action_presentation.rs:12:58
+   |
+12 | #[backroom::action(read_only, roles("admin"), show(row), primary)]
+   |                                                          ^^^^^^^

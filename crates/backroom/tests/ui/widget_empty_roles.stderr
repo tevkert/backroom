@@ -1,0 +1,13 @@
+error: a widget nobody may see is a mistake; name at least one role
+ --> tests/ui/widget_empty_roles.rs:4:20
+  |
+4 | #[backroom::widget(roles())]
+  |                    ^^^^^^^
+
+warning: unused import: `backroom::prelude::*`
+ --> tests/ui/widget_empty_roles.rs:1:5
+  |
+1 | use backroom::prelude::*;
+  |     ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default

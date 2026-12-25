@@ -1,0 +1,17 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "changes": [],
+    "changes_hidden": 0,
+    "confirmation": true,
+    "op": "delete",
+    "status": "dry_run",
+    "trashes": false
+  }
+}

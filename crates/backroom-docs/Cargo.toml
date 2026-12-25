@@ -1,0 +1,57 @@
+[package]
+name = "backroom-docs"
+description = "Compiles the Rust blocks of backroom's README and packaged guides (see scripts/docs-check)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+build = "build.rs"
+
+# The guides call the reader's library `my_app` (`my_app::configure()` in the testing example).
+[lib]
+name = "my_app"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+# A second crate root for resource files that implement `ModelResource` for a model the library
+# already has one for (each crate root has its own copy of the models).
+[[example]]
+name = "doc_items_2"
+path = "examples/doc_items_2.rs"
+test = false
+
+# One exemption at a time (`BACKROOM_DOCS_TRY`), built only on request by `scripts/docs-check`.
+[[example]]
+name = "doc_try"
+path = "examples/doc_try.rs"
+test = false
+required-features = ["check-exemptions"]
+
+# Blocks with test functions: type-checked by `scripts/docs-check`, never run.
+[[test]]
+name = "doc_tests"
+path = "tests/doc_tests.rs"
+test = false
+harness = true
+
+[features]
+check-exemptions = []
+
+[dependencies]
+backroom = { path = "../backroom", features = ["database-sqlite", "ai"] }
+laravel-rust = { workspace = true, features = ["database-sqlite"] }
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+
+[build-dependencies]
+# The Markdown is read by a CommonMark parser, so a block is found exactly when it renders as one.
+pulldown-cmark = { version = "0.13", default-features = false }
+serde_json.workspace = true
+syn = { version = "2", features = ["full"] }
+toml = "1.2"
+
+[lints]
+workspace = true

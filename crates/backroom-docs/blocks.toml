@@ -1,0 +1,912 @@
+# Every Rust block of the README and the packaged guides, keyed by file, nearest heading and first
+# line: the context it compiles in (crates/backroom-docs/build.rs), or why it doesn't.
+
+[[block]]
+at = "crates/backroom/docs/lists.md"
+heading = "What a list shows and how it is searched"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Record pages, links and navigation"
+first = "BackroomPanel::new(\"demo\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Metrics in a resource file"
+first = "fn metrics() -> Metrics<Self> {"
+context = "resource"
+model = "Article"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Metrics in a resource file"
+first = "metrics!["
+context = "expr"
+type = "Metrics<Order>"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Metrics in a resource file"
+first = "Metric::trend(\"Daily revenue\", Order::placed_on)"
+context = "expr"
+type = "Metric<Order>"
+
+[[block]]
+at = "crates/backroom/docs/agents-and-cli.md"
+heading = "Guardrails for agents"
+first = "BackroomPanel::new(\"main\").guardrails(|g| {"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Owners, tenants, and claims"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Panel tenancy"
+first = "BackroomPanel::new(\"main\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Panel tenancy"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Project"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Stylesheets, banners, and the Approvals link"
+first = "BackroomPanel::new(\"demo\")"
+context = "panel"
+group = "banner"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Stylesheets, banners, and the Approvals link"
+first = "async fn notice(ctx: &AdminContext) -> backroom::Result<Option<backroom::Banner>> {"
+context = "items"
+group = "banner"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Top-bar navigation"
+first = "BackroomPanel::new(\"Customer portal\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Several panels"
+first = "providers.add(backroom::BackroomPanel::new(\"Ops\").discover(module_path!()));   // `main`, at /admin"
+context = "providers"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Several panels"
+first = "pub struct Support;"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "A headless panel"
+first = "providers.add("
+context = "providers"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "A customer portal next to the admin panel"
+first = "pub struct Portal;"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "A customer portal next to the admin panel"
+first = "providers.add("
+context = "providers"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "A customer portal next to the admin panel"
+first = ".impersonation::<User>(|i| i.auth_key(User::id).roles([\"admin\"]).target_panels([\"portal\"]))"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/forms.md"
+heading = "Forms: shapes, conditions, and layout"
+first = "#[model]"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/forms.md"
+heading = "Forms: shapes, conditions, and layout"
+first = "fn fields(f: &mut Fields<Self>) {"
+context = "resource"
+model = "Product"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Row buttons, one-click actions, and cells edited in place"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Article"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Row buttons, one-click actions, and cells edited in place"
+first = "fn fields(f: &mut Fields<Self>) {"
+context = "resource"
+model = "Tag"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Row buttons, one-click actions, and cells edited in place"
+first = "fn is_draft(_: &AdminContext, row: &Row) -> bool {"
+context = "items"
+module = "articles"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Row tones, groups, and totals"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Relative dates and column comparisons"
+first = "fn views() -> Views<Self> {"
+context = "resource"
+model = "Invoice"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Displays, hints, and configuration sugar"
+first = "fn fields(f: &mut Fields<Self>) {"
+context = "resource"
+model = "Product"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Widgets and the dashboard"
+first = "/// Revenue per day, refunds excluded."
+context = "items"
+group = "readme_widgets"
+module = "widgets"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Widgets and the dashboard"
+first = "BackroomPanel::new(\"demo\")"
+context = "panel"
+group = "readme_widgets"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Board filters, caching, and stats"
+first = ".dashboard(|d| d"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Scatter charts"
+first = "#[backroom::widget(roles(\"admin\", \"ops\"), reads(Product::name, Product::price, Product::stock), size(2, 2))]"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Reports"
+first = "#[backroom::widget(roles(\"admin\", \"ops\"), ranges(Days(30), Days(90)), max_rows = 90,"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Analytics: the panel's clock, hours, distinct counts, and text groups"
+first = "metrics!["
+context = "expr"
+type = "Metrics<PageView>"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Analytics: the panel's clock, hours, distinct counts, and text groups"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Order"
+group = "readme_widgets"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Analytics: the panel's clock, hours, distinct counts, and text groups"
+first = "#[backroom::widget(roles(\"admin\"), reads(Order::total_cents), stats = 2)]"
+context = "items"
+group = "readme_widgets"
+module = "widgets"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Explore (ad-hoc aggregates)"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/writes.md"
+heading = "Writes"
+first = "f.field(Article::status).default(ArticleStatus::Draft);                         // applied when a create omits it"
+context = "fields"
+model = "Article"
+
+[[block]]
+at = "crates/backroom/docs/writes.md"
+heading = "Where logic goes"
+first = "#[backroom::resource]"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/writes.md"
+heading = "Where logic goes"
+first = "async fn before_save(ctx: &AdminContext, save: &mut Save<'_, Self>) -> backroom::Result<()> {"
+context = "resource"
+model = "Invoice"
+
+[[block]]
+at = "crates/backroom/docs/relations.md"
+heading = "Relations"
+first = "// src/admin/orders.rs: a column of the related record, through one or two belongs-to columns"
+context = "fields"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/relations.md"
+heading = "Relations"
+first = "// src/admin/suppliers.rs: how many related rows the viewer can see, and a sum over them"
+context = "fields"
+model = "Supplier"
+
+[[block]]
+at = "crates/backroom/docs/relations.md"
+heading = "Relations"
+first = "// src/admin/articles.rs: many-to-many, by the method `#[model]` generates for `#[belongs_to_many] tags`"
+context = "fields"
+model = "Article"
+
+[[block]]
+at = "crates/backroom/docs/relations.md"
+heading = "Relations"
+first = "// src/admin/products.rs: the writable side of a pivot with data, as a tab with its join-row columns"
+context = "fields"
+model = "Product"
+imports = "crate::models::Placement"
+
+[[block]]
+at = "crates/backroom/docs/relations.md"
+heading = "Relations"
+first = "// src/admin/categories.rs: the other side, read-only, and a count narrowed by a clause"
+context = "fields"
+model = "Category"
+
+[[block]]
+at = "crates/backroom/docs/forms.md"
+heading = "Inline child rows"
+first = "// src/admin/orders.rs: an order's lines, in order, at most 20; the total is their sum"
+context = "fields"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/forms.md"
+heading = "Inline child rows"
+first = "async fn before_save(_ctx: &AdminContext, save: &mut Save<'_, Self>) -> backroom::Result<()> {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/forms.md"
+heading = "Inline child rows"
+first = "// src/admin/order_lines.rs: lines are listed and read on their own, written only on their order."
+context = "resource"
+model = "OrderLine"
+
+[[block]]
+at = "crates/backroom/docs/lists.md"
+heading = "Reordering lists"
+first = "// src/admin/categories.rs: the categories' own order, 1,024 apart."
+context = "resource"
+model = "Category"
+
+[[block]]
+at = "crates/backroom/docs/lists.md"
+heading = "Reordering lists"
+first = "o.reorderable(Chapter::position).within(Chapter::book_id);"
+context = "options"
+model = "Chapter"
+
+[[block]]
+at = "crates/backroom/docs/lists.md"
+heading = "Relation filters, options, tabs and eligibility"
+first = "// src/admin/products.rs"
+context = "resource"
+model = "Product"
+
+[[block]]
+at = "crates/backroom/docs/lists.md"
+heading = "Relation filters, options, tabs and eligibility"
+first = "// src/admin/orders.rs"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/lists.md"
+heading = "Relation filters, options, tabs and eligibility"
+first = "// Offer warehouses for the draft priority."
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/lists.md"
+heading = "Relation filters, options, tabs and eligibility"
+first = "BoardFilter::select(\"supplier\", \"Supplier\").options_with(supplier_choices).multiple()"
+context = "expr"
+type = "BoardFilter"
+
+[[block]]
+at = "crates/backroom/docs/relations.md"
+heading = "Through tabs"
+first = "// src/admin/users.rs: a customer's order lines, through their orders."
+context = "options"
+model = "User"
+
+[[block]]
+at = "crates/backroom/docs/files-and-imports.md"
+heading = "Action files"
+first = "#[backroom::action(mutating, roles(\"admin\"), standalone(Product), uploads(file = ActionUpload::new([Accept::text([\"csv\"]), Accept::ZIP]).max_size(5 * MiB)))]"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/files-and-imports.md"
+heading = "Artifacts"
+first = "let staged = ctx.stage_artifact(\"orders.xlsx\", backroom::files::XLSX_TYPE, bytes).await?; // or `stage_artifact_stream`"
+context = "async"
+inputs = "ctx: &AdminContext, bytes: Vec<u8>"
+return = "backroom::Result<ActionResponse>"
+
+[[block]]
+at = "crates/backroom/docs/files-and-imports.md"
+heading = "Imports"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Pages and settings"
+first = "BackroomPanel::new(\"shop\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Per-request record sections"
+first = "// The demo's \"My profile\": each person's own `users` row."
+context = "expr"
+type = "Page"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Per-request record sections"
+first = "// A tenant's own settings row, as a settings page."
+context = "expr"
+type = "Page"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Background Runs (`queued`)"
+first = "#[derive(Default, serde::Deserialize, schemars::JsonSchema)]"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "All matching, dry runs, and computed options"
+first = "#[backroom::action(mutating, roles(\"admin\"),"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Secrets (`reveals`)"
+first = "#[backroom::action(mutating, roles(\"admin\"), reveals, confirm = \"Rotate this supplier's portal key?\")]"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/notifications-and-languages.md"
+heading = "Notifications"
+first = "Notice::new(\"Import finished\")"
+context = "async"
+inputs = ""
+
+[[block]]
+at = "crates/backroom/docs/notifications-and-languages.md"
+heading = "Notifications"
+first = "BackroomPanel::new(\"admin\").on_approval(|event: ApprovalEvent| async move {"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/notifications-and-languages.md"
+heading = "Languages"
+first = "BackroomPanel::new(\"demo\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/panels-and-tenancy.md"
+heading = "Viewing as someone"
+first = "BackroomPanel::new(\"demo\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/kernel.md"
+heading = "Use the kernel from code"
+first = "let panel = backroom::panel().await?;"
+context = "async"
+inputs = "draft: Article"
+imports = "crate::articles::publish"
+
+[[block]]
+at = "crates/backroom/docs/kernel.md"
+heading = "Agent tools in-process"
+first = "let bot = panel.mint(Token::agent(\"digest\").role(\"editor\")).await?.acting;"
+context = "async"
+inputs = "panel: PanelRuntime"
+
+[[block]]
+at = "crates/backroom/docs/kernel.md"
+heading = "Full control"
+first = "/// Whether `row` is inside `scope`, the policy's clause for the actor. Equality, membership and"
+context = "items"
+copy_of = "examples/demo-app/src/admin/health.rs"
+from = "/// Whether `row` is inside `scope`"
+through = "fn same("
+
+[[block]]
+at = "crates/backroom/docs/agents-and-cli.md"
+heading = "Agents that act for a person"
+first = "BackroomPanel::new(\"main\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Actions"
+first = "fn actions() -> Actions<Self> {"
+context = "resource"
+model = "Order"
+group = "approve_orders"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Row & Bulk Actions"
+first = "fn is_pending(_: &AdminContext, row: &Row) -> Option<String> {"
+context = "items"
+group = "approve_orders"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Placing actions in views"
+first = '#[backroom::action(mutating, roles("ops"), human_only, show(row, view("awaiting_dispatch")))]'
+context = "items"
+group = "dispatch"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Placing actions in views"
+first = "fn views() -> Views<Self> {"
+context = "resource"
+model = "Order"
+group = "dispatch"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Transitions"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Order"
+group = "approve_orders"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Actions with Form Inputs & Dynamic Options"
+first = "#[derive(serde::Deserialize, schemars::JsonSchema)]"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Inputs as Parameters"
+first = "#[backroom::action(mutating, roles(\"admin\"), button = \"Cancel\", show(detail))]"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "File Uploads"
+first = "pub fn price_list() -> ActionUpload {"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/actions.md"
+heading = "Files an Action Returns (Artifacts)"
+first = "#[backroom::action(read_only, roles(\"admin\", \"ops\"), standalone(Order), button = \"Export to spreadsheet\")]"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/api-and-testing.md"
+heading = "The session API from your own code"
+first = "use laravel::testing::TestResponse;"
+context = "file"
+target = "tests"
+copy_of = "crates/backroom/tests/it/m72_session_api.rs"
+from = "use laravel::testing::TestResponse;"
+through = "async fn session_get("
+
+[[block]]
+at = "crates/backroom/docs/api-and-testing.md"
+heading = "Testing Panels in Rust (Recommended)"
+first = "// tests/admin.rs"
+context = "file"
+target = "tests"
+
+[[block]]
+at = "crates/backroom/docs/authorization.md"
+heading = "Resource Policies (`fn policy() -> Policy<Self>`)"
+first = "fn policy() -> Policy<Self> {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/authorization.md"
+heading = "A panel-wide default policy"
+first = "BackroomPanel::new(\"Shop\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/authorization.md"
+heading = "Operations (`Ops` bitflags)"
+first = "fn policy() -> Policy<Self> {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/authorization.md"
+heading = "Operations (`Ops` bitflags)"
+first = "fn policy() -> Policy<Self> {"
+nth = 2
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/authorization.md"
+heading = "Field-Level Visibility & Write Restrictions"
+first = "f.field(Article::internal_notes)"
+context = "fields"
+model = "Article"
+
+[[block]]
+at = "crates/backroom/docs/authorization.md"
+heading = "Panel Access"
+first = "BackroomPanel::new(\"admin\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/authorization.md"
+heading = "Agent guardrails"
+first = "BackroomPanel::new(\"admin\")"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Registering an extension"
+first = "BackroomPanel::new(\"shop\").extension("
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Quick start with the kit"
+first = "Extension::new(\"geo\", laravel::embed!(\"extensions/geo\")).abi(1).module(\"geo.js\").element(\"geo-picker\")"
+context = "expr"
+type = "Extension"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Quick start with the kit"
+first = "Extension::new(\"geo\", laravel::embed!(\"extensions/geo\")).abi(1).lazy_module(\"geo-pricing.js\", [\"geo-pricing\"])"
+context = "expr"
+type = "Extension"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Fields"
+first = "f.field(Shop::location).element(\"geo-picker\");               // a field"
+context = "fields"
+model = "Shop"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Fields"
+first = "// An action input: the parameter form \u2026"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Display elements"
+first = "f.field(Order::tracking_number).display_element(\"geo-tracking\");"
+context = "fields"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Form elements"
+first = "f.panel(\"Pricing\", |f| {"
+context = "fields"
+model = "Product"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Screens"
+first = "fn options(o: &mut Options<Self>) {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Widgets"
+first = "#[backroom::widget(roles(\"admin\"), element = \"geo-map\")]"
+context = "items"
+group = "ext_pages"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Pages"
+first = "Page::new(\"map\", \"Map\")"
+context = "expr"
+type = "Page"
+group = "ext_pages"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Shell elements"
+first = "Extension::new(\"guide\", laravel::embed!(\"extensions/guide\"))"
+context = "expr"
+type = "Extension"
+
+[[block]]
+at = "crates/backroom/docs/extensions.md"
+heading = "Boot checks"
+first = "let tour = Extension::new(\"tour\", laravel::embed!(\"extensions/tour\"))"
+context = "async"
+sync = true
+
+[[block]]
+at = "crates/backroom/docs/deployment.md"
+heading = "1. What runs by itself"
+first = "// src/schedule.rs"
+context = "file"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "3. Derive `Admin` on Models"
+first = "// src/models.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "3. Derive `Admin` on Models"
+first = "// database/migrations/2026_01_01_000001_create_users_table.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "3. Derive `Admin` on Models"
+first = "// database/migrations/2026_01_01_000002_create_articles_table.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "4. Register the Panel"
+first = "// src/admin.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "4. Register the Panel"
+first = "// src/lib.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "4. Register the Panel"
+first = "// src/main.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "4. Register the Panel"
+first = "// build.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "5. Sign in"
+first = "// src/http.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "5. Sign in"
+first = "// src/console.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "6. A headless app"
+first = "// src/admin.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "6. A headless app"
+first = "// src/lib.rs"
+context = "starter"
+
+[[block]]
+at = "crates/backroom/docs/getting-started.md"
+heading = "7. Multiple Panels"
+first = "pub struct Support;"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/oauth.md"
+heading = "Turning it on"
+first = "BackroomPanel::new(\"main\").oauth(|o| {"
+context = "panel"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Resources & Fields"
+first = "use backroom::prelude::*;"
+context = "file"
+target = "items_2"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Server-Filled Defaults & Required Columns"
+first = "f.field(Invoice::status).default(InvoiceStatus::Draft);"
+context = "fields"
+model = "Invoice"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Named Filters, Views, Base Query & Hooks"
+first = "fn base_query() -> Option<Clause<Self>> {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Named Filters, Views, Base Query & Hooks"
+first = "views!["
+context = "expr"
+type = "Views<Invoice>"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Boot checks"
+first = "impl Resource for Ledger {"
+status = "illustrative"
+reason = "`impl Resource for Ledger` leaves out the trait's required items (`// \u2026`) to show one hook"
+never = true
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Rows and groups"
+first = "fn fields(f: &mut Fields<Self>) {"
+context = "resource"
+model = "Product"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Built-in CSV & JSONL Export"
+first = "fn fields(f: &mut Fields<Self>) {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/resources-and-fields.md"
+heading = "Conditional Fields and Role-Restricted Dependents"
+first = "fn fields(f: &mut Fields<Self>) {"
+context = "resource"
+model = "Employee"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Inline Resource Metrics"
+first = "fn metrics() -> Metrics<Self> {"
+context = "resource"
+model = "Order"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Custom Dashboard Widgets"
+first = "#[backroom::widget("
+context = "items"
+group = "wm_widgets"
+module = "widgets"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Caching (`cache_for`)"
+first = "#[backroom::widget("
+context = "items"
+group = "wm_widgets"
+module = "widgets"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Time-Series Charts (`ChartData`)"
+first = "#[backroom::widget("
+context = "items"
+group = "wm_widgets"
+module = "widgets"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Table Widgets (`TableData`)"
+first = "#[backroom::widget("
+context = "items"
+group = "wm_widgets"
+module = "widgets"
+
+[[block]]
+at = "crates/backroom/docs/widgets-and-metrics.md"
+heading = "Dashboard Layout"
+first = "BackroomPanel::new(\"admin\")"
+context = "panel"
+group = "wm_widgets"
+
+[[block]]
+at = "crates/backroom/skills/using-backroom/SKILL.md"
+heading = "5. A minimal complete app"
+first = "// src/admin.rs"
+context = "file"
+module = "admin"
+
+[[block]]
+at = "crates/backroom/skills/using-backroom/SKILL.md"
+heading = "5. A minimal complete app"
+first = "// database/migrations/2026_01_01_000003_create_tickets_table.rs"
+context = "file"
+module = "create_tickets_table"
+
+[[block]]
+at = "crates/backroom/docs/agents-and-cli.md"
+heading = "Branded CLI"
+first = "fn main() -> std::process::ExitCode {"
+status = "illustrative"
+reason = "a branded CLI's `main` needs `backroom-cli`, which this crate doesn't depend on; it is `crates/backroom-cli/examples/acme.rs`, which `scripts/package-check` builds from the packaged crate and the brand fixture's tests compare with this block"
+never = true
+
+[[block]]
+at = "crates/backroom/docs/ai.md"
+heading = "An agent on the panel's tools"
+first = "use backroom::ai::Stopped;"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/ai.md"
+heading = "Many tools"
+first = "use backroom::ai::{self, AiBridge};"
+context = "items"
+
+[[block]]
+at = "crates/backroom/docs/ai.md"
+heading = "An assistant in the panel"
+first = "BackroomPanel::new(\"main\")"
+context = "panel"

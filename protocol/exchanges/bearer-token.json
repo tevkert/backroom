@@ -1,0 +1,70 @@
+{
+  "name": "bearer-token",
+  "about": "The bearer API takes `Authorization: Bearer bkrm_…`. A token without the `bkrm_` prefix, or no token, answers `401 unauthenticated`.",
+  "mounts": [
+    "bearer"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "label": "token",
+      "request": {
+        "method": "GET",
+        "path": "{api}/schema"
+      },
+      "reply": {
+        "status": 200
+      },
+      "facts": [
+        {
+          "at": "/actor",
+          "type": "object"
+        }
+      ]
+    },
+    {
+      "label": "unprefixed",
+      "request": {
+        "method": "GET",
+        "path": "{api}/schema",
+        "headers": {
+          "Authorization": "Bearer {token_without_prefix}"
+        }
+      },
+      "reply": {
+        "status": 401
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "unauthenticated"
+        }
+      ]
+    },
+    {
+      "label": "none",
+      "credentials": false,
+      "request": {
+        "method": "GET",
+        "path": "{api}/schema"
+      },
+      "reply": {
+        "status": 401
+      },
+      "facts": [
+        {
+          "at": "/error/code",
+          "is": "unauthenticated"
+        }
+      ]
+    }
+  ],
+  "clients": {
+    "spa": "Uses the session mount.",
+    "cli": "Refuses a token without the prefix when it is given, before any request.",
+    "agents": "Send the token as given; a `401` means it is wrong, revoked or expired."
+  },
+  "unchecked": [
+    "spa"
+  ]
+}

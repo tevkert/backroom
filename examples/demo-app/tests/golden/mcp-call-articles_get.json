@@ -1,0 +1,62 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    },
+    {
+      "text": "Open in panel: http://localhost/admin/resources/articles/records/5",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "actions": {
+      "@attach.tags": null,
+      "@detach.tags": null,
+      "publish": null,
+      "reply": null
+    },
+    "data": {
+      "author_email": "wren@example.com",
+      "author_id": 5,
+      "body": "Wren's draft.",
+      "created_at": "<time>",
+      "featured_since": null,
+      "id": 5,
+      "last_edited_by": null,
+      "published_at": null,
+      "related_articles": [],
+      "review_note": null,
+      "seo": null,
+      "slug": "notes-on-owner-scopes",
+      "status": "draft",
+      "tags": [],
+      "title": "Notes on owner scopes",
+      "updated_at": "<time>"
+    },
+    "labels": {
+      "author_id": {
+        "5": "Wren Writer"
+      }
+    },
+    "panel_url": "http://localhost/admin/resources/articles/records/5",
+    "relations": {
+      "related_articles": {
+        "approval": null,
+        "can_attach": false,
+        "can_detach": false,
+        "can_edit": false
+      },
+      "tags": {
+        "approval": null,
+        "can_attach": true,
+        "can_detach": true,
+        "can_edit": true,
+        "selected": [],
+        "selected_truncated": false
+      }
+    },
+    "version": "<version-0>"
+  }
+}

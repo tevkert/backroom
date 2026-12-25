@@ -1,0 +1,12 @@
+# Opt-in tmpfs override for high-RAM Linux hosts (auto-enabled by `scripts/test-db.sh` when
+# Linux RAM >= 32 GiB, or controlled with `BACKROOM_TEST_DB_TMPFS=1|0`).
+# Keeps Postgres 17 and MySQL 8.4 scratch-database DDL in RAM (especially important for MySQL 8.4's
+# atomic data-dictionary fsyncs across 100+ scratch databases).
+services:
+  postgres:
+    tmpfs:
+      - /var/lib/postgresql/data:size=8g
+  mysql:
+    tmpfs:
+      - /var/lib/mysql:size=8g
+    command: ["mysqld", "--innodb-flush-log-at-trx-commit=0", "--innodb-doublewrite=0", "--innodb-flush-method=fsync", "--skip-log-bin", "--max-connections=300", "--innodb-lock-wait-timeout=5", "--default-time-zone=+14:00"]

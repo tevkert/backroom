@@ -1,0 +1,31 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": true,
+  "structuredContent": {
+    "error": {
+      "code": "validation_failed",
+      "field_keys": {
+        "name": [
+          {
+            "key": "rule.type_mismatch",
+            "params": {}
+          }
+        ]
+      },
+      "fields": {
+        "name": [
+          "The value doesn't match the field's type."
+        ]
+      },
+      "key": "error.validation_failed",
+      "message": "The given data was invalid.",
+      "params": {},
+      "trace_id": "<trace_id-0>"
+    }
+  }
+}

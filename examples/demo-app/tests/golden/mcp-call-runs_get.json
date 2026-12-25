@@ -1,0 +1,92 @@
+{
+  "content": [
+    {
+      "text": "<structuredContent as JSON>",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "data": {
+      "action": "rescrape",
+      "action_label": "Rescrape",
+      "approval_id": null,
+      "approved_by": null,
+      "can_cancel": false,
+      "cancel_requested_at": null,
+      "error": null,
+      "finished_at": "<time>",
+      "id": "<uuid>",
+      "matched_count": null,
+      "note": null,
+      "notification_id": null,
+      "outcomes": {
+        "failed": [],
+        "skipped": []
+      },
+      "outcomes_truncated": false,
+      "progress": {
+        "done": 1,
+        "failed": 0,
+        "skipped": 0,
+        "total": 1
+      },
+      "queued_at": "<time>",
+      "requested_by": "service:ops-dashboard",
+      "requested_by_kind": "service",
+      "resource": "products",
+      "result": {
+        "data": null,
+        "download": null,
+        "message": "Rescraped 1 of 1 products.",
+        "open": null,
+        "tone": "positive",
+        "view": {
+          "data": {
+            "entries": [
+              {
+                "format": null,
+                "label": "Total",
+                "tone": null,
+                "value": 1
+              },
+              {
+                "format": null,
+                "label": "Done",
+                "tone": null,
+                "value": 1
+              },
+              {
+                "format": null,
+                "label": "Failed",
+                "tone": null,
+                "value": 0
+              },
+              {
+                "format": null,
+                "label": "Skipped",
+                "tone": null,
+                "value": 0
+              }
+            ],
+            "kind": "key_value"
+          },
+          "records": {}
+        },
+        "visit": null
+      },
+      "result_withheld": false,
+      "skips": [],
+      "started_at": "<time>",
+      "status": "succeeded",
+      "target_count": 1,
+      "target_ids": [
+        "900"
+      ],
+      "target_ids_truncated": false,
+      "target_query": null,
+      "target_query_hidden": false,
+      "waiting_for_worker": false
+    }
+  }
+}

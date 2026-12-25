@@ -1,0 +1,5719 @@
+{
+  "actors": [
+    {
+      "kind": "agent",
+      "page_actions": {
+        "shelving": {
+          "restock": {
+            "access": "deny",
+            "approval": null,
+            "input": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "aisle": {
+                  "type": "string",
+                  "x-admin": {
+                    "options": "computed"
+                  }
+                }
+              },
+              "required": [
+                "aisle"
+              ],
+              "type": "object"
+            }
+          }
+        }
+      },
+      "read_only": false,
+      "resources": {
+        "articles": {
+          "actions": {
+            "fail": {
+              "access": "deny",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "publish": {
+              "access": "deny",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "purge": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "touch": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "created_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "status": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "assignments": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "team_id": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "bins": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "coded": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "hidden": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "labels": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "allow",
+            "force_delete": "deny",
+            "get": "allow",
+            "list": "allow",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "labels_aggregate",
+            "labels_get",
+            "labels_list"
+          ]
+        },
+        "ledger": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "locked": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "memos": {
+          "actions": {
+            "file": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "status": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "team": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "offline": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "offline_delete",
+            "offline_get",
+            "offline_list",
+            "offline_update"
+          ]
+        },
+        "opaque": {
+          "actions": {},
+          "fields": {
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "opaque_aggregate",
+            "opaque_get",
+            "opaque_list"
+          ]
+        },
+        "racks": {
+          "actions": {
+            "@attach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "labels": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "allow",
+            "force_delete": "deny",
+            "get": "allow",
+            "list": "allow",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "racks_aggregate",
+            "racks_get",
+            "racks_list",
+            "racks_options",
+            "racks_related"
+          ]
+        },
+        "reports": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "shelves": {
+          "actions": {
+            "@attach.bins": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@attach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.bins": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@force_delete": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "@import": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "check": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "check"
+                ],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "@import_check": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "columns": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "x-admin": {
+                      "raw_json": true
+                    }
+                  },
+                  "delimiter": {
+                    "enum": [
+                      ",",
+                      ";",
+                      "\t",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "upload": {
+                        "pattern": "^upl_[A-Za-z0-9_-]{43}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "upload"
+                    ],
+                    "type": "object",
+                    "x-admin": {
+                      "file": {
+                        "accept": [
+                          "text/plain"
+                        ],
+                        "extensions": [
+                          "csv",
+                          "jsonl"
+                        ],
+                        "image": false,
+                        "max_size": 20971520,
+                        "public": false
+                      },
+                      "help": "The file to import.",
+                      "kind": "file",
+                      "target": "@import_check.file"
+                    }
+                  },
+                  "format": {
+                    "enum": [
+                      "csv",
+                      "jsonl",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mode": {
+                    "enum": [
+                      "create",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "@restore": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "shelve": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "deleted_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "labels": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "stocked_at": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "shelves_options"
+          ]
+        },
+        "skipped": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "slots": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            },
+            "shelf_id": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "system-health": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "status": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "teams": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "tickets": {
+          "actions": {
+            "@force_delete": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "@restore": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "close": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "escalate": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "rebuild": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "refund": {
+              "access": "deny",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "reveal_key": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "deleted_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "note": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "status": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "team": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "untitled": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        }
+      },
+      "roles": [
+        "editor"
+      ],
+      "surface": "mcp",
+      "widgets": []
+    },
+    {
+      "kind": "agent",
+      "page_actions": {
+        "shelving": {
+          "restock": {
+            "access": "deny",
+            "approval": null,
+            "input": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "aisle": {
+                  "type": "string",
+                  "x-admin": {
+                    "options": "computed"
+                  }
+                }
+              },
+              "required": [
+                "aisle"
+              ],
+              "type": "object"
+            }
+          }
+        }
+      },
+      "read_only": true,
+      "resources": {
+        "articles": {
+          "actions": {
+            "fail": {
+              "access": "deny",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "publish": {
+              "access": "deny",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "purge": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "touch": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "created_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "status": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "assignments": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "team_id": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "bins": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "coded": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "hidden": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "labels": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "allow",
+            "force_delete": "deny",
+            "get": "allow",
+            "list": "allow",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "labels_aggregate",
+            "labels_get",
+            "labels_list"
+          ]
+        },
+        "ledger": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "locked": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "memos": {
+          "actions": {
+            "file": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "status": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "team": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "offline": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "allow",
+            "force_delete": "deny",
+            "get": "allow",
+            "list": "allow",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "offline_get",
+            "offline_list"
+          ]
+        },
+        "opaque": {
+          "actions": {},
+          "fields": {
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "allow",
+            "force_delete": "deny",
+            "get": "allow",
+            "list": "allow",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "opaque_aggregate",
+            "opaque_get",
+            "opaque_list"
+          ]
+        },
+        "racks": {
+          "actions": {
+            "@attach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "labels": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "allow",
+            "force_delete": "deny",
+            "get": "allow",
+            "list": "allow",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "racks_aggregate",
+            "racks_get",
+            "racks_list",
+            "racks_options",
+            "racks_related"
+          ]
+        },
+        "reports": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "shelves": {
+          "actions": {
+            "@attach.bins": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@attach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.bins": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@force_delete": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "@import": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "check": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "check"
+                ],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "@import_check": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "columns": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "x-admin": {
+                      "raw_json": true
+                    }
+                  },
+                  "delimiter": {
+                    "enum": [
+                      ",",
+                      ";",
+                      "\t",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "upload": {
+                        "pattern": "^upl_[A-Za-z0-9_-]{43}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "upload"
+                    ],
+                    "type": "object",
+                    "x-admin": {
+                      "file": {
+                        "accept": [
+                          "text/plain"
+                        ],
+                        "extensions": [
+                          "csv",
+                          "jsonl"
+                        ],
+                        "image": false,
+                        "max_size": 20971520,
+                        "public": false
+                      },
+                      "help": "The file to import.",
+                      "kind": "file",
+                      "target": "@import_check.file"
+                    }
+                  },
+                  "format": {
+                    "enum": [
+                      "csv",
+                      "jsonl",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mode": {
+                    "enum": [
+                      "create",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "@restore": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "shelve": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "deleted_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "labels": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "stocked_at": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "shelves_options"
+          ]
+        },
+        "skipped": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "slots": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "shelf_id": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "system-health": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "status": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "teams": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "tickets": {
+          "actions": {
+            "@force_delete": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "@restore": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "close": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "escalate": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "rebuild": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "refund": {
+              "access": "deny",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "reveal_key": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "deleted_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "note": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "status": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "team": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "untitled": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        }
+      },
+      "roles": [
+        "editor"
+      ],
+      "surface": "api",
+      "widgets": []
+    },
+    {
+      "kind": "human",
+      "page_actions": {
+        "shelving": {
+          "restock": {
+            "access": "allow",
+            "approval": null,
+            "input": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "aisle": {
+                  "type": "string",
+                  "x-admin": {
+                    "options": "computed"
+                  }
+                }
+              },
+              "required": [
+                "aisle"
+              ],
+              "type": "object"
+            }
+          }
+        }
+      },
+      "read_only": false,
+      "resources": {
+        "articles": {
+          "actions": {
+            "fail": {
+              "access": "allow",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "publish": {
+              "access": "allow",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "purge": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "touch": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "created_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "internal_notes": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "related_id": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "status": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "articles_action_fail",
+            "articles_action_publish",
+            "articles_action_purge",
+            "articles_action_touch",
+            "articles_aggregate",
+            "articles_create",
+            "articles_delete",
+            "articles_get",
+            "articles_list",
+            "articles_options",
+            "articles_update"
+          ]
+        },
+        "assignments": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "team_id": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "team_name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "assignments_aggregate",
+            "assignments_create",
+            "assignments_delete",
+            "assignments_get",
+            "assignments_list",
+            "assignments_options",
+            "assignments_update"
+          ]
+        },
+        "bins": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "bins_aggregate",
+            "bins_create",
+            "bins_delete",
+            "bins_get",
+            "bins_list",
+            "bins_update"
+          ]
+        },
+        "coded": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "coded_aggregate",
+            "coded_delete",
+            "coded_get",
+            "coded_list",
+            "coded_update"
+          ]
+        },
+        "hidden": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "hidden_aggregate",
+            "hidden_delete",
+            "hidden_get",
+            "hidden_list",
+            "hidden_update"
+          ]
+        },
+        "labels": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "labels_aggregate",
+            "labels_create",
+            "labels_delete",
+            "labels_get",
+            "labels_list",
+            "labels_update"
+          ]
+        },
+        "ledger": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "ledger_aggregate",
+            "ledger_get",
+            "ledger_list"
+          ]
+        },
+        "locked": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "memos": {
+          "actions": {
+            "file": {
+              "access": {
+                "unavailable": "allow"
+              },
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "status": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "team": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "memos_aggregate",
+            "memos_delete",
+            "memos_get",
+            "memos_list",
+            "memos_update"
+          ]
+        },
+        "offline": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "offline_delete",
+            "offline_get",
+            "offline_list",
+            "offline_update"
+          ]
+        },
+        "opaque": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "opaque_aggregate",
+            "opaque_get",
+            "opaque_list"
+          ]
+        },
+        "racks": {
+          "actions": {
+            "@attach.labels": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.labels": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "labels": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [
+            "memos.author_id"
+          ],
+          "tools": [
+            "racks_aggregate",
+            "racks_attach",
+            "racks_delete",
+            "racks_detach",
+            "racks_get",
+            "racks_list",
+            "racks_options",
+            "racks_related",
+            "racks_tab",
+            "racks_update"
+          ]
+        },
+        "reports": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "reports_aggregate",
+            "reports_get",
+            "reports_list"
+          ]
+        },
+        "shelves": {
+          "actions": {
+            "@attach.bins": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@attach.labels": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.bins": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.labels": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@force_delete": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "@import": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "check": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "check"
+                ],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "@import_check": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "columns": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "x-admin": {
+                      "raw_json": true
+                    }
+                  },
+                  "delimiter": {
+                    "enum": [
+                      ",",
+                      ";",
+                      "\t",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "upload": {
+                        "pattern": "^upl_[A-Za-z0-9_-]{43}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "upload"
+                    ],
+                    "type": "object",
+                    "x-admin": {
+                      "file": {
+                        "accept": [
+                          "text/plain"
+                        ],
+                        "extensions": [
+                          "csv",
+                          "jsonl"
+                        ],
+                        "image": false,
+                        "max_size": 20971520,
+                        "public": false
+                      },
+                      "help": "The file to import.",
+                      "kind": "file",
+                      "target": "@import_check.file"
+                    }
+                  },
+                  "format": {
+                    "enum": [
+                      "csv",
+                      "jsonl",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mode": {
+                    "enum": [
+                      "create",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "@restore": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "shelve": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "bins": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "deleted_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "labels": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "slots": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "stocked_at": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [
+            "bins.bins"
+          ],
+          "tools": [
+            "shelves_action_shelve",
+            "shelves_aggregate",
+            "shelves_attach",
+            "shelves_create",
+            "shelves_delete",
+            "shelves_detach",
+            "shelves_force_delete",
+            "shelves_get",
+            "shelves_import",
+            "shelves_import_check",
+            "shelves_list",
+            "shelves_options",
+            "shelves_related",
+            "shelves_restore",
+            "shelves_update"
+          ]
+        },
+        "skipped": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "skipped_aggregate",
+            "skipped_delete",
+            "skipped_get",
+            "skipped_list",
+            "skipped_update"
+          ]
+        },
+        "slots": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            },
+            "shelf_id": {
+              "create": true,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "slots_aggregate",
+            "slots_create",
+            "slots_delete",
+            "slots_get",
+            "slots_list",
+            "slots_options",
+            "slots_update"
+          ]
+        },
+        "system-health": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "status": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "system-health_get",
+            "system-health_list"
+          ]
+        },
+        "teams": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "teams_aggregate",
+            "teams_create",
+            "teams_delete",
+            "teams_get",
+            "teams_list",
+            "teams_update"
+          ]
+        },
+        "tickets": {
+          "actions": {
+            "@force_delete": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "@restore": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "close": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "escalate": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "rebuild": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "refund": {
+              "access": "allow",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "reveal_key": {
+              "access": "allow",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "deleted_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "note": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "pin": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "secret": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": true
+            },
+            "status": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "team": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "title": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": true
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "tickets_action_close",
+            "tickets_action_escalate",
+            "tickets_action_rebuild",
+            "tickets_action_refund",
+            "tickets_action_reveal_key",
+            "tickets_aggregate",
+            "tickets_create",
+            "tickets_delete",
+            "tickets_duplicate",
+            "tickets_force_delete",
+            "tickets_get",
+            "tickets_list",
+            "tickets_restore",
+            "tickets_update"
+          ]
+        },
+        "untitled": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": true,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": true
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "allow",
+            "delete": "allow",
+            "export": "allow",
+            "force_delete": "allow",
+            "get": "allow",
+            "list": "allow",
+            "restore": "allow",
+            "update": "allow"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "untitled_aggregate",
+            "untitled_delete",
+            "untitled_get",
+            "untitled_list",
+            "untitled_update"
+          ]
+        }
+      },
+      "roles": [
+        "admin"
+      ],
+      "surface": "web",
+      "widgets": [
+        "pending-approvals"
+      ]
+    },
+    {
+      "kind": "human",
+      "page_actions": {
+        "shelving": {
+          "restock": {
+            "access": "deny",
+            "approval": null,
+            "input": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "aisle": {
+                  "type": "string",
+                  "x-admin": {
+                    "options": "computed"
+                  }
+                }
+              },
+              "required": [
+                "aisle"
+              ],
+              "type": "object"
+            }
+          }
+        }
+      },
+      "read_only": true,
+      "resources": {
+        "articles": {
+          "actions": {
+            "fail": {
+              "access": "deny",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "publish": {
+              "access": "deny",
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "purge": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "touch": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "created_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "related_id": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "status": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "assignments": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "team_id": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "bins": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "coded": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "hidden": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "labels": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "ledger": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "locked": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "memos": {
+          "actions": {
+            "file": {
+              "access": {
+                "unavailable": {
+                  "scope": "team = \"a\""
+                }
+              },
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "status": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "team": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": {
+              "scope": "team = \"a\""
+            },
+            "force_delete": "deny",
+            "get": {
+              "scope": "team = \"a\""
+            },
+            "list": {
+              "scope": "team = \"a\""
+            },
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "memos_aggregate",
+            "memos_get",
+            "memos_list"
+          ]
+        },
+        "offline": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "allow",
+            "force_delete": "deny",
+            "get": "allow",
+            "list": "allow",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "offline_get",
+            "offline_list"
+          ]
+        },
+        "opaque": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "allow",
+            "force_delete": "deny",
+            "get": "allow",
+            "list": "allow",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "opaque_aggregate",
+            "opaque_get",
+            "opaque_list"
+          ]
+        },
+        "racks": {
+          "actions": {
+            "@attach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [
+            "memos.author_id"
+          ],
+          "tools": []
+        },
+        "reports": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "shelves": {
+          "actions": {
+            "@attach.bins": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@attach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.bins": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@detach.labels": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "type": "object"
+              },
+              "targets": "one"
+            },
+            "@force_delete": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "@import": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "check": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "check"
+                ],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "@import_check": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "columns": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "x-admin": {
+                      "raw_json": true
+                    }
+                  },
+                  "delimiter": {
+                    "enum": [
+                      ",",
+                      ";",
+                      "\t",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "file": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "upload": {
+                        "pattern": "^upl_[A-Za-z0-9_-]{43}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "upload"
+                    ],
+                    "type": "object",
+                    "x-admin": {
+                      "file": {
+                        "accept": [
+                          "text/plain"
+                        ],
+                        "extensions": [
+                          "csv",
+                          "jsonl"
+                        ],
+                        "image": false,
+                        "max_size": 20971520,
+                        "public": false
+                      },
+                      "help": "The file to import.",
+                      "kind": "file",
+                      "target": "@import_check.file"
+                    }
+                  },
+                  "format": {
+                    "enum": [
+                      "csv",
+                      "jsonl",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mode": {
+                    "enum": [
+                      "create",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "@restore": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "shelve": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "deleted_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "stocked_at": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "skipped": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "slots": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "shelf_id": {
+              "create": false,
+              "filter": true,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "system-health": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "status": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "teams": {
+          "actions": {},
+          "fields": {
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "name": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        },
+        "tickets": {
+          "actions": {
+            "@force_delete": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "@restore": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "close": {
+              "access": {
+                "unavailable": {
+                  "scope": "team = \"a\""
+                }
+              },
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "escalate": {
+              "access": {
+                "unavailable": {
+                  "scope": "team = \"a\""
+                }
+              },
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "rebuild": {
+              "access": "deny",
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "none"
+            },
+            "refund": {
+              "access": {
+                "unavailable": {
+                  "scope": "team = \"a\""
+                }
+              },
+              "approval": [
+                "admin"
+              ],
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            },
+            "reveal_key": {
+              "access": {
+                "unavailable": {
+                  "scope": "team = \"a\""
+                }
+              },
+              "approval": null,
+              "input": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "targets": "many, up to 100"
+            }
+          },
+          "fields": {
+            "author_id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "deleted_at": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            },
+            "note": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": false,
+              "sort": false,
+              "update": false
+            },
+            "status": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "team": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "title": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": {
+              "scope": "team = \"a\""
+            },
+            "force_delete": "deny",
+            "get": {
+              "scope": "team = \"a\""
+            },
+            "list": {
+              "scope": "team = \"a\""
+            },
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": [
+            "tickets_aggregate",
+            "tickets_get",
+            "tickets_list"
+          ]
+        },
+        "untitled": {
+          "actions": {},
+          "fields": {
+            "code": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": false,
+              "update": false
+            },
+            "id": {
+              "create": false,
+              "filter": false,
+              "read": true,
+              "search": true,
+              "sort": true,
+              "update": false
+            }
+          },
+          "files": {},
+          "metrics": [],
+          "operations": {
+            "create": "deny",
+            "delete": "deny",
+            "export": "deny",
+            "force_delete": "deny",
+            "get": "deny",
+            "list": "deny",
+            "restore": "deny",
+            "update": "deny"
+          },
+          "record_links": [],
+          "record_widgets": [],
+          "related": [],
+          "tools": []
+        }
+      },
+      "roles": [
+        "clerk"
+      ],
+      "surface": "web",
+      "widgets": []
+    }
+  ],
+  "version": 2
+}

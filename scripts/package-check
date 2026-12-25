@@ -1,0 +1,428 @@
+#!/usr/bin/env bash
+# Checks the three published crates, backroom-macros, backroom and backroom-cli, as packaged:
+#   scripts/package-check [--crate <backroom-<v>.crate> | --package-dir <dir>] [--self-test]
+#
+# Without --crate or --package-dir it packages the three (`cargo package --no-verify
+# --allow-dirty`, in publish order) into $CARGO_TARGET_DIR/package/ (default target/package/).
+# --package-dir reads the archives already there, and both it and the default require all three;
+# --crate names backroom's archive alone and checks its siblings in the same directory when they
+# exist. Archives are extracted under $BACKROOM_SCRATCH (default /tmp).
+#
+# - backroom carries exactly the UI build's distribution: its dist/, dist-compressed/ and
+#   src/http/shell/ against ui/dist/distribution.json, file by file and encoding by encoding.
+# - Every archive carries the root LICENSE and README.md byte for byte, stays under the size
+#   limit, holds no private file, and its published text passes scripts/hygiene-check.
+# - Every link of a packaged README works from its page on crates.io: absolute (a relative one is
+#   read against the crate's own directory there) or an anchor in the page, and one into this
+#   repository names a file or directory it publishes.
+# - backroom-macros carries build.rs and keywords.toml; backroom-cli ships no tests/ or examples/.
+# - With both backroom and backroom-macros, scratch apps built from the archives alone run the
+#   install tests: the headless panel's OpenAPI document, and the web panel's assistant with
+#   `backroom/ai` on.
+# - With backroom-cli, a branded CLI (its `examples/acme.rs` as a crate of its own) builds against
+#   the archive alone, depends on no laravel-rust, and names itself in its help. --self-test also
+#   requires a failed or empty dependency listing, a laravel-rust dependency and a CLI that names
+#   backroom to be refused, and the real CLI to pass with ACME_* and BACKROOM_* variables set.
+#
+# --self-test then requires tampered copies to fail, each with its own problem. Run
+# `cd ui && npm run build` first. Needs Node 22 or later (Node's built-ins only: no `npm ci`),
+# Python 3, tar and cargo.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+crate= dir= self_test= siblings=required
+usage() { echo "usage: scripts/package-check [--crate <file.crate> | --package-dir <dir>] [--self-test]" >&2; exit 2; }
+while (( $# )); do
+  case $1 in
+    --crate) crate=${2:?--crate takes a file}; shift 2 ;;
+    --package-dir) dir=${2:?--package-dir takes a directory}; shift 2 ;;
+    --self-test) self_test=--self-test; shift ;;
+    *) usage ;;
+  esac
+done
+[[ -n $crate && -n $dir ]] && usage
+
+node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+if (( node_major < 22 )); then
+  echo "package-check: needs Node 22 or later" >&2
+  exit 2
+fi
+expect=$root/ui/dist/distribution.json
+if [[ ! -f $expect ]]; then
+  echo "package-check: $expect is missing: run \`cd ui && npm ci && npm run build\` first" >&2
+  exit 2
+fi
+
+target=${CARGO_TARGET_DIR:-$root/target}
+[[ $target == /* ]] || target=$root/$target
+workspace_version() {
+  cargo metadata --no-deps --format-version 1 --manifest-path "$root/Cargo.toml" \
+    | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).packages.find(p=>p.name==="backroom").version))'
+}
+if [[ -n $crate ]]; then
+  [[ -f $crate ]] || { echo "package-check: $crate doesn't exist" >&2; exit 2; }
+  name=$(basename "$crate")
+  [[ $name =~ ^backroom-([0-9][0-9A-Za-z.+-]*)\.crate$ ]] || { echo "package-check: $crate isn't a backroom-<version>.crate" >&2; exit 2; }
+  version=${BASH_REMATCH[1]}
+  dir=$(cd "$(dirname "$crate")" && pwd)
+  siblings=optional
+else
+  version=$(workspace_version)
+  if [[ -z $dir ]]; then
+    (cd "$root" && cargo package -p backroom-macros -p backroom -p backroom-cli --no-verify --allow-dirty --quiet)
+    dir=$target/package
+  fi
+  [[ $dir == /* ]] || dir=$(cd "$dir" && pwd)
+  crate=$dir/backroom-$version.crate
+fi
+[[ -f $crate ]] || { echo "package-check: $crate doesn't exist" >&2; exit 2; }
+macros=$dir/backroom-macros-$version.crate
+cli=$dir/backroom-cli-$version.crate
+if [[ $siblings == required ]]; then
+  # A directory without one of the three would skip that crate's checks and tampers (and, without
+  # the macros, the install test), and still pass.
+  for sibling in "$macros" "$cli"; do
+    [[ -f $sibling ]] || { echo "package-check: $sibling doesn't exist (the three crates are checked together)" >&2; exit 2; }
+  done
+fi
+
+scratch=$(mktemp -d "${BACKROOM_SCRATCH:-/tmp}/backroom-package-check.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+node "$root/ui/scripts/package-check.mjs" --crate "$crate" --expect "$expect" --scratch "$scratch/ui" $self_test
+
+archives=("$crate")
+[[ -f $macros ]] && archives+=("$macros")
+[[ -f $cli ]] && archives+=("$cli")
+python3 -I - "$root" "$scratch/crates" "$version" "${self_test:-}" "${archives[@]}" <<'PY'
+import os, re, shutil, subprocess, sys, tarfile
+
+root, scratch, version, self_test, *archives = sys.argv[1:]
+# crates.io refuses an upload over 10 MiB.
+LIMIT = 10 * 1024 * 1024
+PRIVATE = ("docs/specs/", "docs/DESIGN", "docs/research/", "ARCHITECTURE.md", "AGENTS.md", "CLAUDE.md",
+           "DX-BACKLOG.md", "FILAMENT-DEMO-GAPS.md", "ROADMAP-v3-ideas.md", ".agents/")
+LICENSE = open(os.path.join(root, "LICENSE"), "rb").read()
+README = open(os.path.join(root, "README.md"), "rb").read()
+
+
+def crate_of(archive):
+    return os.path.basename(archive)[: -len(f"-{version}.crate")]
+
+
+def extract(archive, into):
+    os.makedirs(into, exist_ok=True)
+    with tarfile.open(archive) as t:
+        t.extractall(into, filter="data")
+    tops = os.listdir(into)
+    assert len(tops) == 1, f"{archive} doesn't hold one top directory: {tops}"
+    return os.path.join(into, tops[0])
+
+
+def files_of(top):
+    for base, _, names in os.walk(top):
+        for name in names:
+            yield os.path.relpath(os.path.join(base, name), top).replace(os.sep, "/")
+
+
+# The links of a Markdown page: inline links and images, reference definitions, and HTML attributes.
+LINK = re.compile(r"\]\(\s*<?([^)\s>]+)|^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)|<(?:a|img|source)\b[^>]*?\b(?:href|src|srcset)\s*=\s*[\"']([^\"'\s]+)",
+                  re.MULTILINE)
+REPOSITORY = "https://github.com/tevkert/backroom"
+
+
+def broken_links(text):
+    """Why each link of a packaged README leads nowhere from the crate's page."""
+    prose = re.sub(r"^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[`~]*\s*$|`[^`\n]+`", "", text, flags=re.MULTILINE | re.DOTALL)
+    for groups in LINK.findall(prose):
+        link = next(filter(None, groups))
+        if link.startswith("#"):
+            continue
+        if not re.match(r"(?:https?://|mailto:)", link):
+            yield f"{link} is relative: write {REPOSITORY}/blob/main/<path>"
+            continue
+        link = link.replace(REPOSITORY.replace("//github.com/", "//raw.githubusercontent.com/") + "/", f"{REPOSITORY}/raw/", 1)
+        found = re.match(re.escape(REPOSITORY) + r"/(blob|tree|raw)/([^/]+)/([^#?]+)", link)
+        if not found:
+            continue
+        kind, branch, path = found[1], found[2], found[3].rstrip("/")
+        there = os.path.join(root, path)
+        if branch != "main":
+            yield f"{link} names the branch {branch}, not main"
+        elif any(private in path + "/" for private in PRIVATE):
+            yield f"{link} is a private file"
+        elif not (os.path.isdir(there) if kind == "tree" else os.path.isfile(there)):
+            yield f"{link}: the repository has no {'directory' if kind == 'tree' else 'file'} {path}"
+
+
+def check(crate, top, size, limit=LIMIT):
+    """(code, message) for each problem of one extracted archive."""
+    problems = []
+    def same(name, want):
+        path = os.path.join(top, name)
+        if not os.path.isfile(path):
+            problems.append((f"{name}-missing", f"{crate}: no {name}"))
+        elif open(path, "rb").read() != want:
+            problems.append((f"{name}-changed", f"{crate}: {name} differs from the repository's"))
+    same("LICENSE", LICENSE)
+    same("README.md", README)
+    readme = os.path.join(top, "README.md")
+    if os.path.isfile(readme):
+        with open(readme, encoding="utf-8") as f:
+            for why in broken_links(f.read()):
+                problems.append(("dead-link", f"{crate}: README.md: {why}"))
+    if size >= limit:
+        problems.append(("too-large", f"{crate}: the archive is {size} bytes, over the {limit}-byte limit"))
+    for rel in sorted(files_of(top)):
+        if any(p in rel for p in PRIVATE):
+            problems.append(("private-file", f"{crate}: ships the private file {rel}"))
+    if crate == "backroom-macros":
+        for name in ("build.rs", "keywords.toml"):
+            if not os.path.isfile(os.path.join(top, name)):
+                problems.append((f"{name}-missing", f"{crate}: no {name} (the macros' build needs it)"))
+    if crate == "backroom-cli":
+        for name in ("tests", "examples"):
+            if os.path.isdir(os.path.join(top, name)):
+                problems.append((f"{name}-shipped", f"{crate}: ships {name}/"))
+    scan = subprocess.run([os.path.join(root, "scripts/hygiene-check"), "--archive", top, crate],
+                          capture_output=True, text=True)
+    if scan.returncode == 2:
+        # The scanner couldn't read the tree (a file it can't read, or text that isn't UTF-8).
+        problems.append(("unscannable", f"{crate}: hygiene-check couldn't scan it: {scan.stderr.strip()}"))
+    elif scan.returncode != 0:
+        hits = [line for line in scan.stdout.splitlines() if not line.startswith("hygiene-check:")]
+        problems.append(("hygiene", f"{crate}: planning citations or private paths in its text:\n    "
+                         + "\n    ".join(hits)))
+    return problems
+
+
+tops, failed = {}, False
+for archive in archives:
+    crate = crate_of(archive)
+    top = extract(archive, os.path.join(scratch, crate))
+    tops[crate] = top
+    size = os.path.getsize(archive)
+    problems = check(crate, top, size)
+    for _, message in problems:
+        print(message)
+    failed |= bool(problems)
+    print(f"package-check: {crate} {version}: {size} bytes" + (", problems above" if problems else ", clean"))
+if failed:
+    sys.exit(1)
+
+if self_test:
+    def write(path, text):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(text)
+
+    def write_bytes(path, data):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data)
+
+    tampers = [
+        ("backroom", "LICENSE removed", lambda t: os.remove(f"{t}/LICENSE"), {"LICENSE-missing"}, LIMIT),
+        ("backroom", "LICENSE changed", lambda t: write(f"{t}/LICENSE", "\nextra"), {"LICENSE-changed"}, LIMIT),
+        ("backroom", "README.md removed", lambda t: os.remove(f"{t}/README.md"), {"README.md-missing"}, LIMIT),
+        ("backroom", "README.md changed", lambda t: write(f"{t}/README.md", "\nextra"), {"README.md-changed"}, LIMIT),
+        *(("backroom", f"README.md links {name}", lambda t, link=link: write(f"{t}/README.md", f"\n{link}\n"),
+           {"README.md-changed", "dead-link"}, LIMIT) for name, link in (
+            ("a relative file", "[x](docs/oauth.md)"),
+            ("a relative directory", "[x](examples/order-ops/)"),
+            ("a relative image", "![x](docs/shot.png)"),
+            ("a relative reference", "[x][y]\n\n[y]: docs/oauth.md"),
+            ("a relative HTML image", '<img alt="x" src="docs/shot.png">'),
+            ("a file that isn't there", f"[x]({REPOSITORY}/blob/main/docs/missing.md)"),
+            ("a directory as a file", f"[x]({REPOSITORY}/blob/main/examples/order-ops)"),
+            ("an image that isn't there", "![x](https://raw.githubusercontent.com/tevkert/backroom/main/docs/images/missing.png)"),
+            ("an image on another branch", "![x](https://raw.githubusercontent.com/tevkert/backroom/dev/docs/images/approvals.png)"),
+            ("a private file", f"[x]({REPOSITORY}/blob/main/CLAUDE.md)"),
+        )),
+        ("backroom", "over the size limit", lambda t: None, {"too-large"}, None),
+        ("backroom", "a private file", lambda t: write(f"{t}/docs/specs/x.md", "x\n"), {"private-file"}, LIMIT),
+        ("backroom", "a citation in src/", lambda t: write(f"{t}/src/lib.rs", "\n// M28b §9.2: planted.\n"),
+         {"hygiene"}, LIMIT),
+        ("backroom-macros", "build.rs removed", lambda t: os.remove(f"{t}/build.rs"), {"build.rs-missing"}, LIMIT),
+        ("backroom-macros", "keywords.toml removed", lambda t: os.remove(f"{t}/keywords.toml"),
+         {"keywords.toml-missing"}, LIMIT),
+        ("backroom-macros", "a citation in Cargo.toml.orig",
+         lambda t: write(f"{t}/Cargo.toml.orig", "\n# M28b §9.2: planted.\n"), {"hygiene"}, LIMIT),
+        ("backroom-cli", "tests/ shipped", lambda t: write(f"{t}/tests/smoke.rs", "\n"), {"tests-shipped"}, LIMIT),
+        ("backroom-cli", "examples/ shipped", lambda t: write(f"{t}/examples/acme.rs", "\n"), {"examples-shipped"},
+         LIMIT),
+        ("backroom-cli", "a source that isn't UTF-8", lambda t: write_bytes(f"{t}/src/invalid.rs", b"// \xff\xfe\n"),
+         {"unscannable"}, LIMIT),
+    ]
+    for link in ("[x](#agents)", f"[x]({REPOSITORY}/tree/main/examples/order-ops#readme)", "`[x](y.md)`", "```md\n[x](y.md)\n```",
+                 "[x](https://crates.io)"):
+        if list(broken_links(link)):
+            sys.exit(f"package-check self-test: {link!r} was refused")
+    # Words a tamper's message must carry, so the report names the real cause.
+    said = {"a source that isn't UTF-8": ("src/invalid.rs", "UTF-8")}
+    misses, ran = [], 0
+    for index, (crate, name, apply, want, limit) in enumerate(tampers, 1):
+        if crate not in tops:
+            print(f"package-check self-test: skipped {name} (no {crate} archive)")
+            continue
+        copy = os.path.join(scratch, f"tampered-{index}", os.path.basename(tops[crate]))
+        shutil.copytree(tops[crate], copy)
+        apply(copy)
+        size = os.path.getsize(next(a for a in archives if crate_of(a) == crate))
+        problems = check(crate, copy, size, limit if limit is not None else size)
+        found = {code for code, _ in problems}
+        ran += 1
+        if found != want:
+            misses.append(f"{index} {crate}, {name}: expected {sorted(want)}, got {sorted(found)}")
+        elif not all(word in "\n".join(message for _, message in problems) for word in said.get(name, ())):
+            misses.append(f"{index} {crate}, {name}: the report doesn't name {said[name]}: {problems}")
+    if misses:
+        print(f"package-check self-test: {len(misses)} of {ran} tamperings weren't caught as expected:\n  "
+              + "\n  ".join(misses), file=sys.stderr)
+        sys.exit(1)
+    print(f"package-check self-test: each of {ran} crate tamperings failed with exactly its problem")
+PY
+
+if [[ -n $self_test && $siblings == required ]]; then
+  # A directory missing either sibling is refused before anything else runs.
+  for sibling in "$macros" "$cli"; do
+    partial=$scratch/partial-$(basename "$sibling" .crate)
+    mkdir -p "$partial"
+    for archive in "$crate" "$macros" "$cli"; do
+      [[ $archive == "$sibling" ]] || ln -s "$archive" "$partial/"
+    done
+    if out=$("$root/scripts/package-check" --package-dir "$partial" 2>&1); then
+      echo "package-check self-test: a directory without $(basename "$sibling") passed" >&2
+      exit 1
+    elif ! grep -q "$(basename "$sibling") doesn't exist" <<<"$out"; then
+      echo "package-check self-test: a directory without $(basename "$sibling") failed for another reason:" >&2
+      echo "$out" >&2
+      exit 1
+    fi
+  done
+  echo "package-check self-test: a directory without backroom-macros or backroom-cli is refused"
+fi
+
+# Two scratch apps built from the archives alone (the fixture's sources, without its test features
+# or workspace paths), each running one install test: its headless panel answers with its OpenAPI
+# document; and with `backroom/ai` on, its web panel's assistant answers a prompt.
+install_test() { # <name> <the test's file in scripts/> <backroom's features> <more dependencies>
+  local app=$scratch/installed-$1 fixture=$root/fixtures/downstream-app
+  mkdir -p "$app/tests"
+  tar -xzf "$crate" -C "$app"
+  tar -xzf "$macros" -C "$app"
+  cp -R "$fixture"/{src,database,extensions,build.rs,Cargo.lock} "$app/"
+  cp "$root/scripts/$2" "$app/tests/installed.rs"
+  sed -e '/^\[dev-dependencies\]/,/^\[profile.dev\]/{ /^\[profile.dev\]/!d; }' \
+      -e "s|../../crates/backroom|backroom-$version|" \
+      -e "/^backroom = /s/, \"database-postgres\", \"database-mysql\"/$3/" \
+      -e 's/, "database-postgres", "database-mysql"//g' "$fixture/Cargo.toml" >"$app/Cargo.toml"
+  printf '\n[dev-dependencies]\n%s\n[patch.crates-io]\nbackroom-macros = { path = "backroom-macros-%s" }\n' \
+    "$4" "$version" >>"$app/Cargo.toml"
+  (cd "$app" && BACKROOM_DISTRIBUTION=$app/backroom-$version/dist/distribution.json \
+    cargo test --quiet --target-dir "$target/package-installed" --test installed)
+}
+if [[ -f $macros ]]; then
+  install_test openapi package-openapi.rs "" ""
+  laravel=$(sed -n 's/^laravel-rust = { version = "\([^"]*\)".*/\1/p' "$root/fixtures/downstream-app/Cargo.toml")
+  install_test assistant package-assistant.rs ', "ai"' "laravel-rust = { version = \"$laravel\", default-features = false, features = [\"ai\"] }
+futures = \"0.3\"
+tower = { version = \"0.5\", default-features = false, features = [\"util\"] }
+"
+else
+  echo "package-check: no backroom-macros archive next to $crate, so the install tests didn't run"
+fi
+
+# Fails, saying why, when the crate in directory $1 depends on laravel-rust, or when its dependencies
+# can't be listed: $2 is the cargo to list them with (a stand-in in the self-test). The listing is
+# kept before it's searched, so a failed `cargo tree` can't read as a clean one, and it must name
+# backroom-cli, so an empty or truncated one can't either.
+branded_dependencies_ok() {
+  local tree
+  if ! tree=$(cd "$1" && "$2" tree --quiet --prefix none --edges normal,build); then
+    echo "package-check: couldn't list the branded CLI's dependencies" >&2
+    return 1
+  fi
+  if ! grep -q '^backroom-cli ' <<<"$tree"; then
+    echo "package-check: the branded CLI's dependency listing doesn't name backroom-cli" >&2
+    return 1
+  fi
+  if grep -q '^laravel' <<<"$tree"; then
+    echo "package-check: the branded CLI depends on laravel-rust" >&2
+    return 1
+  fi
+}
+
+# Fails, saying why, unless the CLI binary $1 names itself acme and never backroom. It runs in an
+# empty environment: a variable such as ACME_PROFILE=backroom shows in the help's `[env: …]` notes.
+branded_names_ok() {
+  local help shown
+  if ! help=$(env -i HOME="$scratch/branded-home" PATH="$PATH" "$1" --help) \
+      || ! shown=$(env -i HOME="$scratch/branded-home" PATH="$PATH" "$1" --version); then
+    echo "package-check: the branded CLI's --help or --version failed" >&2
+    return 1
+  fi
+  if [[ $help != "Remote CLI for Acme."* || $shown != "acme 1.2.3" ]] || grep -qi backroom <<<"$help"; then
+    printf 'package-check: the branded CLI built from the archive misnames itself:\n%s\n%s\n' "$shown" "$help" >&2
+    return 1
+  fi
+}
+
+# Runs a check ($2…) that must fail with the problem $1.
+refused() {
+  local want=$1 out
+  shift
+  if out=$("$@" 2>&1); then
+    echo "package-check self-test: $* passed" >&2
+    exit 1
+  elif ! grep -qF "$want" <<<"$out"; then
+    printf 'package-check self-test: %s failed for another reason:\n%s\n' "$*" "$out" >&2
+    exit 1
+  fi
+}
+
+# A branded CLI built from the backroom-cli archive alone: the library compiles standalone, pulls in
+# no laravel-rust, and the binary names itself.
+if [[ -f $cli ]]; then
+  branded=$scratch/branded
+  mkdir -p "$branded/src"
+  tar -xzf "$cli" -C "$branded"
+  cp "$root/crates/backroom-cli/examples/acme.rs" "$branded/src/main.rs"
+  cp "$root/Cargo.lock" "$branded/"
+  cat >"$branded/Cargo.toml" <<TOML
+[package]
+name = "acme"
+version = "1.2.3"
+edition = "2024"
+publish = false
+
+[dependencies]
+backroom-cli = { path = "backroom-cli-$version" }
+
+[workspace]
+TOML
+  (cd "$branded" && cargo build --quiet --target-dir "$target/package-cli")
+  acme=$target/package-cli/debug/acme
+  branded_dependencies_ok "$branded" cargo
+  branded_names_ok "$acme"
+  if [[ -n $self_test ]]; then
+    # A listing that fails, is empty or names laravel-rust is refused, and so is a CLI that names
+    # backroom; the real one still names itself with ACME_* and BACKROOM_* variables set around
+    # the check.
+    failing_cargo() { echo "error: the lock file needs to be updated" >&2; return 101; }
+    laravel_cargo() { printf 'acme v1.2.3\nbackroom-cli v%s\nlaravel-rust v0.5.0\n' "$version"; }
+    empty_cargo() { :; }
+    misnamed=$scratch/misnamed-acme
+    printf '#!/bin/sh\n[ "$1" = --version ] && echo "acme 1.2.3" || printf "Remote CLI for Acme.\\n\\nUsage: backroom\\n"\n' >"$misnamed"
+    chmod +x "$misnamed"
+    refused "couldn't list the branded CLI's dependencies" branded_dependencies_ok "$branded" failing_cargo
+    refused "doesn't name backroom-cli" branded_dependencies_ok "$branded" empty_cargo
+    refused "depends on laravel-rust" branded_dependencies_ok "$branded" laravel_cargo
+    refused "misnames itself" branded_names_ok "$misnamed"
+    if ! out=$(ACME_PROFILE=backroom ACME_URL=https://backroom.example ACME_TOKEN=backroom \
+        ACME_API_BASE=https://backroom.example/api BACKROOM_PROFILE=backroom branded_names_ok "$acme" 2>&1); then
+      printf 'package-check self-test: the branded CLI failed its name check in a polluted environment:\n%s\n' "$out" >&2
+      exit 1
+    fi
+    echo "package-check self-test: the branded CLI's dependency and name checks refuse each tampering"
+  fi
+  echo "package-check: a branded CLI builds from the backroom-cli archive alone"
+fi

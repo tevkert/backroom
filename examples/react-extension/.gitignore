@@ -1,0 +1,4 @@
+# The packages (`npm ci`), the kit's copy (`npm run kit`) and the test fixtures' build (`npm run build`).
+/_kit/
+/.test-build/
+/node_modules/

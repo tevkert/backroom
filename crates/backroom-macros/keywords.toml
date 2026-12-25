@@ -1,0 +1,320 @@
+# The keys of backroom's attribute macros. The parsers look a key up here first: one that isn't
+# listed gets the "expected …" error built from `forms`, in this order, and each key here becomes
+# a variant the parser must handle. The reference's keyword lists and the compiled examples are
+# checked against this file too.
+#
+#   lead, last   how the error starts, and the word before its last form
+#   key          the key as written
+#   forms        how the error lists it (one key may have several forms)
+#   example      one way to write it, parsed by the macros' unit test
+#   with         (optional) other keys the compiled example needs beside it
+#   params       (optional) the compiled example's parameters, when they differ from the default
+#   returns      (optional) the compiled widget's data type, when it isn't `ValueCard`
+#
+# This file is read by a small parser in build.rs: one key or header per line, strings in "…" or
+# '…', and one-line arrays of strings.
+
+[action]
+lead = "expected "
+last = " or "
+
+[[action.key]]
+key = "read_only"
+forms = ["read_only"]
+example = "read_only"
+
+[[action.key]]
+key = "mutating"
+forms = ["mutating"]
+example = "mutating"
+
+[[action.key]]
+key = "destructive"
+forms = ["destructive"]
+example = "destructive"
+
+[[action.key]]
+key = "roles"
+forms = ["roles(..)"]
+example = 'roles("admin", "ops")'
+
+[[action.key]]
+key = "approval"
+forms = ["approval(..)"]
+example = 'approval(by("admin"), ttl = "1h")'
+
+[[action.key]]
+key = "label"
+forms = ["label"]
+example = 'label = "Hold"'
+
+[[action.key]]
+key = "confirm"
+forms = ["confirm"]
+example = 'confirm = "Hold these orders?"'
+
+[[action.key]]
+key = "button"
+forms = ["button"]
+example = 'button = "Hold"'
+
+[[action.key]]
+key = "show"
+forms = ["show(..)"]
+example = "show(row, bulk, detail)"
+
+[[action.key]]
+key = "primary"
+forms = ["primary"]
+example = "primary"
+with = "show(detail)"
+
+[[action.key]]
+key = "can_run"
+forms = ["can_run(..)"]
+example = "can_run(still_open, Order::status)"
+
+[[action.key]]
+key = "can_run_if"
+forms = ["can_run_if(..)"]
+example = "can_run_if(is_open, Order::status)"
+
+[[action.key]]
+key = "preview"
+forms = ["preview(..)"]
+example = "preview(plan_hold, Order::status)"
+
+[[action.key]]
+key = "queued"
+forms = ["queued"]
+example = 'queued(queue = "slow", timeout = "15m")'
+
+[[action.key]]
+key = "max_targets"
+forms = ["max_targets = N"]
+example = "max_targets = 100"
+
+[[action.key]]
+key = "revision"
+forms = ["revision = N"]
+example = "revision = 2"
+
+[[action.key]]
+key = "instant"
+forms = ["instant"]
+example = "instant"
+with = "show(detail)"
+params = "_order: One<Order>"
+
+[[action.key]]
+key = "sheet"
+forms = ["sheet"]
+example = "sheet"
+
+[[action.key]]
+key = "icon"
+forms = ['icon = "name"']
+example = 'icon = "send"'
+
+[[action.key]]
+key = "hide_when_refused"
+forms = ["hide_when_refused"]
+example = "hide_when_refused"
+with = "can_run(still_open, Order::status)"
+
+[[action.key]]
+key = "options"
+forms = ["options(input = provider, ..)"]
+example = "options(region = region_choices)"
+
+[[action.key]]
+key = "uploads"
+forms = ["uploads(input = upload, ..)"]
+example = "uploads(file = ActionUpload::image())"
+params = "_orders: Targets<Order>, _input: UploadInput"
+
+[[action.key]]
+key = "elements"
+forms = ['elements(input = "tag", ..)']
+example = 'elements(note = "geo-picker")'
+
+[[action.key]]
+key = "visible_when"
+forms = ["visible_when(input, condition)"]
+example = 'visible_when(note, When::input("mode").eq("full"))'
+
+[[action.key]]
+key = "default_all"
+forms = ["default_all(input, ..)"]
+example = "default_all(regions)"
+with = "options(regions = region_choices)"
+
+[[action.key]]
+key = "reveals"
+forms = ["reveals"]
+example = "reveals"
+
+[[action.key]]
+key = "human_only"
+forms = ["human_only"]
+example = "human_only"
+
+[[action.key]]
+key = "prefill"
+forms = ["prefill = path"]
+example = "prefill = suggest_hold"
+
+[[action.key]]
+key = "on_refusal"
+forms = ["on_refusal = skip_and_report"]
+example = "on_refusal = skip_and_report"
+
+[[action.key]]
+key = "freshness"
+forms = ["freshness = required"]
+example = "freshness = required"
+
+[[action.key]]
+key = "budget"
+forms = ['budget = "10/hour"']
+example = 'budget = "10/hour"'
+
+[[action.key]]
+key = "trips"
+forms = ["trips"]
+example = "trips"
+with = 'budget = "10/hour"'
+
+[[action.key]]
+key = "standalone"
+forms = ["standalone(Model)", "standalone"]
+example = "standalone(Order)"
+params = "_input: KeywordInput"
+
+[widget]
+lead = "expected "
+last = " or "
+
+[[widget.key]]
+key = "roles"
+forms = ["roles(..)"]
+example = 'roles("admin", "ops")'
+
+[[widget.key]]
+key = "human_only"
+forms = ["human_only"]
+example = "human_only"
+
+[[widget.key]]
+key = "unscoped"
+forms = ["unscoped"]
+example = "unscoped"
+
+[[widget.key]]
+key = "reads"
+forms = ["reads(..)"]
+example = "reads(Order::total_cents, Order::placed_on)"
+
+[[widget.key]]
+key = "ranges"
+forms = ["ranges(..)"]
+example = "ranges(Days(30), Days(90))"
+
+[[widget.key]]
+key = "default_range"
+forms = ["default_range(..)"]
+example = "default_range(Days(90))"
+with = "ranges(Days(30), Days(90))"
+
+[[widget.key]]
+key = "poll"
+forms = ['poll = "30s"']
+example = 'poll = "30s"'
+
+[[widget.key]]
+key = "size"
+forms = ["size(cols, rows)"]
+example = "size(2, 1)"
+
+[[widget.key]]
+key = "title"
+forms = ['title = ".."']
+example = 'title = "Revenue"'
+
+[[widget.key]]
+key = "id"
+forms = ['id = ".."']
+example = 'id = "revenue"'
+
+[[widget.key]]
+key = "record"
+forms = ["record(..)"]
+example = "record(Order::total_cents)"
+params = "_ctx: &AdminContext, _order: Picked<'_, Order>, _q: WidgetQuery"
+
+[[widget.key]]
+key = "filters"
+forms = ["filters(..)"]
+example = 'filters("period")'
+
+[[widget.key]]
+key = "cache_for"
+forms = ['cache_for = "5m"']
+example = 'cache_for = "5m"'
+
+[[widget.key]]
+key = "stats"
+forms = ["stats = n"]
+example = "stats = 4"
+returns = "StatsData"
+
+[[widget.key]]
+key = "max_rows"
+forms = ["max_rows = n"]
+example = "max_rows = 100"
+returns = "TableData"
+
+[[widget.key]]
+key = "can_view"
+forms = ["can_view = path"]
+example = "can_view = sees_revenue"
+
+[[widget.key]]
+key = "element"
+forms = ['element = "tag"']
+example = 'element = "geo-track"'
+
+[[widget.key]]
+key = "localized"
+forms = ["localized"]
+example = "localized"
+
+[input]
+lead = "`#[input]` takes "
+last = " and "
+
+[[input.key]]
+key = "label"
+forms = ['label = ".."']
+example = 'label = "Note"'
+
+[[input.key]]
+key = "help"
+forms = ['help = ".."']
+example = 'help = "Shown to the customer."'
+
+[[input.key]]
+key = "long_text"
+forms = ["long_text"]
+example = "long_text"
+
+[[input.key]]
+key = "upload"
+forms = ["upload = ActionUpload::.."]
+example = "upload = ActionUpload::image()"
+params = "#[input(upload = ActionUpload::image())] _file: Upload"
+
+[[input.key]]
+key = "element"
+forms = ['element = ".."']
+example = 'element = "geo-picker"'

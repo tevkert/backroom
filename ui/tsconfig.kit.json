@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "types": [],
+    "outDir": "kit-types",
+    "rootDir": "src"
+  },
+  "include": [],
+  "files": ["src/extensions/abi.ts", "src/extensions/kit.ts", "src/extensions/kit-testing.ts"]
+}

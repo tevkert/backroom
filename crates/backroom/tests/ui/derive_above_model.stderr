@@ -1,0 +1,5 @@
+error: put `#[derive(Admin)]` below `#[model]`
+ --> tests/ui/derive_above_model.rs:6:12
+  |
+6 | pub struct Article {
+  |            ^^^^^^^

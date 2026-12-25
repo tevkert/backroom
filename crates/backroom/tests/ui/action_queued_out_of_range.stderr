@@ -1,0 +1,11 @@
+error: `start_within` is 5 minutes to 24 hours (it must outlast the first re-dispatch)
+  --> tests/ui/action_queued_out_of_range.rs:12:68
+   |
+12 | #[backroom::action(mutating, roles("admin"), queued(start_within = "2m"))]
+   |                                                                    ^^^^
+
+error: `timeout` is 1 second to 24 hours ("24h")
+  --> tests/ui/action_queued_out_of_range.rs:19:63
+   |
+19 | #[backroom::action(mutating, roles("admin"), queued(timeout = "2d"))]
+   |                                                               ^^^^

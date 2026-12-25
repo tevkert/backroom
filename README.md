@@ -10,7 +10,7 @@ backroom is an independent, MIT-licensed project. It isn't affiliated with or en
 
 ## Six ways into the same panel
 
-https://github.com/user-attachments/assets/94b3f3ed-d12c-440f-90b8-e21eef6ac8a6
+https://github.com/user-attachments/assets/e6db3105-971b-4346-9fc3-a0375d57bbc8
 
 *85s walkthrough: native admin UI (⌘K, peek sheets, quick filters, dark mode) → separate customer portal → custom Kanban board → MCP agent blocked on locked fields and asking for approval → in-panel AI Assistant confirming a refund inline → brandable CLI and JSON API.*
 

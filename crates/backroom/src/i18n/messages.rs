@@ -938,10 +938,6 @@ pub(crate) static MESSAGES: &[(&str, Template)] = &[
     ),
     ("ai.stopped_approval", One("a request waits for a person's decision.")),
     (
-        "ai.stopped_provider",
-        One("the AI provider failed after something was changed."),
-    ),
-    (
         "ai.provider_failed",
         One(
             "The AI provider failed after the agent had changed something, so the run ended. Look at what was done before you try again.",

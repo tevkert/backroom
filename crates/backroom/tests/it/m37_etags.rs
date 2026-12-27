@@ -40,7 +40,7 @@ async fn admin(app: &Application) -> common::User {
 const MANIFEST: &str = "\"80f17d12b48958553121c87e78b28d7a83aa4cc8066cf5847bfa0306b77e4792\"";
 const BANNER: &str = "\"02650c603e4bf4fb222497b871d2807494d91fab185b98a6fda5a1681fba9fb9\"";
 // The item key includes the package version, so this tag rolls over on release.
-const ITEM: &str = "W/\"9516a5f0d3f337eb407ac336415aeccf1be53355ff22d8b9fd24656f63a88a82\"";
+const ITEM: &str = "W/\"b5ff331113b8cf31c9e9a368b8fee3e7356596ecc5a96542f95dcfe887764e1f\"";
 
 #[laravel::test(app = app)]
 async fn the_manifest_banner_and_item_etags_are_pinned(app: Application) {

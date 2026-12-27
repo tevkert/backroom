@@ -551,14 +551,7 @@ impl<M: Model> ModelStore<M> {
         };
         let column = Self::column(&group.field)?;
         let driver = crate::relations::plan::driver(M::META.connection)?;
-        let key = match collation {
-            Some(collation) => Expr::from(db::raw!(db::AssertSqlSafe(crate::grouped_sql::column(
-                driver,
-                column,
-                Some(collation)
-            )))),
-            None => col(column),
-        };
+        let key = crate::grouped_sql::column(driver, column, collation);
         let mut orders = null_placed(key, group.descending, Some(crate::schema::Nulls::Last), Some(driver));
         match sort {
             // Within a group the value is constant: the tie-breakers, then the key, order the rows.
@@ -1952,7 +1945,7 @@ impl<M: Model> ResourceStore for ModelStore<M> {
                 None
             };
             let plan = grouped::plan(driver, spec.op, column.zip(column_kind), collation)?;
-            let key = grouped::group_key(driver, &spec, by, by_text, collation);
+            let key = grouped::group_key(driver, by, by_text, collation);
             let query = match &spec.membership {
                 Some(list) => self.members(ctx, &list.narrowed(spec.filter.clone()))?,
                 None => self.filtered(ctx, spec.filter.as_ref(), None)?,
@@ -2013,9 +2006,8 @@ impl<M: Model> ResourceStore for ModelStore<M> {
                         None
                     };
                     let key = || {
-                        let mut sql = crate::grouped_sql::Sql::new();
-                        sql.sql(&crate::grouped_sql::column(driver, by, collation));
-                        sql.finish()
+                        let key = crate::grouped_sql::column(driver, by, collation);
+                        db::raw!("{key}")
                     };
                     grouped::summarize(base, Some([key(), key()]), driver, &cells, capped).await
                 }
@@ -2031,12 +2023,7 @@ impl<M: Model> ResourceStore for ModelStore<M> {
                             bound.push((value, i64::from(*offset)));
                         }
                     }
-                    let quoted = crate::relations::sql::quote(driver, over);
-                    let key = || {
-                        let mut sql = crate::grouped_sql::Sql::new();
-                        crate::grouped_sql::bucket_key(&mut sql, driver, *unit, &quoted, stored, &bound);
-                        sql.finish()
-                    };
+                    let key = || crate::grouped_sql::bucket_key(driver, *unit, over, stored, &bound);
                     grouped::summarize(base, Some([key(), key()]), driver, &cells, capped).await
                 }
             }
@@ -2257,8 +2244,9 @@ impl<M: Model> ResourceStore for ModelStore<M> {
 /// A model store's locked writes. `DerivedResource` hands it to the kernel only on the default
 /// connection; a hand-written resource that returns it promises the same.
 impl<M: Model> crate::resource::AtomicStore for ModelStore<M> {
-    /// The shared lock statement (`relations::sql::lock_key`): SQLite's `UPDATE <t> SET <k> = <k>
-    /// WHERE 0`, or the row's `SELECT … FOR UPDATE`. A key that doesn't parse locks nothing.
+    /// The shared lock statement (`relations::sql::lock_key`): the row's `SELECT … FOR UPDATE`, or
+    /// nothing on SQLite, whose transaction holds the write lock. A key that doesn't parse locks
+    /// nothing.
     fn lock_row<'a>(&'a self, _ctx: &'a AdminContext, id: &'a str) -> BoxFuture<'a, BackroomResult<()>> {
         #[cfg(feature = "testing")]
         crate::testing::draft_read(M::META.table, "lock_row", true);

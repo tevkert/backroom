@@ -5,8 +5,9 @@
 //! model asks for the others by resource. Whole resources, since their tools name each other. What
 //! was offered once stays, in the same order, so that a provider's cache of the tools holds.
 //!
-//! This decides what the model is shown, never what it may do: every tool stays registered, and
-//! each call is authorized where it always was.
+//! This decides what the model is shown, never what it may do: each call is authorized where it
+//! always was. The SDK runs only what the provider was offered. A call of anything else fails, and
+//! the next step has that tool.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -186,7 +187,7 @@ fn asked(input: &Value) -> BackroomResult<Vec<&str>> {
     names.ok_or_else(|| BackroomError::invalid(msg!("ai.load_arguments", tool = LOAD, max = MAX_ASKED)))
 }
 
-/// What one attempt of one run has been offered.
+/// What one run has been offered.
 #[derive(Default)]
 pub(super) struct Offered {
     /// The owners whose tools it has, in the order they came.
@@ -227,9 +228,9 @@ impl Offered {
         Outcome::Loaded
     }
 
-    /// The model called `tool` without having been offered it, as it may: it gets the rest of its
-    /// owner's tools, if they fit.
-    pub(super) fn called(&mut self, catalog: &Catalog, tool: &str) {
+    /// `tool` is wanted, by the prompt or by a model that called it without having been offered it:
+    /// it comes with the rest of its owner's tools, if they fit.
+    fn want(&mut self, catalog: &Catalog, tool: &str) {
         if let Some(at) = catalog.owner_of(tool) {
             self.add(catalog, at);
         }
@@ -289,12 +290,16 @@ impl Offered {
             _ => None,
         };
         if let Some(name) = &forced {
-            self.called(catalog, name);
+            self.want(catalog, name);
         }
         if !std::mem::replace(&mut self.began, true)
             && let Some(at) = screen.and_then(|slug| catalog.owner(slug))
         {
             self.add(catalog, at);
+        }
+        // What the model called in the last step without having it.
+        for call in step.steps.last().iter().flat_map(|last| &last.tool_calls) {
+            self.want(catalog, &call.name);
         }
         // Backroom's keep the order of the listing within each part, whatever the application did to
         // it: a provider's cache holds only while the start of the list stays the same.

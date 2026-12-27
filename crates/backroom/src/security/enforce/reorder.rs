@@ -168,8 +168,7 @@ impl Move<'_> {
                         if !inside {
                             write::read_committed(tx).await?;
                         }
-                        let sqlite = tx.driver() == db::Driver::Sqlite;
-                        match Box::pin(self.attempt(&typed_id, neighbour.as_deref(), place, sqlite)).await {
+                        match Box::pin(self.attempt(&typed_id, neighbour.as_deref(), place)).await {
                             Ok(reordered) => Ok(reordered),
                             Err(failure_) => {
                                 let error = match &failure_ {
@@ -209,22 +208,13 @@ impl Move<'_> {
     }
 
     /// One attempt, inside its transaction.
-    async fn attempt(
-        &self,
-        typed_id: &str,
-        neighbour: Option<&str>,
-        place: &Place,
-        sqlite: bool,
-    ) -> Result<Reordered, Failure> {
+    async fn attempt(&self, typed_id: &str, neighbour: Option<&str>, place: &Place) -> Result<Reordered, Failure> {
         let (ctx, res, store) = (self.ctx, self.res, self.store);
         let kind = KeyKind::of(res);
         let route = |typed: &str| typed.get(2..).unwrap_or_default().to_owned();
         let id = route(typed_id);
-        // SQLite's write lock first, before any read, so two moves never both read and then both
-        // wait to write. The other databases lock the partition's rows in key order below.
-        if sqlite {
-            store.lock_row(ctx, &id).await?;
-        }
+        // SQLite's transaction holds the write lock since it began, so two moves never both read and
+        // then both wait to write. The other databases lock the partition's rows in key order below.
         let update = authorize(res, ctx, Op::Update).await?;
         let list = authorize(res, ctx, Op::List).await?;
         let movable = FilterExpr::and_opt(list.clone(), update.clone());

@@ -13,8 +13,8 @@ use backroom::{
 };
 use futures::{StreamExt, stream};
 use laravel::ai::{
-    FinishReason, Overloaded, PendingPrompt, Response, StepEvent, StepRequest, StepResponse, StepStream, StoppedBy,
-    TextProvider, Tool, ToolCall, ToolDefinition, ToolOutput, custom_provider,
+    Decisions, FinishReason, Message, Overloaded, PendingPrompt, Response, StepEvent, StepRequest, StepResponse,
+    StepStream, StoppedBy, TextProvider, Tool, ToolCall, ToolDefinition, ToolOutput, custom_provider,
 };
 use laravel::db::{Values, col};
 use laravel::model::{BelongsToMany, model};
@@ -1108,9 +1108,42 @@ async fn narrowed_access_ends_the_run(app: Application) {
     assert_eq!(guardrail(&run), "forbidden");
 }
 
+/// A prompt that resumes an approval of the SDK's own runs the approved call before its first step.
+/// When that is one of backroom's tools and it ends the run, the provider isn't asked at all.
+#[laravel::test(app = app)]
+async fn a_resumed_call_that_stops_the_run_asks_no_provider(app: Application) {
+    let id = note(&app, "One").await;
+    let bot = editor(&app).await;
+    let model = Model::new([Turn::Text("On I go.")]);
+    let approved = ToolCall {
+        id: "call_0".into(),
+        name: "notes_action_issue".into(),
+        arguments: json!({ "target_ids": [id], "input": {} }),
+        result_id: None,
+    };
+    let asked = Message::assistant_step(String::new(), String::new(), vec![approved], Vec::new(), None);
+    let only = model.clone();
+    let (reply, run) = app
+        .scope(async move || {
+            let prompt = laravel::ai::agent("Go on.")
+                .messages(vec![Message::user("Go."), asked])
+                .approvals(Decisions::approve("call_0"))
+                .provider(custom_provider(only))
+                .model("scripted");
+            let (prompt, run) = bot.tools().ai().await?.attach(prompt);
+            Ok::<_, BackroomError>((prompt.await, run))
+        })
+        .await
+        .unwrap();
+    assert!(reply.is_err());
+    assert_eq!(run.stopped(), Some(Stopped::PendingApproval));
+    assert_eq!(run.pending_approvals().len(), 1);
+    assert_eq!(model.requests(), 0);
+}
+
 // --- A provider that fails ---------------------------------------------------------------------------
 
-/// Before anything changed, the backup provider takes over as the SDK does it.
+/// A backup provider that takes over may work in the panel as the first one did.
 #[laravel::test(app = app)]
 async fn a_failover_before_a_change_goes_on(app: Application) {
     let id = note(&app, "One").await;
@@ -1144,9 +1177,10 @@ async fn a_failover_before_a_change_goes_on(app: Application) {
     assert_eq!(titled(&app, "a stamp").await, 1);
 }
 
-/// After a change, the next provider would start over and could change it again: it isn't asked.
+/// After a change the backup provider goes on from it: it reads what was done, and nothing is done
+/// again.
 #[laravel::test(app = app)]
-async fn a_failover_after_a_change_ends_the_run(app: Application) {
+async fn a_failover_after_a_change_goes_on_from_it(app: Application) {
     let id = note(&app, "One").await;
     let bot = editor(&app).await;
     let writes = [
@@ -1161,18 +1195,19 @@ async fn a_failover_after_a_change_ends_the_run(app: Application) {
     ];
     for (at, write) in writes.into_iter().enumerate() {
         let first = Model::new([write, Turn::Overloaded]);
-        let second = Model::new([]);
+        let second = Model::new([Turn::Text("Done.")]);
         let backup = second.clone();
         let (reply, run) = attempt(&app, &bot, &first, AiBridge::continue_after_approval, move |prompt| {
             prompt.fallback(custom_provider(backup))
         })
         .await;
-        let error = reply.unwrap_err();
-        assert!(format!("{error}").contains("The AI provider failed"), "{at}: {error}");
-        assert_eq!(second.requests(), 0, "{at}");
-        assert_eq!(run.stopped(), Some(Stopped::ProviderFailed), "{at}");
+        assert_eq!(reply.unwrap().text, "Done.", "{at}");
+        assert_eq!(second.requests(), 1, "{at}");
+        assert_eq!(second.results(), first.results(), "{at}");
+        assert_eq!(run.stopped(), None, "{at}");
         assert!(run.changed(), "{at}");
     }
+    // One stamped, one made and one renamed.
     assert_eq!(titled(&app, "a stamp").await, 3);
 
     // With no backup the provider's error reaches the caller, who can see that something changed.
@@ -1233,7 +1268,7 @@ async fn a_dry_run_of_a_link_changes_nothing(app: Application) {
         let read = first.results().concat();
         assert!(!read.contains(r#"{"error""#), "{read}");
         assert_eq!(run.changed(), !dry_run, "{tool} {dry_run}");
-        assert_eq!(second.requests(), usize::from(dry_run), "{tool} {dry_run}");
+        assert_eq!(second.requests(), 1, "{tool} {dry_run}");
     }
 }
 
@@ -1253,7 +1288,7 @@ async fn a_busy_write_changes_nothing_and_a_saved_one_does(app: Application) {
     let (first, second, run) = failing_over(&app, &bot, vec![retitle("Loud")]).await;
     assert!(first.sent().contains("The change was saved"), "{}", first.sent());
     assert!(run.changed());
-    assert_eq!(second.requests(), 0);
+    assert_eq!(second.requests(), 1);
     assert_eq!(titled(&app, "Loud").await, 1);
 }
 
@@ -1268,8 +1303,7 @@ async fn a_refusal_out_of_an_actions_body_counts_as_a_change(app: Application) {
     let (first, second, run) = failing_over(&app, &bot, vec![act("notes_action_charge")]).await;
     assert!(first.sent().contains("The receipt has no address."), "{}", first.sent());
     assert!(run.changed());
-    assert_eq!(run.stopped(), Some(Stopped::ProviderFailed));
-    assert_eq!(second.requests(), 0);
+    assert_eq!(second.requests(), 1);
 
     // The database gave up on the commit, after the body had run.
     backroom::testing::fail_after_body(true);
@@ -1303,7 +1337,7 @@ async fn a_refusal_after_a_commit_counts_as_a_change(app: Application) {
     let withdraw = call("approvals_withdraw", json!({ "id": approval }));
     let (first, second, run) = failing_over(&app, &bot, vec![withdraw]).await;
     assert!(run.changed(), "{}", first.sent());
-    assert_eq!(second.requests(), 0);
+    assert_eq!(second.requests(), 1);
 }
 
 /// A store without a transaction keeps what it wrote, whatever is refused afterwards.
@@ -1317,7 +1351,7 @@ async fn a_refusal_after_a_write_that_stays_counts_as_a_change() {
         let (first, second, run) = failing_over(&app, &bot, vec![delete]).await;
         assert!(first.sent().contains(refusal), "{}", first.sent());
         assert!(run.changed(), "{id}");
-        assert_eq!(second.requests(), 0, "{id}");
+        assert_eq!(second.requests(), 1, "{id}");
     }
 }
 
@@ -1472,9 +1506,10 @@ async fn one_bridge_serves_two_prompts(app: Application) {
     assert_eq!(waited.stopped(), Some(Stopped::PendingApproval));
 }
 
-/// A structured agent that finishes answers its type; one that is stopped has nothing to parse.
+/// A structured agent that finishes answers its type, whether it was told before or after it got the
+/// tools; one that is stopped has nothing to parse.
 #[laravel::test(app = app)]
-async fn a_structured_agent_takes_its_type_first(app: Application) {
+async fn a_structured_agent_answers_its_type(app: Application) {
     #[derive(Debug, serde::Serialize, serde::Deserialize, laravel::ai::Schema)]
     struct Verdict {
         fine: bool,
@@ -1501,23 +1536,23 @@ async fn a_structured_agent_takes_its_type_first(app: Application) {
     assert!(reply.is_err());
     assert_eq!(run.pending_approvals().len(), 1);
 
-    // Nor is an answer made up when the provider fails after a change.
+    // A backup provider answers it too, and the type may come after the tools.
     let bot = bot.clone();
     let stamps = call("notes_action_stamp", json!({ "target_ids": [id], "input": {} }));
-    let (first, backup) = (Model::new([stamps, Turn::Overloaded]), Model::new([]));
-    let unasked = backup.clone();
+    let first = Model::new([stamps, Turn::Overloaded]);
+    let backup = Model::new([Turn::Text(r#"{"fine":true}"#)]);
+    let asked = backup.clone();
     let (reply, run) = app
         .scope(async move || {
-            let prompt = ask(&first).output::<Verdict>().fallback(custom_provider(backup));
+            let prompt = ask(&first).fallback(custom_provider(backup));
             let (prompt, run) = bot.tools().ai().await?.attach(prompt);
-            Ok::<_, BackroomError>((prompt.await, run))
+            Ok::<_, BackroomError>((prompt.output::<Verdict>().await, run))
         })
         .await
         .unwrap();
-    let error = reply.unwrap_err();
-    assert!(format!("{error}").contains("The AI provider failed"), "{error}");
-    assert_eq!(run.stopped(), Some(Stopped::ProviderFailed));
-    assert_eq!(unasked.requests(), 0);
+    assert!(reply.unwrap().output.fine);
+    assert!(run.changed());
+    assert_eq!(asked.requests(), 1);
 }
 
 /// Multiple aggregate calls in one step run in order so they don't collide on an agent's single

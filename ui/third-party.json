@@ -30,8 +30,8 @@
   },
   "build": {
     "files": {
-      "package-lock.json": "bf8690d7098f4eb66eca9fc88e444d4a51b5570e33f11af69bf6e06f50459b38",
-      "package.json": "6236b465feb7b3dc1a3e643e8f048107256b07d9937fc1d790ebf8a676c5e09c",
+      "package-lock.json": "3c359ef3c1485b315056d786452ba40f9cb65eddcffa9d464006bbaf4943d8f4",
+      "package.json": "6a73b36cf635c8341fe04d3c80652a753dfe871651d20c1a20f627531841bae8",
       "scripts/kit.mjs": "2b615b1e963ffdd45ba4c28b023ddf6397cc96d9b47570db442aa8ee5109fc65",
       "tsconfig.json": "5695ceae2eab6bad35f5cc04f0d1c758fe7f1bcb3f1d69369a5f9b262af9cb02",
       "tsconfig.kit.json": "0a949c14ffb085721a27ecca4668ed3a95a0b367ddefb193519562c323464d35",

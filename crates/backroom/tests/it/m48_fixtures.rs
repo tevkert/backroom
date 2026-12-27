@@ -107,6 +107,12 @@ pub enum Source {
     Labels,
     /// The tags keyed by `ref_id`.
     TagsByRef,
+    /// The parcels read over a second connection.
+    Elsewhere,
+    /// The parcels in a hand-written store that doesn't name its table.
+    Handwritten,
+    /// That store, no longer saying which connection it writes on.
+    HandwrittenApart,
 }
 
 impl Source {
@@ -120,6 +126,8 @@ impl Source {
             Self::Remapped => &["remapped", "tags"],
             Self::Labels => &["to_labels", "labels"],
             Self::TagsByRef => &["tags_by_ref"],
+            Self::Elsewhere => &["elsewhere"],
+            Self::Handwritten | Self::HandwrittenApart => &[],
         };
         modules.iter().map(|module| format!("{base}::{module}")).collect()
     }
@@ -618,6 +626,121 @@ pub mod no_trash {
     });
 }
 
+pub mod elsewhere {
+    use backroom::prelude::*;
+    use laravel::model::model;
+
+    #[model(table = "m48_parcels", connection = "elsewhere")]
+    #[derive(Admin)]
+    pub struct Parcel {
+        pub id: i64,
+        pub name: String,
+    }
+
+    #[backroom::resource]
+    impl ModelResource for Parcel {
+        fn options(o: &mut Options<Self>) {
+            o.slug(super::SLUG);
+        }
+
+        fn policy() -> Policy<Self> {
+            Policy::admins().allow(["worker"], Ops::ALL)
+        }
+    }
+}
+
+pub mod handwritten {
+    use backroom::prelude::*;
+    use futures::future::BoxFuture;
+    use laravel::db::{self, col};
+    use serde_json::Value;
+
+    pub struct Store {
+        inner: ModelStore<super::no_trash::Parcel>,
+        on_default: bool,
+    }
+
+    impl ResourceStore for Store {
+        fn capabilities(&self) -> StoreCapabilities {
+            self.inner.capabilities().delete(true)
+        }
+
+        fn list<'a>(
+            &'a self,
+            ctx: &'a AdminContext,
+            q: ListQuery,
+            scope: Option<FilterExpr>,
+        ) -> BoxFuture<'a, Result<ListPage<Value>, BackroomError>> {
+            self.inner.list(ctx, q, scope)
+        }
+
+        fn get<'a>(
+            &'a self,
+            ctx: &'a AdminContext,
+            id: String,
+            scope: Option<FilterExpr>,
+        ) -> BoxFuture<'a, Result<Option<Value>, BackroomError>> {
+            self.inner.get(ctx, id, scope)
+        }
+
+        fn delete<'a>(
+            &'a self,
+            _: &'a AdminContext,
+            id: String,
+            _: Option<FilterExpr>,
+        ) -> BoxFuture<'a, Result<(), BackroomError>> {
+            Box::pin(async move {
+                let id: i64 = id.parse().map_err(|_| BackroomError::NotFound)?;
+                db::table("m48_parcels").filter(col("id").eq(id)).delete().await?;
+                Ok(())
+            })
+        }
+
+        fn db_connection(&self) -> Option<Option<&'static str>> {
+            self.on_default.then_some(None)
+        }
+    }
+
+    pub struct Parcels(Store);
+
+    impl Parcels {
+        pub fn new(on_default: bool) -> Self {
+            let inner = ModelStore::read_only(fields());
+            Self(Store { inner, on_default })
+        }
+    }
+
+    fn fields() -> Vec<FieldDef> {
+        vec![
+            FieldDef::new("id", FieldType::Integer),
+            FieldDef::new("name", FieldType::String),
+        ]
+    }
+
+    impl Resource for Parcels {
+        type Store = Store;
+
+        fn slug(&self) -> &'static str {
+            super::SLUG
+        }
+        fn label(&self) -> &'static str {
+            "Parcel"
+        }
+        fn plural_label(&self) -> &'static str {
+            "Parcels"
+        }
+        fn fields(&self) -> Vec<FieldDef> {
+            fields()
+        }
+        fn store(&self) -> &Self::Store {
+            &self.0
+        }
+        fn access<'a>(&'a self, _: &'a AdminContext, _: Op) -> BoxFuture<'a, Result<Access, BackroomError>> {
+            Box::pin(async { Ok(Access::Allow) })
+        }
+    }
+}
+
 pub mod by_ref {
     use backroom::import::ImportModes;
     use backroom::prelude::*;
@@ -782,8 +905,15 @@ fn deploy_on(database: &str, root: &Path, source: Source) -> Application {
     for module in source.modules() {
         panel = panel.discover(module);
     }
+    if matches!(source, Source::Handwritten | Source::HandwrittenApart) {
+        panel = panel.resource(handwritten::Parcels::new(source == Source::Handwritten));
+    }
+    let elsewhere = laravel::config::database::ConnectionConfig::new(database);
     common::configure_on(panel, database)
         .with_config(move |config, _| {
+            if source == Source::Elsewhere {
+                config.database.connections.insert("elsewhere".to_owned(), elsewhere);
+            }
             config.filesystems.disks.insert(
                 "local".to_owned(),
                 laravel::config::filesystems::DiskConfig::Local(laravel::config::filesystems::LocalDisk::new(root)),

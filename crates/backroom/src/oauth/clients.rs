@@ -176,7 +176,6 @@ pub(crate) async fn lock(panel: &str, id: &str) -> BackroomResult<Option<Client>
 
 /// [`lock`]'s row as stored, with its `last_used_at`, read under the lock.
 pub(crate) async fn lock_stored(panel: &str, id: &str) -> BackroomResult<Option<StoredClient>> {
-    super::flows::writer_lock(TABLE).await?;
     Ok(StoredClient::query()
         .filter(StoredClient::id.eq(id) & StoredClient::panel.eq(panel))
         .lock_for_update()

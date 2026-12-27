@@ -431,7 +431,7 @@ impl Scan<'_> {
             return Ok(Outcome::Assessed(Finding::new("action_removed")));
         };
         let verdict = if delete {
-            contract::compare(stored, &Contract::current(res, action))
+            contract::compare_delete(res, stored)
         } else {
             contract::assess(res, action, req.count, req.who.requested_by_kind, stored)
         };

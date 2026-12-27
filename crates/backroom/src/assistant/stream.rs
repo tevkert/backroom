@@ -394,6 +394,20 @@ fn key_of(message: &Text) -> Option<MessageRef> {
     message.key().map(MessageRef::from)
 }
 
+/// Whether a call's arguments aren't JSON: the SDK refuses it before the bridge hears of it.
+fn unread(arguments: &serde_json::Value) -> bool {
+    arguments.as_str().is_some_and(|raw| !raw.trim().is_empty())
+}
+
+/// A call without a result yet.
+struct Open {
+    /// The provider's id, which another call of the step may have too.
+    theirs: String,
+    name: String,
+    unread: bool,
+    id: String,
+}
+
 /// A run's events, on their way from the SDK to the browser.
 struct Relay {
     run: Run,
@@ -402,8 +416,8 @@ struct Relay {
     step: usize,
     /// The calls so far, for their ids: a provider may use its own again in each step.
     calls: u32,
-    /// The calls of this step without a result: the provider's id and the tool, and our id.
-    open: Vec<(String, String, String)>,
+    /// The calls of this step without a result.
+    open: Vec<Open>,
     /// Whether this step's text came in parts.
     spoke: bool,
     /// The requests already told: asking again finds the same one.
@@ -480,12 +494,17 @@ impl Relay {
             Said::ToolResult { result, .. } if result.name == LOAD => {}
             Said::ToolCall(call) => {
                 let id = self.begin(call.name.clone()).await?;
-                self.open.push((call.id, call.name, id));
+                self.open.push(Open {
+                    unread: unread(&call.arguments),
+                    theirs: call.id,
+                    name: call.name,
+                    id,
+                });
             }
             Said::ToolResult {
                 result,
                 preliminary: false,
-            } => self.end(&result.id, result.name).await?,
+            } => self.end(&result.id, result.name, unread(&result.arguments)).await?,
             Said::StepFinish(step) => {
                 let offered = self.run.prepared(step.number);
                 tracing::debug!(
@@ -516,18 +535,24 @@ impl Relay {
         Ok(id)
     }
 
-    /// A call ended. How is what the bridge noted, never read from what the model got.
-    async fn end(&mut self, theirs: &str, name: String) -> laravel::Result<()> {
+    /// A call ended. How is what the bridge noted, never read from what the model got. It noted
+    /// nothing of an `unread` one: a note by that id and name is another call's.
+    async fn end(&mut self, theirs: &str, name: String, unread: bool) -> laravel::Result<()> {
         let id = match self
             .open
             .iter()
-            .position(|(open, tool, _)| open == theirs && *tool == name)
+            .position(|open| open.theirs == theirs && open.name == name && open.unread == unread)
         {
-            Some(at) => self.open.remove(at).2,
+            Some(at) => self.open.remove(at).id,
             None => self.begin(name.clone()).await?,
         };
         let mut request = None;
-        let event = match self.run.take_note(self.step, theirs, &name) {
+        let note = if unread {
+            None
+        } else {
+            self.run.take_note(self.step, theirs, &name)
+        };
+        let event = match note {
             Some(note) => {
                 request = note.request;
                 AssistantEvent::ToolResult {
@@ -540,7 +565,8 @@ impl Relay {
                     message: note.refusal.map(|refusal| refusal.message),
                 }
             }
-            // It never reached the panel: a tool that isn't there, or the run's last step.
+            // It never reached the panel: a tool that isn't there, arguments that aren't JSON, or the
+            // run's last step.
             None => {
                 let message = msg!("assistant.not_run");
                 AssistantEvent::ToolResult {
@@ -590,7 +616,6 @@ impl Relay {
             Stopped::Guardrail { .. } => AssistantStop::Guardrail,
             Stopped::Unauthenticated => AssistantStop::Unauthenticated,
             Stopped::TenantChanged => AssistantStop::TenantChanged,
-            Stopped::ProviderFailed => AssistantStop::ProviderFailed,
             Stopped::OutcomeUnknown { .. } => AssistantStop::OutcomeUnknown,
         };
         self.send(AssistantEvent::Stopped {

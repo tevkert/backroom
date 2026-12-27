@@ -220,11 +220,7 @@ async fn approve_delete(
             }
             return Ok(Executed::Raced(current.status));
         }
-        // The request froze a move to trash or a hard delete; the delete now does what the
-        // resource does today.
-        let hard = res.store().soft_delete_column().is_none();
-        let current = crate::contract::Contract::current(res, crate::lifecycle::delete_request(hard));
-        let verdict = crate::contract::compare(approval.contract_json.as_deref(), &current);
+        let verdict = crate::contract::compare_delete(res, approval.contract_json.as_deref());
         if let Some(code) = verdict.code() {
             let message = crate::contract::refusal(code);
             return outdated(rt, ctx, &approval, approver, (code, message), verdict.fields()).await;
@@ -303,7 +299,8 @@ async fn approve_delete(
     let language = languages.spelling(approval.locale.as_deref());
     let outcome = crate::i18n::in_language(
         language,
-        transaction(res.store().db_connection(), async || root().await),
+        // Where the approval is stored. The record is there too, or the claim ends `stale`.
+        transaction(Some(None), async || root().await),
     )
     .await;
     match outcome? {
@@ -1287,17 +1284,7 @@ async fn end_pending(
 }
 
 /// Approval `id` of panel `panel`, locked for this transaction (`404` when it is gone).
-///
-/// SQLite has no row locks: a write that matches nothing takes the writer lock first (as
-/// `relations::sql::lock_key` does), so the clock read after it can't predate a sweep that
-/// commits meanwhile.
 async fn lock_row(panel: &str, id: &str) -> BackroomResult<Approval> {
-    if crate::relations::plan::driver(None)? == laravel::db::Driver::Sqlite {
-        laravel::db::table(TABLE)
-            .filter(laravel::db::raw!("0"))
-            .update(laravel::db::Values::new().set("id", laravel::db::col("id")))
-            .await?;
-    }
     Approval::query()
         .filter(Approval::id.eq(id) & Approval::panel.eq(panel))
         .lock_for_update()

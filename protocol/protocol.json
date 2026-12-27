@@ -56,14 +56,14 @@
       ]
     }
   },
-  "contract": "sha256:4047d2938a030339178f0ef66152fcbc87fcace26f37967696f3f713be47c447",
-  "digest": "sha256:7debe697783b0696ab7f09fdd37dbabd72af47765b4068729b7dd28f2e83857f",
+  "contract": "sha256:72233ac3f5cb72b2f8212f125bd0676ce82b04136028c26f5893ff6f2495698a",
+  "digest": "sha256:6f896dadc00cc8902db9d4f8d4431457fc9be9e7596f4f0a955cf75f8ea2ae86",
   "distribution": {
-    "contract": "sha256:4047d2938a030339178f0ef66152fcbc87fcace26f37967696f3f713be47c447",
+    "contract": "sha256:72233ac3f5cb72b2f8212f125bd0676ce82b04136028c26f5893ff6f2495698a",
     "format": 1,
     "kitAbi": 1,
     "name": "backroom-ui",
-    "version": "0.5.0"
+    "version": "0.7.0"
   },
   "files": [
     {
@@ -73,7 +73,7 @@
     },
     {
       "path": "contract.schema.json",
-      "sha256": "4047d2938a030339178f0ef66152fcbc87fcace26f37967696f3f713be47c447",
+      "sha256": "72233ac3f5cb72b2f8212f125bd0676ce82b04136028c26f5893ff6f2495698a",
       "source": "generated"
     },
     {
@@ -178,7 +178,7 @@
     },
     {
       "path": "openapi.json",
-      "sha256": "ad6adcf04971c45baf856cc72ec6524dd34d06362ac4ae022c684ada5a724922",
+      "sha256": "d205e8224265fd79f3a9042d9023cfaf10ceea8e3147fce15dd9b04e6d635d73",
       "source": "generated"
     },
     {
@@ -236,5 +236,5 @@
   "http": 2,
   "kitAbi": 1,
   "name": "backroom-protocol",
-  "version": "0.5.0"
+  "version": "0.7.0"
 }

@@ -929,10 +929,10 @@ async fn a_relation_root_locks_its_parent_before_the_policy_on_every_dialect(app
     let token = common::token(&app, "user:steps", ActorKind::Human, &["editor"]).await;
     let select = "SELECT id FROM m16_posts WHERE id = :id FOR UPDATE";
     // On SQLite, every dialect's statement (the others' `FOR UPDATE` is ignored there); on a
-    // server, its own only: SQLite's `WHERE 0` isn't a boolean on PostgreSQL.
+    // server, its own only.
     let here = common::driver();
     for (driver, lock) in [
-        (Driver::Sqlite, "UPDATE m16_posts SET id = id WHERE 0"),
+        (Driver::Sqlite, "BEGIN IMMEDIATE"),
         (Driver::Postgres, select),
         (Driver::MySql, select),
         (Driver::MariaDb, select),

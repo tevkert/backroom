@@ -4,7 +4,7 @@ An agent-native admin panel for [Laravel Rust](https://crates.io/crates/laravel-
 
 [Live admin demo](https://backroom-demo.tevkert.dev) · [Custom app showcase](https://backroom-ops.tevkert.dev) · [Getting started](https://github.com/tevkert/backroom/blob/main/crates/backroom/docs/getting-started.md) · [Documentation](#documentation)
 
-> Status: v0.5, pre-release. The API may change before 1.0.
+> Status: v0.7, pre-release. The API may change before 1.0.
 
 backroom is an independent, MIT-licensed project. It isn't affiliated with or endorsed by Laravel or Laravel Nova.
 
@@ -106,13 +106,13 @@ To run either example locally from a git checkout, see [the demo app's README](h
 
 ```toml
 [dependencies]
-backroom = { version = "0.5", features = ["database-sqlite"] }   # or database-mysql / database-postgres
-laravel = { package = "laravel-rust", version = "=0.5.0" }       # backroom pins laravel-rust exactly
+backroom = { version = "0.7", features = ["database-sqlite"] }   # or database-mysql / database-postgres
+laravel = { package = "laravel-rust", version = "=0.7.0" }       # backroom pins laravel-rust exactly
 schemars = "1"                                                   # for enum columns
 serde = { version = "1", features = ["derive"] }                 # the models' derives
 ```
 
-backroom pins `laravel-rust` (and `laravel-rust-http`) to one exact version, currently `=0.5.0`. Your app must depend on that same version; [docs/upgrade.md](https://github.com/tevkert/backroom/blob/main/docs/upgrade.md) says when an upgrade moves it.
+backroom pins `laravel-rust` (and `laravel-rust-http`) to one exact version, currently `=0.7.0`. Your app must depend on that same version; [docs/upgrade.md](https://github.com/tevkert/backroom/blob/main/docs/upgrade.md) says when an upgrade moves it.
 
 - **Add it to an existing app:** [Getting Started: An existing app](https://github.com/tevkert/backroom/blob/main/crates/backroom/docs/getting-started.md#an-existing-app) keeps your login and user model.
 - **Start from an empty directory:** [Getting Started: A new app](https://github.com/tevkert/backroom/blob/main/crates/backroom/docs/getting-started.md#a-new-app) builds a complete SQLite app with sign-in and a first admin.

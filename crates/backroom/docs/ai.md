@@ -1,13 +1,13 @@
 # AI Agents in Your App
 
-Run a [`laravel::ai`](https://docs.rs/laravel-rust/0.5.0/laravel/ai/index.html) agent on the panel's tools: it reads and changes records within the rights of a token, asks a person where one has to decide, and leaves an audit trail. Nothing goes over HTTP or MCP. To connect an agent that runs somewhere else, see [Agents & the CLI](agents-and-cli.md).
+Run a [`laravel::ai`](https://docs.rs/laravel-rust/0.7.0/laravel/ai/index.html) agent on the panel's tools: it reads and changes records within the rights of a token, asks a person where one has to decide, and leaves an audit trail. Nothing goes over HTTP or MCP. To connect an agent that runs somewhere else, see [Agents & the CLI](agents-and-cli.md).
 
 ## An agent on the panel's tools
 
 Turn on the `ai` feature, which brings Laravel's AI SDK with it. Name your provider in `AI_PROVIDER` and set its key, as the SDK's guide says:
 
 ```toml
-backroom = { version = "0.5", features = ["database-sqlite", "ai"] }
+backroom = { version = "0.7", features = ["database-sqlite", "ai"] }
 ```
 
 Then mint a token for the agent and attach the tools to a prompt:
@@ -85,10 +85,10 @@ async fn tools_and_rules(bot: &Acting) -> backroom::Result<(AiBridge, &'static s
 
 The agent starts with the panel's own tools (`search`, `pages_list`, `whoami`, …) and one more, `load_resources`. It lists the resources and pages that the agent has tools for, and what those do. The model calls it with up to five names and has their tools from the next step on. `.progressive_with_context(Some("orders".into()))` starts with that resource's tools too, when they fit; `page.<page>` names a page.
 
-- **What the agent may do stays the same.** Loading only decides what the model is shown. A tool it calls without having loaded it is authorized like any other call, and brings the rest of its resource's tools along when they fit.
+- **What the agent may do stays the same.** Loading only decides what the model is shown. Every call is authorized as always. A tool that the model calls without having loaded it doesn't run: the model is told so and has that resource's tools from the next step on, when they fit.
 - **When.** Only with more than 40 tools, or more than 32 KB of them, and only when some belong to a resource or a page. `bridge.is_progressive()` says whether it is so.
-- **How many.** A step holds at most 110 tools, your own included, and a run at most eight resources and pages. The loader tells the model what no longer fits. With too many tools of your own, the prompt fails before the request. So does one whose `.tool_choice(..)` names a tool that has no room.
-- **Your middleware.** Add what changes a step's tools before `attach`: the SDK runs middleware in the order it was added, so anything later is past the limit. With `.repair_unknown_tools(true)` the SDK answers a call of a tool that doesn't exist with the names of all of the agent's tools that your `prepare_step` left in, loaded or not.
+- **How many.** A step holds at most 110 tools, your own included, and a run at most eight resources and pages. The loader tells the model what no longer fits, and that is out of reach until your next prompt. With too many tools of your own, the prompt fails before the request. So does one whose `.tool_choice(..)` names a tool that has no room.
+- **Your middleware.** Add what changes a step's tools before `attach`: the SDK runs middleware in the order it was added, so anything later is past the limit. `attach` turns `.repair_unknown_tools(true)` on, so a call of a tool that isn't there is answered with the names of those that are, where the SDK would end the prompt. A middleware that answers a step itself, from a cache for example, stands in for the provider: the SDK then runs whichever of the tools that your `prepare_step` left in the answer calls, loaded or not, with the same rights as ever. Add that one after `attach`, or its answers get past the check that [no name is given twice](#limits).
 - **A step more.** Loading takes one, so give the prompt room in `.max_steps(..)`: no tool runs in the last step.
 
 The panel's assistant works this way by itself, starting with the tools of the person's screen when they fit.
@@ -136,12 +136,11 @@ A refused call doesn't end a run: the model reads the refusal, as an MCP client 
 | `Guardrail` | An hourly budget is spent, or the agent's access was narrowed, by a trip or because its person became read-only | Let a person look, and clear the trip, if there is one, on the Tokens page |
 | `TenantChanged` | The agent's person switched to another tenant in the middle of the run | Run it again there, if that is what they want |
 | `Unauthenticated` | The token is revoked or expired, or its person may no longer sign in | Mint another, if they still may |
-| `ProviderFailed` | The AI provider failed after the agent had changed something, and a backup provider was about to start over; the prompt fails | Look at what was done before you run it again |
 | `OutcomeUnknown` | A write ended without saying whether it took effect | Look at the record first |
 
 `None` means that backroom didn't end the run. It doesn't mean that all went well: the prompt may have failed, or the SDK may have ended it at its [step limit](#limits), which `reply.stopped_by` tells.
 
-**Before you run an agent again,** in a queue's retry for example, read `run.changed()`, whatever `run.stopped()` says. It is true once a call may have changed something, and a new run knows nothing of it. That is also why the SDK's backup providers (`.fallback(..)`) take over only until then.
+**Before you run an agent again,** in a queue's retry for example, read `run.changed()`, whatever `run.stopped()` says. It is true once a call may have changed something, and a new run knows nothing of it. A backup provider (`.fallback(..)`) does: it goes on from the step that failed, with the answers of the calls before it, and those aren't run again. Its model can still ask for the same thing twice, as any model can.
 
 For a job that may run twice, have the model send an `idempotency_key` of the job's own, one for each thing it does. The tools that take one say so in their schema. The same call with the same key then does nothing twice:
 
@@ -175,10 +174,10 @@ Backroom stores no conversation. If you turn on the SDK's conversation storage, 
 ## Limits
 
 - **No open transaction.** Don't run an agent inside one: its locks would be held while the model thinks, and a streamed one can't use the connection. The body of an action runs in one: start the agent from a job instead, or from a [`queued`](actions.md#background-runs-queued) action, outside its chunks.
-- **Steps.** The SDK ends a run after a number of steps, 5 to 25 depending on how many tools there are, with whatever text there is by then, often none. No tool runs in the last step: a call the model makes there is answered with a failure. `.max_steps(..)` on the prompt sets another number, and `reply.stopped_by` says when it was reached.
+- **Steps.** The SDK ends a run after a number of steps, 5 to 25 depending on how many tools there are (one more with `.repair_unknown_tools(true)`, which [many tools](#many-tools) turn on), with whatever text there is by then, often none. No tool runs in the last step: a call the model makes there is answered with a failure. `.max_steps(..)` on the prompt sets another number, and `reply.stopped_by` says when it was reached.
 - **One tool, one name.** A prompt that ends up with two tools of one name, by a second `attach` or a tool of your own named like one of backroom's, fails before its first request, also when backroom's isn't loaded yet. One of the two that your `prepare_step` or an earlier middleware takes out of the step no longer counts.
-- **`.output::<T>()` first.** It drops a prompt's tools, so call it before `attach`. A structured agent that is stopped early usually has nothing to parse and fails with `InvalidOutput`; prefer plain text for one that may need approval. If a tool of your own uses the SDK's `require_approval`, a paused run can answer with made-up output instead: read `reply.stopped_by` first.
-- **Your own tools aren't held.** They run again on a backup provider, and still run after a stop. Make them safe to repeat, or check the `Run`.
+- **Structured output.** With `.output::<T>()`, an agent that is stopped early usually has nothing to parse and fails with `InvalidOutput`; prefer plain text for one that may need approval. If a tool of your own uses the SDK's `require_approval`, a paused run can answer with made-up output instead: read `reply.stopped_by` first.
+- **Your own tools aren't held.** One that the model calls beside backroom's still runs after a stop: check the `Run` in it.
 - **A stream that is dropped** ends the run, in the middle of a call too: what its transaction wrote is rolled back unless it was already committing, and an action that had already reached another system stays as far as it got. The run works in a task of its own and ends a moment after the drop, so `run.changed()` read right then can still turn true. Look at the records or the agent's requests before you run it again, or use keys.
 - **Time.** The SDK reads a prompt's `.timeout(..)` between steps. A provider of your own must bound its requests itself.
 

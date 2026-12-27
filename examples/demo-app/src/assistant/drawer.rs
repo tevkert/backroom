@@ -72,6 +72,9 @@ pub fn configure(assistant: Assistant) -> Assistant {
     }
 }
 
+/// The tool that gives the model the tools of more resources.
+const LOAD: &str = "load_resources";
+
 /// The model: it knows what waits for review, what the open article is, and how to ask for an
 /// article to be published.
 #[derive(Clone, Copy, Debug)]
@@ -91,10 +94,20 @@ impl TextProvider for Clerk {
                 _ => None,
             })
             .collect();
+        let calls = past.len();
+        // What the panel answered about its tools says nothing of the articles.
+        let (loads, past): (Vec<_>, Vec<_>) = past.into_iter().partition(|call| call.tool == LOAD);
         let may = |tool: &str| request.tools.iter().any(|known| known.name() == tool);
 
         let mut reply = StepResponse::text("", &request.provider, &request.model);
-        let next = decide(&Ask::read(&asked), &past, may);
+        let next = match decide(&Ask::read(&asked), &past, may) {
+            // Like a real model, it can only call what it was given, and asks for the rest first.
+            Move::Call(name, _) if !may(name) && may(LOAD) && loads.is_empty() => {
+                Move::Call(LOAD, json!({ "resources": ["articles"] }))
+            }
+            Move::Call(name, _) if !may(name) => say("I don't have the tool for that here."),
+            next => next,
+        };
         let events = match next {
             Move::Say(text) => {
                 reply.text.clone_from(&text);
@@ -102,7 +115,7 @@ impl TextProvider for Clerk {
             }
             Move::Call(name, arguments) => {
                 let call = ToolCall {
-                    id: format!("call_{}", past.len()),
+                    id: format!("call_{calls}"),
                     name: name.to_owned(),
                     arguments,
                     result_id: None,

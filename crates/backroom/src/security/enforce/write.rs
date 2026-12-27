@@ -566,12 +566,12 @@ pub(super) fn refuse_nested_write() -> BackroomResult<()> {
 ///
 /// - MySQL and MariaDB: InnoDB's default `REPEATABLE READ` would fix the snapshot at the first
 ///   policy query, so relation policies would miss later revocations. `SET TRANSACTION` applies to
-///   the next transaction only and is refused inside one, and laravel 0.5.0 has no isolation
+///   the next transaction only and is refused inside one, and laravel 0.7.0 has no isolation
 ///   option and no hook before its `BEGIN`; so the just-begun transaction, which has run nothing,
 ///   is committed, and the next one is started at `READ COMMITTED` on the same connection. laravel
 ///   still owns it: its commit or rollback ends it.
 /// - PostgreSQL: `READ COMMITTED` is already the default.
-/// - SQLite: its writer lock, taken by the lock statement, serializes the write.
+/// - SQLite: its writer lock, taken as the transaction begins, serializes the write.
 fn read_committed_preamble(driver: db::Driver) -> &'static [&'static str] {
     match driver {
         db::Driver::MySql | db::Driver::MariaDb => &[

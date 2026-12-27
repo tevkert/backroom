@@ -434,7 +434,7 @@ pub(crate) async fn ensure_row(
 
 /// Runs `UPDATE table SET values WHERE condition` and reports whether a row matched.
 ///
-/// `laravel-rust` 0.5.0's `mysql_async` driver doesn't set `CLIENT_FOUND_ROWS`, so MySQL and
+/// `laravel-rust` 0.7.0's `mysql_async` driver doesn't set `CLIENT_FOUND_ROWS`, so MySQL and
 /// MariaDB report *changed* rows instead of *matched* rows: an update that writes the values a
 /// matching row already holds (such as a heartbeat within the same second) returns `0` even
 /// though InnoDB matched and locked the row. When `0` comes back on

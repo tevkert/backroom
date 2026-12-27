@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Backroom Bearer API",
-    "version": "0.5.0"
+    "version": "0.7.0"
   },
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "servers": [

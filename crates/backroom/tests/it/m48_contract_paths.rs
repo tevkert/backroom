@@ -333,6 +333,51 @@ async fn a_delete_confirmation_ends_stale_when_the_resource_started_trashing() {
     deploys.drop().await;
 }
 
+/// A confirmed delete after the resource moved to another connection: the approval is claimed and
+/// ends where it is stored, and the row stays.
+#[laravel::test]
+async fn a_delete_confirmation_ends_stale_when_the_resource_changed_its_connection() {
+    let mut deploys = Deploys::new_on(Source::NoTrash).await;
+    let ids = seed(&deploys.before, 1).await;
+    worker(&deploys.before).await;
+    let delegate = delegate(&deploys.before).await;
+    let request = delete_request(&deploys.before, &delegate, ids[0]).await;
+    let after = deploys.deploy(Source::Elsewhere, Variant::Base).await;
+    let reply = confirm(after, &request).await;
+    assert_stale_approval(after, &reply, &request, "contract_changed", CHANGED).await;
+    assert_eq!(common::count(after, "SELECT COUNT(*) FROM m48_parcels").await, 1);
+    deploys.drop().await;
+}
+
+/// A hand-written store names no table, so only its connection tells that a delete would no longer
+/// commit with the approval.
+#[laravel::test]
+async fn a_delete_confirmation_ends_stale_when_a_store_left_the_approvals_connection() {
+    for (source, kept) in [(Source::Handwritten, false), (Source::HandwrittenApart, true)] {
+        let mut deploys = Deploys::new_on(Source::Handwritten).await;
+        let ids = seed(&deploys.before, 1).await;
+        worker(&deploys.before).await;
+        let delegate = delegate(&deploys.before).await;
+        let request = delete_request(&deploys.before, &delegate, ids[0]).await;
+        let after = deploys.deploy(source, Variant::Base).await;
+        let report = preflight(after, "--strict", if kept { 3 } else { 0 }).await;
+        assert_eq!(
+            verdict_count(&report, "contract_changed"),
+            u64::from(kept),
+            "{source:?}: {report}"
+        );
+        let reply = confirm(after, &request).await;
+        if kept {
+            assert_stale_approval(after, &reply, &request, "contract_changed", CHANGED).await;
+        } else {
+            reply.assert_ok();
+        }
+        let rows = common::count(after, "SELECT COUNT(*) FROM m48_parcels").await;
+        assert_eq!(rows, i64::from(kept), "{source:?}");
+        deploys.drop().await;
+    }
+}
+
 /// The slug moved to another table, or to a model that keys the same table by
 /// another column: the stored ids would address other rows.
 #[laravel::test]

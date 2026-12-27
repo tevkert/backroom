@@ -57,7 +57,7 @@ pub(crate) const MAIN_API: &str = "/api/admin/v2";
 pub(crate) const PREVIOUS_MAIN_API: &str = "/api/admin/v1";
 pub(crate) const MAIN_MCP: &str = "/api/admin/mcp";
 
-/// The API prefix Backroom assumes: laravel-rust 0.5.0 keeps the app's own private.
+/// The API prefix Backroom assumes: laravel-rust 0.7.0 keeps the app's own private.
 pub(crate) const API_PREFIX: &str = "/api";
 
 /// A mount a panel may or may not declare.

@@ -302,6 +302,18 @@ pub(crate) fn compare(stored: Option<&str>, current: &Contract) -> Verdict {
     }
 }
 
+/// How the contract a held delete's request `stored` compares with what `res`'s delete does today: a
+/// move to trash or a hard delete. A store that can no longer delete in the approval's transaction
+/// is another source, also when it doesn't name its table.
+pub(crate) fn compare_delete(res: &dyn ErasedResource, stored: Option<&str>) -> Verdict {
+    let hard = res.store().soft_delete_column().is_none();
+    let current = Contract::current(res, crate::lifecycle::delete_request(hard));
+    match compare(stored, &current) {
+        Verdict::Same if !crate::approvals::holds_delete_request(res) => Verdict::Changed(vec!["source".to_owned()]),
+        verdict => verdict,
+    }
+}
+
 /// The rows a request's target ids address: the physical table and its key column, or only the
 /// key for a store that doesn't name its table.
 fn source(res: &dyn ErasedResource) -> String {

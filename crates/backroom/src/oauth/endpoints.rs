@@ -312,16 +312,6 @@ async fn exchange(rt: &PanelRuntime, ask: &Ask<'_>) -> crate::context::BackroomR
     if !ask.client.builtin && clients::lock(rt.id(), &ask.client.id).await?.is_none() {
         return invalid_grant("The code is unknown or expired.");
     }
-    // 3.1: lock and read the code row (on SQLite, a write first takes the writer lock).
-    if crate::relations::plan::driver(None)? == laravel::db::Driver::Sqlite {
-        laravel::db::table(flows::TABLE)
-            .filter(
-                laravel::db::col("secret_hash").eq(ask.code_hash.clone())
-                    & laravel::db::col("panel").eq(rt.id().to_owned()),
-            )
-            .update(laravel::db::Values::new().set("consumed_at", laravel::db::col("consumed_at")))
-            .await?;
-    }
     let row = Flow::query()
         .filter(Flow::secret_hash.eq(&ask.code_hash) & Flow::kind.eq(flows::CODE) & Flow::panel.eq(rt.id()))
         .lock_for_update()

@@ -12,7 +12,7 @@ backroom is in beta. Security fixes go into the latest release only, which suppo
 
 | backroom | laravel-rust | Security fixes |
 |---|---|---|
-| 0.5.0 | 0.5.0 | Yes |
+| 0.7.0 | 0.7.0 | Yes |
 | Older | | No: upgrade to the latest release ([upgrade guide](docs/upgrade.md)) |
 
 ## How fixes are announced

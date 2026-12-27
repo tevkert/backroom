@@ -22,9 +22,8 @@
 //! action that shows a secret isn't offered to an agent at all. A conversation the SDK stores holds
 //! what the model read.
 //!
-//! The guards here cover backroom's tools. A tool of your own that changes something runs again
-//! when the SDK moves to a backup provider, and still runs after [`Run::stopped`]: make it safe to
-//! repeat, or check the run in it.
+//! The guards here cover backroom's tools. A tool of your own that a model calls beside one of them
+//! still runs after [`Run::stopped`]: check the run in it.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -97,9 +96,6 @@ pub enum Stopped {
     /// The person the agent acts for switched to another tenant, where the rest of its work doesn't
     /// belong.
     TenantChanged,
-    /// A provider failed after the run had changed something. The SDK would start over on the next
-    /// provider, which could make the same changes again, so the prompt fails there instead.
-    ProviderFailed,
     /// A write ended without saying whether it took effect. Look at the record before you run the
     /// agent again.
     OutcomeUnknown {
@@ -109,14 +105,6 @@ pub enum Stopped {
 }
 
 impl Stopped {
-    /// The error of a prompt that can't go on.
-    fn failure(&self) -> BackroomError {
-        match self {
-            Self::ProviderFailed => BackroomError::Conflict(msg!("ai.provider_failed")),
-            _ => self.refusal(),
-        }
-    }
-
     /// The error the calls after the stop answer.
     fn refusal(&self) -> BackroomError {
         BackroomError::Conflict(msg!("ai.stopped", reason = self.reason().english()))
@@ -129,7 +117,6 @@ impl Stopped {
             Self::Guardrail { message, .. } => Text::plain(message.clone()),
             Self::Unauthenticated => BackroomError::Unauthenticated.public_text(),
             Self::TenantChanged => msg!("ai.stopped_tenant"),
-            Self::ProviderFailed => msg!("ai.stopped_provider"),
             Self::OutcomeUnknown { .. } => BackroomError::OutcomeUnknown.public_text(),
         }
     }
@@ -184,15 +171,14 @@ impl std::fmt::Debug for Run {
 
 #[derive(Default)]
 struct State {
-    /// How often the SDK started the run: once for each provider it tried.
-    attempts: u32,
     stopped: Option<Stopped>,
     /// The refusal a guardrail stopped the run with, which [`Stopped`] keeps in English.
     guardrail: Option<Text>,
     pending: Vec<PendingRequest>,
     changed: bool,
     notes: Vec<Note>,
-    /// What the attempt that runs now has been offered.
+    /// What the run has been offered. A backup provider goes on from the messages of the one that
+    /// failed, so it keeps this too.
     offered: Offered,
     /// What its requests held.
     prepared: Vec<Prepared>,
@@ -275,12 +261,13 @@ impl Run {
         Some(state.notes.remove(at))
     }
 
-    /// What the request of `step` offered.
+    /// What the last request of `step` offered: a backup provider is asked for it again.
     pub(crate) fn prepared(&self, step: usize) -> Prepared {
         let state = self.state();
         state
             .prepared
             .iter()
+            .rev()
             .find(|known| known.step == step)
             .copied()
             .unwrap_or_default()
@@ -342,18 +329,6 @@ impl Run {
 
     fn stop(&self, why: Stopped) {
         self.state().stopped.get_or_insert(why);
-    }
-
-    /// The SDK starts the run on a provider: a second time only after the one before failed.
-    fn started(&self) {
-        let mut state = self.state();
-        state.attempts += 1;
-        if state.attempts > 1 && state.changed {
-            state.stopped.get_or_insert(Stopped::ProviderFailed);
-        }
-        // The next provider starts without the messages of the last: what those asked for is gone.
-        state.offered = Offered::default();
-        state.prepared.clear();
     }
 }
 
@@ -479,11 +454,10 @@ impl AiBridge {
 
     /// Gives `prompt`'s agent the tools, beside its own, and the [`Run`] that says what became of
     /// it. The run ends early on a pending approval, a spent budget, a tripped guardrail, a revoked
-    /// token, a write whose outcome is unknown, and a provider that fails after something changed
-    /// ([`Run::stopped`] says which). Before the first change the SDK's backup providers work as
-    /// always.
+    /// token and a write whose outcome is unknown ([`Run::stopped`] says which). A backup provider
+    /// goes on from the step that failed, and the calls before it aren't run again.
     ///
-    /// Call `.output::<T>()` before this: it drops a prompt's tools. A structured agent that is
+    /// A structured agent (`.output::<T>()`) that is
     /// stopped early has no output to parse and fails with `InvalidOutput`; prefer plain text for
     /// an agent that may need approval. With a tool of your own that uses the SDK's
     /// `require_approval`, read [`Run::stopped`] and the reply's `stopped_by` before its output: a
@@ -496,6 +470,10 @@ impl AiBridge {
     /// Middleware of yours that changes a step's tools goes on the prompt before this: the SDK runs
     /// it in the order it was added, and what comes later is past these checks and past
     /// [`progressive`](Self::progressive)'s limit.
+    ///
+    /// A bridge that [offers its tools in parts](Self::is_progressive) turns the prompt's
+    /// `repair_unknown_tools` on: a model may call a tool that it hasn't loaded, and without the
+    /// repair the SDK would fail the prompt.
     ///
     /// Don't run it inside an open database transaction: the locks would be held while the model
     /// thinks.
@@ -513,7 +491,6 @@ impl AiBridge {
                 looks: Toolset::only_looks(rt, &spec.name),
                 outcome: Toolset::answers_outcome(rt, &spec.name),
                 continue_after_approval: self.continue_after_approval,
-                progressive,
             });
             let tool = Tool::<A>::dynamic(
                 spec.name.clone(),
@@ -539,23 +516,19 @@ impl AiBridge {
                 move |_, input| std::future::ready(asked.load(&inner.catalog, &input)),
             );
             // In order with the calls beside it, so what fits doesn't depend on which came first.
-            prompt = prompt.tool(loader.sequential(true));
+            prompt = prompt.tool(loader.sequential(true)).repair_unknown_tools(true);
         }
-        let (started, ended, gate) = (run.clone(), run.clone(), run.clone());
+        let (ended, gate) = (run.clone(), run.clone());
         let (inner, screen) = (Arc::clone(&self.inner), self.screen.clone());
         let prompt = prompt
-            .on_start(move |_, _, _| {
-                started.started();
-                std::future::ready(())
-            })
             .stop_when(Stop::when(move |_| ended.state().stopped.is_some()))
-            // The stop condition is read after a step's tools: a stop from anywhere else, which is a
-            // provider's failure, has to hold before the next request. It is an error, as it is
-            // with no backup provider: ended quietly, the prompt would answer an empty text, or a
-            // structured value the SDK makes up.
+            // The stop condition is read after a step's tools. A prompt that resumes the SDK's own
+            // approvals runs those calls before its first step, and one of them may be backroom's:
+            // a stop there has to hold before the request. It is an error: ended quietly, the prompt
+            // would answer an empty text, or a structured value the SDK makes up.
             .middleware(middleware_fn(move |step: PendingStep, next: Next| {
                 let step = match gate.stopped() {
-                    Some(stopped) => Err(stopped.failure()),
+                    Some(stopped) => Err(stopped.refusal()),
                     None => inner
                         .given_once(&step, progressive)
                         .and_then(|()| gate.prepare(&inner.catalog, progressive, screen.as_deref(), step)),
@@ -662,8 +635,6 @@ struct Call {
     /// Whether it answers an action's outcome or a receipt.
     outcome: bool,
     continue_after_approval: bool,
-    /// Whether the tools are offered in parts.
-    progressive: bool,
 }
 
 impl Call {
@@ -686,9 +657,6 @@ impl Call {
             // Counted before it runs, so a call that is cut off counts too.
             let before = state.changed;
             state.changed |= changes;
-            if self.progressive {
-                state.offered.called(&self.inner.catalog, &self.tool);
-            }
             before
         };
         tracing::debug!(tool = %self.tool, call = %context.tool_call_id, run = %context.invocation_id, "backroom: an AI agent's call");

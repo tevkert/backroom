@@ -612,8 +612,8 @@ pub(crate) async fn relation_point(point: RelationPoint) {
 /// that [`relation_steps`] records, in the order it happens.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RelationStep {
-    /// The parent lock, as the statement the dialect takes it with: SQLite's no-op
-    /// `UPDATE <S> SET <key> = <key> WHERE 0` (a write lock touching no row), or
+    /// The parent lock, as the statement the dialect takes it with: `BEGIN IMMEDIATE` on SQLite,
+    /// whose transaction has held the write lock since it began, or
     /// `SELECT <key> FROM <S> WHERE <key> = :id FOR UPDATE` on PostgreSQL, MySQL and MariaDB.
     ParentLock(String),
     /// The parent read inside the root, under the actor's scope, with a row lock.

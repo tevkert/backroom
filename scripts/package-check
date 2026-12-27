@@ -408,7 +408,7 @@ TOML
     # backroom; the real one still names itself with ACME_* and BACKROOM_* variables set around
     # the check.
     failing_cargo() { echo "error: the lock file needs to be updated" >&2; return 101; }
-    laravel_cargo() { printf 'acme v1.2.3\nbackroom-cli v%s\nlaravel-rust v0.5.0\n' "$version"; }
+    laravel_cargo() { printf 'acme v1.2.3\nbackroom-cli v%s\nlaravel-rust v0.7.0\n' "$version"; }
     empty_cargo() { :; }
     misnamed=$scratch/misnamed-acme
     printf '#!/bin/sh\n[ "$1" = --version ] && echo "acme 1.2.3" || printf "Remote CLI for Acme.\\n\\nUsage: backroom\\n"\n' >"$misnamed"

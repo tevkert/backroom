@@ -582,8 +582,7 @@ export type AssistantEvent =
  * This interface was referenced by `BackroomWire`'s JSON-Schema
  * via the `definition` "AssistantStop".
  */
-export type AssistantStop =
-  'pending_approval' | 'guardrail' | 'unauthenticated' | 'tenant_changed' | 'provider_failed' | 'outcome_unknown'
+export type AssistantStop = 'pending_approval' | 'guardrail' | 'unauthenticated' | 'tenant_changed' | 'outcome_unknown'
 /**
  * An audit outcome (`backroom::audit::Outcome`).
  *

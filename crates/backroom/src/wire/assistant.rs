@@ -129,8 +129,6 @@ pub enum AssistantStop {
     Unauthenticated,
     /// The person switched to another tenant.
     TenantChanged,
-    /// The provider failed after something had changed.
-    ProviderFailed,
     /// A write ended without saying whether it took effect.
     OutcomeUnknown,
 }

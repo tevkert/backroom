@@ -31,9 +31,9 @@ wire-contract = []
 
 [dependencies]
 laravel-rust = { workspace = true, features = ["database"] }
-# `laravel::auth::user_id` is crate-private in 0.1.4 through 0.5.0; the identical public fn lives here (same
+# `laravel::auth::user_id` is crate-private in 0.1.4 through 0.7.0; the identical public fn lives here (same
 # `Request` type). Exact pin; used only from `model_shim.rs`.
-laravel_http = { package = "laravel-rust-http", version = "=0.5.0", default-features = false, features = ["database"] }
+laravel_http = { package = "laravel-rust-http", version = "=0.7.0", default-features = false, features = ["database"] }
 rmcp.workspace = true
 tower.workspace = true
 schemars.workspace = true
@@ -55,7 +55,7 @@ icu_locale_core.workspace = true
 fixed_decimal.workspace = true
 regex = "1"
 regex-syntax = "0.8"
-# backroom parses uploads itself (laravel 0.5.0's multipart reader isn't public),
+# backroom parses uploads itself (laravel 0.7.0's multipart reader isn't public),
 # classifies their first bytes, spools them to a temporary file; MCP carries them as base64.
 multer = "=4.0.0-rc.1"
 infer = "0.19"
@@ -75,7 +75,7 @@ inventory = "0.3"
 zeroize = "1"
 # Imports: a streaming RFC 4180 tokenizer with no reader layer; strict quote errors are backroom's.
 csv-core = "0.1"
-backroom-macros = { version = "=0.5.0", path = "../backroom-macros" }
+backroom-macros = { version = "=0.7.0", path = "../backroom-macros" }
 
 [build-dependencies]
 # `build.rs` fingerprints the embedded bundle and checks its files' hashes against its manifest.

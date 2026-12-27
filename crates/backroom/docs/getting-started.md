@@ -33,8 +33,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-backroom = { version = "0.5", features = ["database-sqlite"] }
-laravel = { package = "laravel-rust", version = "=0.5.0" }
+backroom = { version = "0.7", features = ["database-sqlite"] }
+laravel = { package = "laravel-rust", version = "=0.7.0" }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 ```

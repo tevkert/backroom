@@ -8,8 +8,8 @@
 //!
 //! Hop targets and pivots read under aliases from a reserved namespace (`__br_r1`, `__br_r2`,
 //! `__br_p1`), never equal to a table name of the statement. The only raw SQL is `COALESCE(..)`
-//! and `ROW_NUMBER() OVER (..)`, which laravel's builder doesn't model: their identifiers go
-//! through [`quote`], and no value is ever interpolated (they hold none; keys and limits are bound).
+//! and `ROW_NUMBER() OVER (..)`, which laravel's builder doesn't model: they capture their columns
+//! as expressions, which it quotes, and hold no value (keys and limits are bound).
 
 #![allow(
     dead_code,
@@ -18,7 +18,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use laravel::db::{self, AssertSqlSafe, Builder, Condition, Driver, Expr, Raw, Row, Value as DbValue, col};
+use laravel::db::{self, Builder, Condition, Driver, Expr, Raw, Row, Value as DbValue, col};
 use serde_json::Value;
 
 use super::paths::{Decl, HopKind};
@@ -280,18 +280,16 @@ pub(crate) fn quote(driver: Driver, identifier: &str) -> String {
 }
 
 /// `COALESCE(SUM(column), 0)`: an empty sum orders as it shows.
-fn coalesced_sum(driver: Driver, column: &str) -> Raw {
-    db::raw!(AssertSqlSafe(format!("COALESCE(SUM({}), 0)", quote(driver, column))))
+fn coalesced_sum(column: &str) -> Raw {
+    let column = col(column);
+    db::raw!("COALESCE(SUM({column}), 0)")
 }
 
 /// `ROW_NUMBER() OVER (PARTITION BY partition ORDER BY order)` (laravel's `row_number` is
 /// crate-private).
-fn row_number(driver: Driver, partition: &str, order: &str) -> Raw {
-    db::raw!(AssertSqlSafe(format!(
-        "ROW_NUMBER() OVER (PARTITION BY {} ORDER BY {})",
-        quote(driver, partition),
-        quote(driver, order)
-    )))
+fn row_number(partition: &str, order: &str) -> Raw {
+    let (partition, order) = (col(partition), col(order));
+    db::raw!("ROW_NUMBER() OVER (PARTITION BY {partition} ORDER BY {order})")
 }
 
 fn qualified(qualifier: &str, column: &str) -> String {
@@ -400,7 +398,7 @@ pub(crate) fn sort_expr(plan: &RelationPlan) -> BackroomResult<Expr> {
     let query = match &plan.reads {
         Reads::Via { .. } => query.select([col(value)]),
         Reads::Count => query.select([col("*").count()]),
-        Reads::Sum { .. } => query.select([coalesced_sum(plan.driver, &value)]),
+        Reads::Sum { .. } => query.select([coalesced_sum(&value)]),
         Reads::Keys { .. } => return Err(BackroomError::Unsupported("sorting by a many field")),
     };
     Ok(db::expr(query))
@@ -480,7 +478,7 @@ fn windowed(plan: &RelationPlan, base: Builder, max_items: u32, inner: &str, val
     let numbered = base.select((
         col(inner).alias(K),
         col(value).alias(V),
-        row_number(plan.driver, inner, value).alias(N),
+        row_number(inner, value).alias(N),
     ));
     let mut aliases = Aliases::new(plan.aliases().into_iter().map(str::to_owned));
     for hop in &plan.hops {
@@ -1018,9 +1016,8 @@ pub(crate) async fn lock_source_row(decl: &Decl, kind: KeyKind, id: &Value) -> B
 /// The write lock on the row with key `bound` (a bound key value) of `table` (key column `key`) on `connection`,
 /// reading nothing first, not even a policy (nothing when `bound` is `None`):
 ///
-/// - SQLite: `UPDATE <t> SET <k> = <k> WHERE 0`, issued before the transaction's first read: it
-///   takes the database write lock (waiting out another writer) while touching no row, so it fires
-///   no trigger and changes nothing;
+/// - SQLite: nothing, since laravel begins a transaction with `BEGIN IMMEDIATE`, which took the
+///   database's write lock (waiting out another writer) before anything was read;
 /// - PostgreSQL, MySQL and MariaDB: `SELECT <k> FROM <t> WHERE <k> = :id FOR UPDATE`, the row lock,
 ///   with no scope (a row outside the actor's scope, or none, is found by the read that follows,
 ///   under the policy evaluated after this lock).
@@ -1040,21 +1037,15 @@ pub(crate) async fn lock_key(
     let Some(bound) = bound else {
         return Ok(());
     };
+    if driver == Driver::Sqlite {
+        #[cfg(feature = "testing")]
+        crate::testing::relation_step(crate::testing::RelationStep::ParentLock("BEGIN IMMEDIATE".to_owned()));
+        return Ok(());
+    }
     let query = match connection {
         Some(name) => db::table(table).connection(name),
         None => db::table(table),
     };
-    if driver == Driver::Sqlite {
-        #[cfg(feature = "testing")]
-        crate::testing::relation_step(crate::testing::RelationStep::ParentLock(format!(
-            "UPDATE {table} SET {key} = {key} WHERE 0"
-        )));
-        query
-            .filter(db::raw!("0"))
-            .update(db::Values::new().set(key, col(key)))
-            .await?;
-        return Ok(());
-    }
     #[cfg(feature = "testing")]
     crate::testing::relation_step(crate::testing::RelationStep::ParentLock(format!(
         "SELECT {key} FROM {table} WHERE {key} = :id FOR UPDATE"

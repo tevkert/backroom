@@ -484,8 +484,8 @@ pub(crate) async fn prepare(
 }
 
 /// For a root that hasn't written yet: the lock on the parent `id` of `res`, before the
-/// root transaction's first read and before its policy (`sql::lock_source_row`: SQLite's writer
-/// lock, taken by a no-op write, or the parent's `SELECT … FOR UPDATE` on PostgreSQL and MySQL).
+/// root transaction's first read and before its policy (`sql::lock_source_row`: the parent's
+/// `SELECT … FOR UPDATE` on PostgreSQL and MySQL; SQLite's transaction holds the write lock).
 /// Nothing without field deltas.
 ///
 /// # Errors

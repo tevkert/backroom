@@ -534,9 +534,10 @@ async fn each_call_has_its_own_ending() {
     let id = note(&app, "One").await;
     let ada = editor(&app).await;
     let one = |id: i64| json!({ "target_ids": [id], "input": {} });
-    // More than the connection takes before somebody reads it.
+    // More than the connection takes before somebody reads it, and little enough that the calls of
+    // the first step all end before then.
     let step = |tools: &[(&str, Value)]| {
-        let words = (0..40).map(|_| StepEvent::TextDelta {
+        let words = (0..30).map(|_| StepEvent::TextDelta {
             id: "t".into(),
             delta: "And ".into(),
         });
@@ -548,8 +549,13 @@ async fn each_call_has_its_own_ending() {
         Turn::Events(words.chain([StepEvent::Finish(step)]).collect())
     };
     model.add([
-        // `ideas_list` is no tool of the panel, so the bridge knows nothing of that call.
-        step(&[("ideas_list", json!({})), ("notes_action_look", one(id))]),
+        // `ideas_list` is no tool of the panel, so the bridge knows nothing of that call, nor of one
+        // whose arguments aren't JSON.
+        step(&[
+            ("ideas_list", json!({})),
+            ("notes_action_look", json!("{\"target_ids\"")),
+            ("notes_action_look", one(id)),
+        ]),
         step(&[("ideas_list", json!({})), ("notes_action_issue", one(id))]),
     ]);
     let answer = ada
@@ -575,16 +581,39 @@ async fn each_call_has_its_own_ending() {
         ended,
         [
             ("call-1", "ideas_list", false),
-            ("call-2", "notes_action_look", true),
-            ("call-3", "ideas_list", false),
-            ("call-4", "notes_action_issue", true)
+            ("call-2", "notes_action_look", false),
+            ("call-3", "notes_action_look", true),
+            ("call-4", "ideas_list", false),
+            ("call-5", "notes_action_issue", true)
         ]
     );
-    assert_eq!(only(&events, "approval")["id"], "call-4");
+    assert_eq!(only(&events, "approval")["id"], "call-5");
     assert!(
         events.iter().all(|event| event["changed"] != true),
         "looking at notes and asking to issue one leaves the panel as it was"
     );
+}
+
+/// Reads run side by side, so a later call may end first, and one that can't be read ends at once:
+/// it isn't taken for the one before it, though the provider gave both the same id.
+#[laravel::test]
+async fn a_call_that_ends_first_keeps_its_own_ending() {
+    let model = Model::default();
+    let app = app(&model).await;
+    let id = note(&app, "One").await;
+    let ada = editor(&app).await;
+    let mut both = tool_step("notes_get", json!({ "id": id }));
+    both.tool_calls
+        .extend(tool_step("notes_get", json!("{\"id\"")).tool_calls);
+    model.add([Turn::Events(vec![StepEvent::Finish(both)]), Turn::Text("Read.")]);
+    let events = ada.ask(&app, "Go").await;
+    let mut ended: Vec<(&str, bool)> = events
+        .iter()
+        .filter(|event| event["type"] == "tool_result")
+        .map(|event| (event["id"].as_str().unwrap(), event["ok"] == true))
+        .collect();
+    ended.sort_unstable();
+    assert_eq!(ended, [("call-1", true), ("call-2", false)]);
 }
 
 /// A provider that thinks for longer than an answer waits to begin still answers.

@@ -3332,11 +3332,6 @@
         },
         {
           "type": "string",
-          "const": "provider_failed",
-          "description": "The provider failed after something had changed."
-        },
-        {
-          "type": "string",
           "const": "outcome_unknown",
           "description": "A write ended without saying whether it took effect."
         }

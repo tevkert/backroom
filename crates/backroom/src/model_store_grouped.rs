@@ -1,13 +1,12 @@
 //! `ModelStore`'s zoned bucket queries and grouped aggregates.
 
-use laravel::db::{Builder, Decode, Driver, Raw, Value as DbValue};
+use laravel::db::{self, Builder, Condition, Decode, Driver, Raw, Value as DbValue, col};
 use serde_json::Value;
 
 use crate::context::{BackroomError, BackroomResult};
-use crate::grouped_sql::{self, Sql, Stored};
+use crate::grouped_sql::{self, Stored};
 use crate::i18n::msg;
-use crate::relations::sql::quote;
-use crate::resource::{AggregateOp, BucketSpec, Group, GroupKey, GroupSpec, KeyedBucket};
+use crate::resource::{AggregateOp, BucketSpec, Group, GroupKey, KeyedBucket};
 use crate::schema::FieldType;
 
 /// The most groups a grouped aggregate reads.
@@ -61,15 +60,10 @@ pub(crate) fn plan(
     column: Option<(&str, &FieldType)>,
     collation: Option<&str>,
 ) -> BackroomResult<Plan> {
-    let raw = |text: String| {
-        let mut sql = Sql::new();
-        sql.sql(&text);
-        sql.finish()
-    };
     Ok(match (op, column) {
         (AggregateOp::Count, _) => Plan {
             agg: Agg::Count,
-            selects: vec![raw("COUNT(*)".into()), raw("COUNT(*)".into())],
+            selects: vec![db::raw!("COUNT(*)"), db::raw!("COUNT(*)")],
         },
         (AggregateOp::CountDistinct, Some((name, kind))) => Plan {
             agg: Agg::Count,
@@ -79,7 +73,7 @@ pub(crate) fn plan(
             ],
         },
         (AggregateOp::Sum | AggregateOp::Avg, Some((name, kind))) => {
-            let quoted = quote(driver, name);
+            let column = col(name);
             let agg = match kind {
                 FieldType::Integer => Agg::Integer,
                 FieldType::Float => Agg::Float,
@@ -88,9 +82,9 @@ pub(crate) fn plan(
                 _ => return Err(BackroomError::Unsupported("buckets_at")),
             };
             let selects = if matches!(agg, Agg::DecimalRows) {
-                vec![raw(quoted)]
+                vec![db::raw!("{column}")]
             } else {
-                vec![raw(format!("SUM({quoted})")), raw(format!("COUNT({quoted})"))]
+                vec![db::raw!("SUM({column})"), db::raw!("COUNT({column})")]
             };
             Plan { agg, selects }
         }
@@ -105,9 +99,7 @@ pub(crate) fn distinct(driver: Driver, name: &str, kind: &FieldType, collation: 
         return Err(BackroomError::invalid(msg!("metric.json_distinct", column = name)));
     }
     let exact = grouped_sql::column(driver, name, collation.filter(|_| grouped_sql::is_text(kind)));
-    let mut sql = Sql::new();
-    sql.sql(&format!("COUNT(DISTINCT {exact})"));
-    Ok(sql.finish())
+    Ok(db::raw!("COUNT(DISTINCT {exact})"))
 }
 
 /// A sum that stays exact across rows (the metric's accumulator), keyed by the group columns.
@@ -134,11 +126,7 @@ pub(crate) async fn run(
     let grouped = !matches!(agg, Agg::DecimalRows);
     if grouped {
         let ordinals: Vec<Raw> = (1..=keys)
-            .map(|ordinal| {
-                let mut sql = Sql::new();
-                sql.sql(&ordinal.to_string());
-                sql.finish()
-            })
+            .map(|ordinal| db::raw!(db::AssertSqlSafe(ordinal.to_string())))
             .collect();
         query = query.group_by(ordinals);
     }
@@ -297,30 +285,15 @@ pub(crate) fn bucket_keys(
     shifts: &[(DbValue<'static>, i64)],
     by: Option<(&str, bool)>,
     collation: Option<&str>,
-) -> (Vec<Raw>, Option<Raw>) {
-    let mut keys = Vec::new();
-    let mut key = Sql::new();
-    grouped_sql::bucket_key(&mut key, driver, spec.unit, &quote(driver, over), stored, shifts);
-    keys.push(key.finish());
+) -> (Vec<Raw>, Option<Condition>) {
+    let mut keys = vec![grouped_sql::bucket_key(driver, spec.unit, over, stored, shifts)];
     let mut only_ranked = None;
     if let (Some(split), Some((by, text))) = (&spec.split, by) {
-        let by_q = quote(driver, by);
-        let by_exact = grouped_sql::column(driver, by, collation.filter(|_| text));
-        let mut flag = Sql::new();
-        flag.sql("CASE WHEN ");
-        grouped_sql::ranked(&mut flag, &by_q, &by_exact, &split.keys, split.null_ranked);
-        flag.sql(" THEN 1 ELSE 0 END");
-        let mut value = Sql::new();
-        value.sql("CASE WHEN ");
-        grouped_sql::ranked(&mut value, &by_q, &by_exact, &split.keys, split.null_ranked);
-        value.sql(&format!(" THEN {by_exact} END"));
-        keys.push(flag.finish());
-        keys.push(value.finish());
-        if !split.other {
-            let mut only = Sql::new();
-            grouped_sql::ranked(&mut only, &by_q, &by_exact, &split.keys, split.null_ranked);
-            only_ranked = Some(only.finish());
-        }
+        let exact = grouped_sql::column(driver, by, collation.filter(|_| text));
+        let ranked = grouped_sql::ranked(by, &exact, &split.keys, split.null_ranked);
+        keys.push(db::raw!("CASE WHEN {ranked} THEN 1 ELSE 0 END"));
+        keys.push(db::raw!("CASE WHEN {ranked} THEN {exact} END"));
+        only_ranked = (!split.other).then_some(ranked);
     }
     (keys, only_ranked)
 }
@@ -355,12 +328,10 @@ pub(crate) fn group(keys: Vec<Option<String>>, value: Value, count: u64) -> Grou
     Group::new(key, value, count)
 }
 
-/// `spec`'s single key column for a grouped aggregate (`by`, exact on MySQL).
-pub(crate) fn group_key(driver: Driver, spec: &GroupSpec, by: &str, text: bool, collation: Option<&str>) -> Raw {
-    let mut sql = Sql::new();
-    let _ = spec;
-    sql.sql(&grouped_sql::column(driver, by, collation.filter(|_| text)));
-    sql.finish()
+/// The single key column of a grouped aggregate (`by`, exact on MySQL).
+pub(crate) fn group_key(driver: Driver, by: &str, text: bool, collation: Option<&str>) -> Raw {
+    let key = grouped_sql::column(driver, by, collation.filter(|_| text));
+    db::raw!("{key}")
 }
 
 pub(crate) fn groups_capped(column: &str) -> impl Fn() -> BackroomError + '_ {
@@ -387,12 +358,6 @@ enum Slot {
     /// The exact sum of a SQLite decimal column, added in Rust from the row read (its index
     /// there), as a sum or an average.
     Rows(usize, bool),
-}
-
-pub(crate) fn raw_sql(text: &str) -> Raw {
-    let mut sql = Sql::new();
-    sql.sql(text);
-    sql.finish()
 }
 
 /// A number cell as its column's kind: an integer, a float, or a decimal's digits.
@@ -425,15 +390,15 @@ pub(crate) async fn summarize<M: laravel::model::Model>(
     let (groups_cap, rows_cap) = caps();
     let keyed = key.is_some();
     // A key is a SQL expression with bound values, so the row read gets its own copy.
-    let mut selects: Vec<Raw> = vec![raw_sql("COUNT(*)")];
+    let mut selects: Vec<Raw> = vec![db::raw!("COUNT(*)")];
     let mut decimals: Vec<&str> = Vec::new();
     let mut slots = Vec::with_capacity(cells.len());
     for cell in cells {
-        let quoted = quote(driver, cell.column);
+        let column = col(cell.column);
         let sqlite_decimal = driver == Driver::Sqlite && matches!(cell.kind, FieldType::Decimal);
         let slot = match cell.op {
             SummaryOp::Count => {
-                selects.push(raw_sql(&format!("COUNT({quoted})")));
+                selects.push(db::raw!("COUNT({column})"));
                 Slot::Count(selects.len() - 1)
             }
             SummaryOp::Sum | SummaryOp::Avg if sqlite_decimal => {
@@ -447,17 +412,20 @@ pub(crate) async fn summarize<M: laravel::model::Model>(
                 Slot::Rows(at, cell.op == SummaryOp::Avg)
             }
             SummaryOp::Sum => {
-                selects.push(raw_sql(&format!("SUM({quoted})")));
+                selects.push(db::raw!("SUM({column})"));
                 Slot::Sum(selects.len() - 1)
             }
             SummaryOp::Avg => {
-                selects.push(raw_sql(&format!("SUM({quoted})")));
-                selects.push(raw_sql(&format!("COUNT({quoted})")));
+                selects.push(db::raw!("SUM({column})"));
+                selects.push(db::raw!("COUNT({column})"));
                 Slot::Avg(selects.len() - 2, selects.len() - 1)
             }
             SummaryOp::Min | SummaryOp::Max => {
-                let function = if cell.op == SummaryOp::Min { "MIN" } else { "MAX" };
-                selects.push(raw_sql(&format!("{function}({quoted})")));
+                selects.push(if cell.op == SummaryOp::Min {
+                    db::raw!("MIN({column})")
+                } else {
+                    db::raw!("MAX({column})")
+                });
                 Slot::Extreme(selects.len() - 1)
             }
         };
@@ -469,12 +437,12 @@ pub(crate) async fn summarize<M: laravel::model::Model>(
         Some([key, again]) => (Some(key), Some(again)),
         None => (None, None),
     };
-    let mut query = base.clone().select_column(key.unwrap_or_else(|| raw_sql("1")));
+    let mut query = base.clone().select_column(key.unwrap_or_else(|| db::raw!("1")));
     for (index, select) in selects.into_iter().enumerate() {
         query = query.add_select([select.alias(format!("summary_v{index}"))]);
     }
     if keyed {
-        query = query.group_by([raw_sql("1")]);
+        query = query.group_by([db::raw!("1")]);
     }
     let limit = u64::try_from(groups_cap).unwrap_or(u64::MAX).saturating_add(1);
     let rows: Vec<Cells<true>> = query.limit(limit).get().await.map_err(crate::model_store::sum_error)?;
@@ -484,9 +452,9 @@ pub(crate) async fn summarize<M: laravel::model::Model>(
     // The SQLite decimal row read, added exactly in Rust.
     let mut exact: std::collections::BTreeMap<Option<String>, Vec<Exact>> = std::collections::BTreeMap::new();
     if !decimals.is_empty() {
-        let mut read = base.select_column(key_again.unwrap_or_else(|| raw_sql("1")));
+        let mut read = base.select_column(key_again.unwrap_or_else(|| db::raw!("1")));
         for column in &decimals {
-            read = read.add_select([raw_sql(&quote(driver, column))]);
+            read = read.add_select([*column]);
         }
         let limit = u64::try_from(rows_cap).unwrap_or(u64::MAX).saturating_add(1);
         let found: Vec<DecimalCells<true>> = read.limit(limit).get().await?;

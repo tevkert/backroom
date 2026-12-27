@@ -54,19 +54,6 @@ pub(crate) const CODE: &str = "code";
 /// A download grant's kind.
 pub(crate) const DOWNLOAD: &str = "download";
 
-/// On SQLite, which has no row locks, a write that matches nothing takes the writer lock before
-/// the reads that follow (as `approvals::lock_row` does); elsewhere nothing: the caller's
-/// `lock_for_update` read locks the row.
-pub(crate) async fn writer_lock(table: &str) -> crate::context::BackroomResult<()> {
-    if crate::relations::plan::driver(None)? == laravel::db::Driver::Sqlite {
-        laravel::db::table(table)
-            .filter(laravel::db::raw!("0"))
-            .update(laravel::db::Values::new().set("id", laravel::db::col("id")))
-            .await?;
-    }
-    Ok(())
-}
-
 /// Whether client `id` holds an unexpired code (such a client is never evicted). A plain
 /// read, so it takes no gap locks: callers make it the first consistent read of a transaction
 /// that already holds the client's row, so MySQL's snapshot starts behind that lock.

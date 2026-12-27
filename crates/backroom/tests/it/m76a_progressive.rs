@@ -335,7 +335,13 @@ async fn the_loader_takes_names_and_nothing_else() {
         let model = Model::new([call(LOAD, wrong.clone()), Turn::Text("Done.")]);
         in_parts(&app, &bot, &model, None).await.0.unwrap();
         let results = model.results().join("\n");
-        assert!(results.contains("validation_failed"), "{wrong}: {results}");
+        // The SDK itself refuses a bare string, which is what is left of JSON that doesn't parse.
+        let refusal = if wrong.is_string() {
+            "must be a JSON object"
+        } else {
+            "validation_failed"
+        };
+        assert!(results.contains(refusal), "{wrong}: {results}");
         let offered = model.offered();
         assert_eq!(offered[0], offered[1], "{wrong}");
     }
@@ -352,10 +358,10 @@ async fn a_run_starts_at_the_screen() {
     assert_eq!(offered[at + 1..], tools_of(&all, "bins_05"));
 }
 
-/// The model may call a tool it wasn't offered: the kernel decides as always, and the next step has
-/// the rest of that resource's tools, also when the call was refused.
+/// A call of a tool that wasn't offered doesn't run, and the prompt goes on: the next step has that
+/// resource's tools. One the agent may not have is answered the same way and brings nothing.
 #[laravel::test]
-async fn a_tool_that_wasnt_offered_runs_and_brings_the_others() {
+async fn a_tool_that_wasnt_offered_comes_with_the_next_step() {
     let (app, bot, all) = agent(12, 8).await;
     let model = Model::new([
         calls(&[
@@ -363,25 +369,27 @@ async fn a_tool_that_wasnt_offered_runs_and_brings_the_others() {
             ("bins_06_get", json!({ "id": "2" })),
             ("vault_get", json!({ "id": "1" })),
         ]),
+        call("bins_04_get", json!({ "id": "1" })),
         Turn::Text("Done."),
     ]);
-    let repairs = |prompt: Text| prompt.repair_unknown_tools(true);
-    let (reply, _) = attempt(&app, &bot, &model, AiBridge::progressive, repairs).await;
+    let (reply, _) = in_parts(&app, &bot, &model, None).await;
     reply.unwrap();
-    let results = model.results().join("\n");
-    assert!(results.contains("not_found"), "{results}");
-    let read = serde_json::to_value(&model.request(1).messages).unwrap();
+    let refused = serde_json::to_string(&model.request(1).messages).unwrap();
+    for name in ["bins_04_get", "bins_06_get", "vault_get"] {
+        assert!(refused.contains(&format!("Tool '{name}' does not exist")), "{refused}");
+    }
+    let read = serde_json::to_value(&model.request(2).messages).unwrap();
     assert_eq!(find(&read, "data").expect("the record")["data"], json!({ "id": "1" }));
     let offered = model.offered();
     let more = offered[1][offered[0].len()..].to_vec();
     assert_eq!(more, [tools_of(&all, "bins_04"), tools_of(&all, "bins_06")].concat());
 
-    // One that waits for a person waits here too, and then nothing more is loaded.
+    // Once a call waits for a person, nothing more is loaded.
     let model = Model::new([calls(&[
         ("bins_04_action_a00", json!({ "target_ids": ["1"], "input": {} })),
         (LOAD, json!({ "resources": ["bins_01"] })),
     ])]);
-    let (reply, run) = in_parts(&app, &bot, &model, None).await;
+    let (reply, run) = in_parts(&app, &bot, &model, Some("bins_04")).await;
     assert_eq!(run.stopped(), Some(Stopped::PendingApproval));
     let reply = format!("{:?}", reply.unwrap().steps);
     assert!(!reply.contains("already_loaded"), "{reply}");
@@ -624,7 +632,7 @@ async fn a_run_works_with_so_many_resources() {
     in_parts(&app, &bot, &model, None).await.0.unwrap();
     let offered = model.offered();
     assert!(offered[2].ends_with(&tools_of(&all, "bins_07")));
-    // A ninth is called all the same, without its tools joining.
+    // Calling the ninth doesn't bring it either.
     assert_eq!(offered[3], offered[2]);
     let told = answer(&model);
     assert_eq!(told["budget_exceeded"], json!(["bins_08"]));
@@ -658,7 +666,7 @@ async fn an_agents_own_tools_count() {
     assert!(error.contains("111 tools"), "{error}");
     assert!(offered.is_empty(), "a request was made");
 
-    let model = Model::new([call("bins_01_get", json!({ "id": "1" }))]);
+    let model = Model::new([load(&["bins_01"])]);
     let grows = move |prompt: Text| {
         prompt.prepare_step(|step| {
             let mut tools = step.tools.clone();
@@ -867,10 +875,10 @@ async fn what_earlier_middleware_adds_counts() {
     assert_eq!(model.requests(), 0);
 }
 
-/// Each prompt of one bridge loads for itself, and a backup provider, which starts the conversation
-/// over, starts with the screen's tools again.
+/// Each prompt of one bridge loads for itself, and a backup provider, which goes on with the
+/// conversation, keeps what was loaded in it.
 #[laravel::test]
-async fn each_attempt_loads_for_itself() {
+async fn each_prompt_loads_for_itself() {
     let (app, bot, _) = agent(12, 8).await;
     let (one, two) = (
         Model::new([load(&["bins_01"]), Turn::Text("Done.")]),
@@ -905,5 +913,5 @@ async fn each_attempt_loads_for_itself() {
     reply.unwrap();
     assert!(first.offered()[1].contains(&"bins_01_get".to_owned()));
     assert!(first.offered()[0].contains(&"bins_05_get".to_owned()));
-    assert_eq!(backup.offered(), [first.offered()[0].clone()]);
+    assert_eq!(backup.offered(), [first.offered()[1].clone()]);
 }

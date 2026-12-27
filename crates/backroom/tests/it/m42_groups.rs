@@ -333,6 +333,41 @@ async fn date_groups_bucket_on_the_panels_clock(app: Application) {
     );
 }
 
+/// A page of groups can span centuries, with two clock changes in every year of them.
+#[laravel::test(app = late)]
+async fn date_groups_far_apart_keep_the_offset_of_their_day(app: Application) {
+    // MySQL's TIMESTAMP ends in January 2038.
+    let far = match crate::common::driver() {
+        laravel::db::Driver::MySql | laravel::db::Driver::MariaDb => 2037,
+        _ => 2400,
+    };
+    // Midnight in Auckland is 12:00 UTC in July and 11:00 UTC in December.
+    let mut rows = Vec::new();
+    let mut days = Vec::new();
+    for year in [1980, 2008, far] {
+        for (utc, day) in [
+            ("07-09T11:59:00Z", "07-09"),
+            ("07-09T12:01:00Z", "07-10"),
+            ("12-09T10:59:00Z", "12-09"),
+            ("12-09T11:01:00Z", "12-10"),
+        ] {
+            rows.push(fx::row(&format!("{year}-{day}")).set("placed_at", at(&format!("{year}-{utc}"))));
+            days.push(json!({ "key": format!("{year}-{day}"), "count": 1 }));
+        }
+    }
+    fx::purchases(&app, rows).await;
+    let admin = fx::admin(&app).await;
+    let path = "/resources/purchases?group_by=placed_at:day&sort=placed_at&per_page=50";
+    let body = fx::get(&app, &admin, path).await;
+    let found: Vec<Value> = body["groups"]["items"]
+        .as_array()
+        .expect("groups")
+        .iter()
+        .map(|group| json!({ "key": group["key"], "count": group["count"] }))
+        .collect();
+    assert_eq!(found, days, "{body}");
+}
+
 async fn refusal(app: &Application, token: &str, query: &str) -> (u16, String) {
     let response = app.get(format!("{API}/resources/purchases?{query}")).token(token).await;
     let mut body: Value = response.json();

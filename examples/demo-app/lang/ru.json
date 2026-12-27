@@ -640,6 +640,8 @@
     "The products of the suppliers the board's filter picks (every product without a pick).": "Товары поставщиков, выбранных в фильтре панели (без выбора — все товары).",
     "The products you can see that are on sale.": "Доступные вам товары в продаже.",
     "The products you can see.": "Товары, доступные вам.",
+    "The provided password is incorrect.": "Неверный пароль.",
+    "The provided two-factor authentication code was invalid.": "Неверный код двухфакторной аутентификации.",
     "The regions to include.": "Регионы для выгрузки.",
     "The selected :attribute is invalid.": "Выбранное значение поля :attribute некорректно.",
     "The shop's own labels (tags).": "Собственные метки магазина (теги).",
@@ -655,6 +657,12 @@
     "This password reset token is invalid.": "Ссылка для сброса пароля недействительна.",
     "Title": "Заголовок",
     "To ship": "К отправке",
+    "Too many attempts. Please try again in :seconds seconds.": {
+        "one": "Слишком много попыток. Повторите через :seconds секунду.",
+        "few": "Слишком много попыток. Повторите через :seconds секунды.",
+        "many": "Слишком много попыток. Повторите через :seconds секунд.",
+        "other": "Слишком много попыток. Повторите через :seconds секунды."
+    },
     "Too many login attempts. Please try again in :seconds seconds.": {
         "one": "Слишком много попыток входа. Повторите через :seconds секунду.",
         "few": "Слишком много попыток входа. Повторите через :seconds секунды.",
@@ -729,6 +737,7 @@
     "Why the price changes, for the approver.": "Почему меняется цена — для одобряющего.",
     "Why the refund is declined: the customer reads it.": "Почему в возврате отказано: покупатель увидит этот текст.",
     "Why, for the audit log.": "Причина, для журнала аудита.",
+    "Your login has expired. Please log in again.": "Время входа истекло. Войдите ещё раз.",
     "Your name, email and panel language.": "Ваше имя, почта и язык панели.",
     "€20 to €50": "От 20 до 50 €",
     "€50 and up": "От 50 €"

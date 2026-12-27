@@ -1,6 +1,6 @@
 //! QUARANTINE: every `#[doc(hidden)]` `laravel::model` hook `backroom` relies on lives here.
 //!
-//! `laravel-rust` is pinned to `=0.5.0`; if these internals change, only this file needs to
+//! `laravel-rust` is pinned to `=0.7.0`; if these internals change, only this file needs to
 //! follow.
 
 use laravel::db::Builder;
@@ -65,7 +65,7 @@ pub(crate) fn unauthenticated() -> laravel::Error {
 
 /// The ID of the request's user (session guard, remember-me cookie, or a request guard), as JSON.
 ///
-/// `laravel::auth::user_id` is crate-private in `laravel-rust` 0.1.4 through 0.5.0; the same public function
+/// `laravel::auth::user_id` is crate-private in `laravel-rust` 0.1.4 through 0.7.0; the same public function
 /// lives in `laravel-rust-http` (exact-pinned), which owns the `Request` type `laravel`
 /// re-exports.
 pub(crate) async fn session_user_id(request: &laravel::http::Request) -> laravel::Result<Option<serde_json::Value>> {
@@ -108,7 +108,7 @@ pub(crate) struct ManyFacts {
 /// `method` isn't a relation method `#[model]` generated on `M` (a closure, say), or isn't a
 /// many-to-many one.
 ///
-/// Verified against `laravel-rust` 0.1.5 through 0.5.0: `__method_id(&f)` is `TypeId::of::<F>()`; `#[model]`'s
+/// Verified against `laravel-rust` 0.1.5 through 0.7.0: `__method_id(&f)` is `TypeId::of::<F>()`; `#[model]`'s
 /// `M::__relation(id)` returns `&&'static dyn AnyRelation<M, N>` as `&dyn Any` for each relation
 /// method; `join_table()` is `Some` exactly for `#[belongs_to_many]`, `#[morph_to_many]` and
 /// `#[morphed_by_many]`, whose `JoinTable.morph` is `Some` for the two morph kinds; `condition()` is

@@ -38,10 +38,10 @@ impl Proof {
     pub(super) fn select(&self) -> db::Raw {
         let t = self.term();
         let c = &self.column;
-        crate::model_store_grouped::raw_sql(&format!(
+        db::raw!(db::AssertSqlSafe(format!(
             "typeof(SUM({t})), CAST(SUM({t}) AS TEXT), \
              COALESCE(SUM(CASE WHEN {c} IS NOT NULL AND ({t}) IS NULL THEN 1 ELSE 0 END), 0)"
-        ))
+        )))
     }
 
     // Only decode digits after checking the type. The inner None is a proven NULL.

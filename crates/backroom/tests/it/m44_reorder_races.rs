@@ -174,11 +174,7 @@ async fn the_partition_is_locked_in_key_order_before_any_position_is_read(app: A
         .iter()
         .filter(|step| matches!(step, RelationStep::ParentLock(_)))
         .count();
-    match driver {
-        // SQLite's write lock comes first, so two moves never both read and then wait.
-        laravel::db::Driver::Sqlite => assert_eq!(locks_before, 1, "{steps:?}"),
-        _ => assert_eq!(locks_before, 0, "{steps:?}"),
-    }
+    assert_eq!(locks_before, 0, "{steps:?}");
 }
 
 /// Retitles `chapter` inside the move that reaches the point.
